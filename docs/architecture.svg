@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title description"
+     font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#1d2b3c">
+  <title id="title">ShopLedger architecture</title>
+  <desc id="description">The browser, Express server, four routers, ten library modules, configuration, and JSON database. Seven steps trace a successful order from submission to confirmation. The invoice module is highlighted and runs when a user opens the printable invoice or a report recalculates invoice figures.</desc>
+  <defs>
+    <style>
+      .title { font-size: 36px; font-weight: 700; }
+      .heading { font-size: 18px; font-weight: 700; }
+      .section { font-size: 14px; font-weight: 700; }
+      .code { font-family: Menlo, Consolas, monospace; font-size: 13px; }
+      .file { font-family: Menlo, Consolas, monospace; font-size: 14px; font-weight: 700; }
+      .route { font-size: 13px; }
+      .detail { font-size: 13px; fill: #43566c; }
+      .step { font-size: 15px; font-weight: 700; }
+      .number { font-size: 13px; font-weight: 700; fill: #fff; text-anchor: middle; }
+      .violet { fill: #6236a1; }
+      .card, .panel { fill: #fff; stroke: #c8d4e2; }
+      .entry { fill: #eaf2fd; stroke: #a6bedb; }
+      .ticket { fill: #f2eafd; stroke: #8657c2; stroke-width: 1.5; }
+      .link { fill: none; stroke: #62758b; stroke-width: 1.5; stroke-linejoin: round; }
+      .tips { fill: #62758b; }
+      .timeline { stroke: #aac3e3; stroke-width: 2; }
+      .dot { fill: #27568e; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="800" fill="#f5f7fb"/>
+  <text x="40" y="58" class="title">ShopLedger architecture</text>
+  <rect x="910" y="42" width="19" height="16" rx="4" class="ticket"/>
+  <text x="938" y="55" class="detail">Ticket module</text>
+  <path d="M1044 50 H1063" class="link"/>
+  <path d="M1056 46 L1063 50 L1056 54 Z" class="tips"/>
+  <text x="1074" y="55" class="detail">Selected links</text>
+  <path d="M40 80 H1160" stroke="#c8d4e2"/>
+
+  <text x="40" y="105" class="heading">App components</text>
+
+  <!-- HTTP entry points and router mounts -->
+  <path d="M395 177 V200 M395 261 V280 M125 280 H674 M125 280 V300 M308 280 V300 M491 280 V300 M674 280 V300 M40 232 H23 V573 H40" class="link"/>
+  <path d="M391 193 L395 200 L399 193 Z M391 273 L395 280 L399 273 Z M121 293 L125 300 L129 293 Z M304 293 L308 300 L312 293 Z M487 293 L491 300 L495 293 Z M670 293 L674 300 L678 293 Z M33 573 L40 569 L40 577 Z" class="tips"/>
+
+  <!-- Static client files -->
+  <g id="public-folder">
+    <rect x="40" y="125" width="200" height="107" rx="8" class="card"/>
+    <text x="56" y="153" class="file">public/</text>
+    <text x="56" y="177" class="code">index.html</text>
+    <text x="56" y="197" class="code">js/app.js</text>
+    <text x="56" y="217" class="code">css/style.css</text>
+  </g>
+
+  <!-- Server entry point -->
+  <g id="server-file">
+    <rect x="295" y="125" width="200" height="52" rx="8" class="card"/>
+    <text x="311" y="153" class="file">server.js</text>
+    <text x="311" y="169" class="detail">Node.js Express HTTP server</text>
+  </g>
+
+  <!-- JSON database -->
+  <g id="data-folder">
+    <rect x="550" y="125" width="200" height="52" rx="8" class="card"/>
+    <text x="566" y="153" class="file">data/db.json</text>
+    <text x="566" y="169" class="detail">JSON file storage</text>
+  </g>
+
+  <!-- Express app -->
+  <g id="express-app">
+    <rect x="295" y="200" width="200" height="61" rx="8" class="entry"/>
+    <text x="311" y="228" class="section">Express app</text>
+    <text x="311" y="248" class="detail">serves public/, mounts routers</text>
+  </g>
+
+  <!-- Router modules -->
+  <g id="routers">
+    <g id="router-orders">
+      <rect x="40" y="300" width="170" height="97" rx="8" class="card"/>
+      <text x="56" y="328" class="file">routes/orders.js</text>
+      <text x="56" y="352" class="route">POST /api/orders</text>
+      <text x="56" y="369" class="route">GET /api/orders</text>
+      <text x="56" y="386" class="route">POST /api/orders/:id/cancel</text>
+    </g>
+
+    <g id="router-customers">
+      <rect x="223" y="300" width="170" height="80" rx="8" class="card"/>
+      <text x="239" y="328" class="file">routes/customers.js</text>
+      <text x="239" y="352" class="route">GET /api/customers</text>
+      <text x="239" y="369" class="route">POST /api/customers/:id/settle</text>
+    </g>
+
+    <g id="router-products">
+      <rect x="406" y="300" width="170" height="80" rx="8" class="card"/>
+      <text x="422" y="328" class="file">routes/products.js</text>
+      <text x="422" y="352" class="route">GET /api/products</text>
+      <text x="422" y="369" class="route">GET /api/coupons</text>
+    </g>
+
+    <g id="router-reports">
+      <rect x="589" y="300" width="170" height="97" rx="8" class="card"/>
+      <text x="605" y="328" class="file">routes/reports.js</text>
+      <text x="605" y="352" class="route">GET /api/reports/dashboard</text>
+      <text x="605" y="369" class="route">GET /api/reports/gst</text>
+      <text x="605" y="386" class="route">GET /invoice/:id</text>
+    </g>
+  </g>
+
+  <!-- Selected links into library modules -->
+  <path d="M125 397 V428 M125 428 H491 M491 428 V448 M308 428 V448 M674 397 V438 M674 438 H125 M125 438 V448 M217 438 V448 M583 438 V448 M674 438 V448" class="link"/>
+  <path d="M487 441 L491 448 L495 441 Z M304 441 L308 448 L312 441 Z M121 441 L125 448 L129 441 Z M213 441 L217 448 L221 441 Z M579 441 L583 448 L587 441 Z M670 441 L674 448 L678 441 Z" class="tips"/>
+
+  <!-- Library modules -->
+  <g id="library-modules">
+    <g id="lib-orders">
+      <rect x="40" y="448" width="170" height="52" rx="8" class="card"/>
+      <text x="56" y="476" class="file">lib/orders.js</text>
+      <text x="56" y="492" class="detail">validates and manages orders</text>
+    </g>
+
+    <g id="lib-pricing">
+      <rect x="223" y="448" width="170" height="52" rx="8" class="card"/>
+      <text x="239" y="476" class="file">lib/pricing.js</text>
+      <text x="239" y="492" class="detail">totals, coupons, and line tax</text>
+    </g>
+
+    <g id="lib-inventory">
+      <rect x="406" y="448" width="170" height="52" rx="8" class="card"/>
+      <text x="422" y="476" class="file">lib/inventory.js</text>
+      <text x="422" y="492" class="detail">sellable stock and adjustments</text>
+    </g>
+
+    <g id="lib-invoice">
+      <rect x="589" y="448" width="170" height="52" rx="8" class="ticket"/>
+      <text x="605" y="476" class="file violet">lib/invoice.js</text>
+      <text x="605" y="492" class="detail">figures and printable invoice</text>
+    </g>
+
+    <g id="lib-store">
+      <rect x="40" y="520" width="170" height="52" rx="8" class="card"/>
+      <text x="56" y="548" class="file">lib/store.js</text>
+      <text x="56" y="564" class="detail">reads and writes db.json</text>
+    </g>
+
+    <g id="lib-ledger">
+      <rect x="223" y="520" width="170" height="52" rx="8" class="card"/>
+      <text x="239" y="548" class="file">lib/ledger.js</text>
+      <text x="239" y="564" class="detail">customer Khata balances</text>
+    </g>
+
+    <g id="lib-coupons">
+      <rect x="406" y="520" width="170" height="52" rx="8" class="card"/>
+      <text x="422" y="548" class="file">lib/coupons.js</text>
+      <text x="422" y="564" class="detail">coupon codes and discounts</text>
+    </g>
+
+    <g id="lib-reports">
+      <rect x="589" y="520" width="170" height="52" rx="8" class="card"/>
+      <text x="605" y="548" class="file">lib/reports.js</text>
+      <text x="605" y="564" class="detail">dashboard summaries and GST</text>
+    </g>
+
+    <g id="lib-dates">
+      <rect x="40" y="592" width="170" height="52" rx="8" class="card"/>
+      <text x="56" y="620" class="file">lib/dates.js</text>
+      <text x="56" y="636" class="detail">date formatting and fiscal years</text>
+    </g>
+
+    <g id="lib-tax">
+      <rect x="223" y="592" width="170" height="52" rx="8" class="card"/>
+      <text x="239" y="620" class="file">lib/tax.js</text>
+      <text x="239" y="636" class="detail">HSN slabs, CGST, and SGST</text>
+    </g>
+
+    <g id="config">
+      <rect x="406" y="592" width="170" height="52" rx="8" class="card"/>
+      <text x="422" y="620" class="file">config.js</text>
+      <text x="422" y="636" class="detail">shop info, rates, and coupons</text>
+    </g>
+  </g>
+
+  <!-- Flow trace -->
+  <g id="flow-trace">
+    <rect x="799" y="100" width="361" height="654" rx="8" class="panel"/>
+    <text x="829" y="135" class="heading">Trace: placing an order</text>
+    <path d="M844 165 V675" class="timeline"/>
+
+    <g id="step-1">
+      <circle cx="844" cy="180" r="14" class="dot"/>
+      <text x="844" y="185" class="number">1</text>
+      <text x="872" y="177" class="step">User submits cart</text>
+      <text x="872" y="196" class="detail">Browser sends cart items and coupon.</text>
+    </g>
+
+    <g id="step-2">
+      <circle cx="844" cy="265" r="14" class="dot"/>
+      <text x="844" y="270" class="number">2</text>
+      <text x="872" y="262" class="step">Router reads data</text>
+      <text x="872" y="281" class="detail">routes/orders.js calls lib/store.js.</text>
+    </g>
+
+    <g id="step-3">
+      <circle cx="844" cy="350" r="14" class="dot"/>
+      <text x="844" y="355" class="number">3</text>
+      <text x="872" y="347" class="step">Check inventory</text>
+      <text x="872" y="366" class="detail">lib/orders.js confirms sellable stock.</text>
+    </g>
+
+    <g id="step-4">
+      <circle cx="844" cy="435" r="14" class="dot"/>
+      <text x="844" y="440" class="number">4</text>
+      <text x="872" y="432" class="step">Calculate order totals</text>
+      <text x="872" y="451" class="detail">lib/pricing.js calculates GST and totals.</text>
+    </g>
+
+    <g id="step-5">
+      <circle cx="844" cy="520" r="14" class="dot"/>
+      <text x="844" y="525" class="number">5</text>
+      <text x="872" y="517" class="step">Record order</text>
+      <text x="872" y="536" class="detail">Stock decreases and Khata debits.</text>
+    </g>
+
+    <g id="step-6">
+      <circle cx="844" cy="605" r="14" class="dot"/>
+      <text x="844" y="610" class="number">6</text>
+      <text x="872" y="602" class="step">Persist data file</text>
+      <text x="872" y="621" class="detail">lib/store.js saves data/db.json.</text>
+    </g>
+
+    <g id="step-7">
+      <circle cx="844" cy="690" r="14" class="dot"/>
+      <text x="844" y="695" class="number">7</text>
+      <text x="872" y="687" class="step">Return confirmation</text>
+      <text x="872" y="706" class="detail">Browser displays the confirmed order.</text>
+    </g>
+  </g>
+</svg>
