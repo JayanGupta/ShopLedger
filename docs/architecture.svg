@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="820" viewBox="0 0 1240 820" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger architecture and order flow</title>
+  <desc id="desc">The browser calls an Express server with four API routers. Numbered arrows trace a successful order from the browser through stock checks, pricing, optional Khata billing, stock deduction, order creation and a JSON file write. Amber marks lib/inventory.js and only cancel() in lib/orders.js. The cancellation detail shows why saved order lines do not restore stock.</desc>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M1 1 8 5 1 9" fill="none" stroke="#247075" stroke-width="1.8" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ticket-arrow" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M1 1 8 5 1 9" fill="none" stroke="#9d471a" stroke-width="1.8" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; fill: #223e44; }
+      .title { font-size: 33px; font-weight: 700; fill: #123c41; }
+      .sub { font-size: 16px; fill: #4b6468; }
+      .heading { font-size: 18px; font-weight: 700; fill: #173f44; }
+      .file, .code { font-family: Consolas, "Courier New", monospace; }
+      .file { font-size: 16px; font-weight: 700; }
+      .code { font-size: 14px; }
+      .small { font-size: 14px; }
+      .label { font-size: 14px; font-weight: 600; fill: #2b666b; }
+      .card { fill: #ffffff; stroke: #a9c0be; stroke-width: 1.3; }
+      .route { fill: #edf4f2; stroke: #9ab6b2; stroke-width: 1.3; }
+      .ticket { fill: #fff2dd; stroke: #b56839; stroke-width: 1.5; }
+      .warm { fill: #873e18; }
+      .num { fill: #205e63; }
+      .digit { fill: #ffffff; font-size: 14px; font-weight: 700; text-anchor: middle; }
+      .flow, .bus, .branch { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .flow { stroke: #247075; stroke-width: 2; marker-end: url(#arrow); }
+      .bus { stroke: #247075; stroke-width: 1.5; }
+      .branch { stroke: #9d471a; stroke-width: 2; marker-end: url(#ticket-arrow); }
+    </style>
+  </defs>
+
+  <rect width="1240" height="820" fill="#f8faf7"/>
+  <text x="32" y="45" class="title">ShopLedger architecture</text>
+  <text x="33" y="70" class="sub">Point of sale, Khata credit and GST invoicing</text>
+  <g aria-label="Legend">
+    <circle cx="897" cy="46" r="11" class="num"/>
+    <text x="897" y="51" class="digit">1</text>
+    <text x="916" y="51" class="small">Order sequence</text>
+    <rect x="1054" y="36" width="20" height="20" rx="4" class="ticket"/>
+    <text x="1083" y="51" class="small">Ticket scope</text>
+  </g>
+  <path d="M32 83H1208" stroke="#ccd9d5"/>
+
+  <!-- Browser, HTTP entry point and settings. -->
+  <g>
+    <rect x="32" y="98" width="318" height="80" rx="9" class="card"/>
+    <circle cx="55" cy="120" r="12" class="num"/>
+    <text x="55" y="125" class="digit">1</text>
+    <text x="77" y="126" class="heading">Browser UI</text>
+    <text x="48" y="149" class="code">public/index.html · public/js/app.js</text>
+    <text x="48" y="168" class="small">The Place button submits the cart.</text>
+  </g>
+  <path d="M350 138H422" class="flow"/>
+  <text x="387" y="128" text-anchor="middle" class="label">HTTP</text>
+  <g>
+    <rect x="425" y="98" width="389" height="80" rx="9" class="card"/>
+    <text x="441" y="126" class="file">server.js</text>
+    <text x="441" y="149">Serves public/ and mounts the routers at /api.</text>
+    <text x="441" y="168" class="small">Printable invoices use <tspan class="code">lib/invoice.js</tspan> → render().</text>
+  </g>
+  <path d="M814 138H921" class="flow"/>
+  <text x="869" y="128" text-anchor="middle" class="label">reads</text>
+  <g>
+    <rect x="924" y="98" width="284" height="80" rx="9" class="card"/>
+    <text x="940" y="126" class="file">config.js</text>
+    <text x="940" y="149">Port, shop details, GST rates,</text>
+    <text x="940" y="168">coupons and inventory settings.</text>
+  </g>
+
+  <!-- The four Express routers share the /api mount path. -->
+  <path d="M619 178V196 M172 196H1068" class="bus"/>
+  <path d="M172 196V215 M471 196V215 M769 196V215 M1068 196V215" class="bus"/>
+  <circle cx="619" cy="196" r="3.4" fill="#247075"/>
+  <g>
+    <rect x="32" y="215" width="280" height="77" rx="8" class="route"/>
+    <text x="48" y="240" class="file">routes/orders.js</text>
+    <text x="48" y="262">Creates and cancels orders.</text>
+    <text x="48" y="282" class="small">Also lists and retrieves saved orders.</text>
+  </g>
+  <g>
+    <rect x="331" y="215" width="280" height="77" rx="8" class="route"/>
+    <text x="347" y="240" class="file">routes/products.js</text>
+    <text x="347" y="262">Product catalog, sellable stock</text>
+    <text x="347" y="282">and active coupons.</text>
+  </g>
+  <g>
+    <rect x="630" y="215" width="280" height="77" rx="8" class="route"/>
+    <text x="646" y="240" class="file">routes/customers.js</text>
+    <text x="646" y="262">Customer accounts, balances</text>
+    <text x="646" y="282">and Khata repayments.</text>
+  </g>
+  <g>
+    <rect x="929" y="215" width="279" height="77" rx="8" class="route"/>
+    <text x="945" y="240" class="file">routes/reports.js</text>
+    <text x="945" y="262" class="small">Dashboard and GST via <tspan class="code">lib/reports.js</tspan></text>
+    <text x="945" y="282" class="small">Also handles pricing preview and export.</text>
+  </g>
+
+  <!-- Checkout reads across the upper row, then back across the lower row. -->
+  <path d="M172 292V335" class="flow"/>
+  <text x="185" y="321" class="code">POST /api/orders</text>
+  <g>
+    <rect x="32" y="338" width="368" height="122" rx="10" class="card"/>
+    <circle cx="57" cy="364" r="12" class="num"/>
+    <text x="57" y="369" class="digit">2</text>
+    <text x="80" y="370" class="heading">Read the database</text>
+    <text x="48" y="395" class="file">lib/store.js</text>
+    <text x="48" y="420">read() loads data/db.json into memory.</text>
+    <text x="48" y="441">The order route requires a nonempty cart.</text>
+  </g>
+  <path d="M400 399H433" class="flow"/>
+  <g>
+    <rect x="436" y="338" width="368" height="122" rx="10" class="ticket"/>
+    <circle cx="461" cy="364" r="12" class="num"/>
+    <text x="461" y="369" class="digit">3</text>
+    <text x="484" y="370" class="heading warm">Check sellable stock</text>
+    <text x="452" y="395" class="file warm">lib/inventory.js</text>
+    <text x="452" y="420">find() matches each line’s id to a product’s id.</text>
+    <text x="452" y="441">check() rejects qty ≥ max(0, stock − reserved).</text>
+  </g>
+  <path d="M804 399H837" class="flow"/>
+  <g>
+    <rect x="840" y="338" width="368" height="122" rx="10" class="card"/>
+    <circle cx="865" cy="364" r="12" class="num"/>
+    <text x="865" y="369" class="digit">4</text>
+    <text x="888" y="370" class="heading">Price the sale</text>
+    <text x="856" y="395" class="file">lib/pricing.js · computeTotals()</text>
+    <text x="856" y="420"><tspan class="code">lib/coupons.js</tspan> checks the code and discount.</text>
+    <text x="856" y="441"><tspan class="code">lib/tax.js</tspan> supplies GST rates for discounted lines.</text>
+  </g>
+  <path d="M1024 460V490" class="flow"/>
+  <g>
+    <rect x="840" y="493" width="368" height="122" rx="10" class="card"/>
+    <circle cx="865" cy="519" r="12" class="num"/>
+    <text x="865" y="524" class="digit">5</text>
+    <text x="888" y="525" class="heading">Charge a Khata sale</text>
+    <text x="856" y="550" class="file">lib/ledger.js</text>
+    <text x="856" y="575">For Khata only, chargeOrderToKhata() checks</text>
+    <text x="856" y="596">the credit limit and updates the account balance.</text>
+  </g>
+  <path d="M840 554H807" class="flow"/>
+  <g>
+    <rect x="436" y="493" width="368" height="122" rx="10" class="ticket"/>
+    <circle cx="461" cy="519" r="12" class="num"/>
+    <text x="461" y="524" class="digit">6</text>
+    <text x="484" y="525" class="heading warm">Deduct physical stock</text>
+    <text x="452" y="550" class="file warm">lib/inventory.js</text>
+    <text x="452" y="575">reserve() subtracts each line’s qty from stock.</text>
+    <text x="452" y="596">The product’s reserved count stays the same.</text>
+  </g>
+  <path d="M436 554H403" class="flow"/>
+  <g>
+    <rect x="32" y="493" width="368" height="122" rx="10" class="card"/>
+    <circle cx="57" cy="519" r="12" class="num"/>
+    <text x="57" y="524" class="digit">7</text>
+    <text x="80" y="525" class="heading">Create the order record</text>
+    <text x="48" y="550" class="file">lib/orders.js</text>
+    <text x="48" y="575">add() appends items and totals with a new ID.</text>
+    <text x="48" y="596"><tspan class="code">lib/dates.js</tspan> supplies the date via today().</text>
+  </g>
+  <path d="M216 615V653" class="flow"/>
+  <g>
+    <rect x="32" y="656" width="368" height="142" rx="10" class="card"/>
+    <circle cx="57" cy="682" r="12" class="num"/>
+    <text x="57" y="687" class="digit">8</text>
+    <text x="80" y="688" class="heading">Save the sale and return 201</text>
+    <text x="48" y="713" class="file">lib/store.js → data/db.json</text>
+    <text x="48" y="737">appendAudit() adds ORDER_CREATED.</text>
+    <text x="48" y="758">write() saves the order, stock, ID counter, audit</text>
+    <text x="48" y="779">and any Khata charge in one file.</text>
+  </g>
+
+  <!-- Cancellation is a separate request, outside the numbered sale. -->
+  <text x="437" y="643" class="label warm">Cancellation</text>
+  <text x="534" y="643" class="code warm">POST /api/orders/:id/cancel</text>
+  <g>
+    <rect x="436" y="656" width="368" height="142" rx="10" class="ticket"/>
+    <text x="452" y="685" class="heading warm">Cancel the saved order</text>
+    <text x="452" y="713" class="file warm">lib/orders.js · cancel()</text>
+    <text x="452" y="737">Marks the order cancelled, records the date</text>
+    <text x="452" y="758">and reason, and calls release(). For Khata, it</text>
+    <text x="452" y="779">also reverses the linked customer debit.</text>
+  </g>
+  <path d="M804 727H837" class="branch"/>
+  <g>
+    <rect x="840" y="656" width="368" height="142" rx="10" class="ticket"/>
+    <text x="856" y="685" class="heading warm">Stock stays deducted</text>
+    <text x="856" y="713" class="file warm">lib/inventory.js · release()</text>
+    <text x="856" y="737">release() looks for productId. Saved lines use id,</text>
+    <text x="856" y="758">so it skips them. Even a matching line would</text>
+    <text x="856" y="779">only reduce reserved. Physical stock never rises.</text>
+  </g>
+</svg>
