@@ -67,6 +67,22 @@ test('invoice matches checkout HSN slabs and applies SAVE10 to taxable values be
   assert.deepEqual(result.invoice.rows.map(function (row) { return row.lineTax; }), result.checkout.lines.map(function (line) { return line.tax; }));
 });
 
+test('printed invoice shows checkout line GST and separate CGST and SGST amounts', function () {
+  const items = [
+    item('Unpolished Toor Dal 1kg', 165, 2, '0713', null),
+    item('Table Butter 500g', 140, 2, '0405', null)
+  ];
+  const result = calculate(items, 'SAVE10');
+  const html = invoice.render({ id: 1001, items, coupon: 'SAVE10', total: result.checkout.total });
+
+  assert.ok(html.includes('<td class="r">5%</td><td class="r">₹14.85</td>'));
+  assert.ok(html.includes('<td class="r">12%</td><td class="r">₹30.24</td>'));
+  assert.ok(html.includes('<td>CGST</td><td class="r">₹22.55</td>'));
+  assert.ok(html.includes('<td>SGST</td><td class="r">₹22.54</td>'));
+  assert.ok(html.includes('Coupon Discount (SAVE10)</td><td class="r" style="color:#16a34a">-₹61.00</td>'));
+  assert.ok(html.includes('Invoice Total</td><td class="r">₹594.09</td>'));
+});
+
 test('invoice #1002 SAVE10 figures match checkout', function () {
   const items = [
     item('Indrayani Basmati Rice 5kg', 640, 1, '1006', 5),
