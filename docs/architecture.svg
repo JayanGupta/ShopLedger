@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger architecture and order placement</title>
+  <desc id="desc">Browser, Express entry point, four routers, ten library modules, configuration and JSON persistence. Eight numbered steps trace order placement. Orange highlights inventory and only the cancel function in the orders library. Cancellation currently does not restore stock.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #172b42; font-size: 12px; }
+      .title { font-size: 25px; font-weight: bold; }
+      .section { font-size: 14px; font-weight: bold; }
+      .name { font-size: 15px; font-weight: bold; }
+      .small { font-size: 12px; }
+      .muted { fill: #4c6279; }
+      .box { fill: #ffffff; stroke: #9db0c3; stroke-width: 1.3; }
+      .ticket { fill: #fff1dc; stroke: #b7610a; stroke-width: 1.8; }
+      .arrow { fill: none; stroke: #57718c; stroke-width: 1.7; marker-end: url(#arrow); }
+      .flow { fill: #eef6ff; stroke: #7298bf; stroke-width: 1.3; }
+      .num { fill: #1d527e; font-size: 14px; font-weight: bold; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#57718c"/></marker>
+  </defs>
+  <rect width="1200" height="800" fill="#f3f6fa"/>
+  <text x="24" y="33" class="title">ShopLedger · code architecture</text>
+  <rect x="786" y="17" width="16" height="16" rx="3" class="ticket"/>
+  <text x="810" y="30">Ticket scope</text>
+  <rect x="914" y="17" width="16" height="16" rx="3" class="box"/>
+  <text x="938" y="30">Other code</text>
+  <text x="1053" y="30" class="muted">1–8 = order flow</text>
+
+  <rect x="24" y="57" width="260" height="91" rx="8" class="box"/>
+  <text x="38" y="79" class="name">Browser UI · public/</text>
+  <text x="38" y="99">index.html · css/style.css · js/app.js</text>
+  <text x="38" y="118">POS · orders · Khata · inventory audit</text>
+  <text x="38" y="136">getSelectedCartItems() → POST</text>
+  <path d="M284 102H337" class="arrow"/>
+
+  <rect x="340" y="57" width="500" height="91" rx="8" class="box"/>
+  <text x="354" y="79" class="name">server.js · Express</text>
+  <text x="354" y="99">bodyParser.json() · express.static(public) · routers at /api</text>
+  <text x="354" y="118">GET /orders/:id/invoice → store.read() → orders.get()</text>
+  <text x="354" y="136">→ invoice.render() · app.listen(config.port)</text>
+
+  <rect x="900" y="57" width="276" height="91" rx="8" class="box"/>
+  <text x="914" y="79" class="name">config.js</text>
+  <text x="914" y="99">port · shop · adminKey · tax</text>
+  <text x="914" y="118">inventory defaults · coupons</text>
+  <text x="914" y="136">Shared by server, routers and libraries</text>
+  <path d="M900 101H844" class="arrow"/>
+
+  <text x="24" y="177" class="section">routes/ · endpoint paths below are relative to /api</text>
+  <path d="M590 148V183H159V190 M590 183H453V190 M590 183H747V190 M590 183H1041V190" class="arrow"/>
+  <rect x="24" y="194" width="270" height="90" rx="7" class="box"/>
+  <text x="37" y="215" class="name">products.js</text>
+  <text x="37" y="234">GET /products · GET /coupons</text>
+  <text x="37" y="254">Uses: store, inventory, tax, coupons</text>
+  <text x="37" y="273" class="muted">Catalog, stock and coupon listing</text>
+  <rect x="318" y="194" width="270" height="90" rx="7" class="box"/>
+  <text x="331" y="215" class="name">orders.js</text>
+  <text x="331" y="234">GET /orders, /orders/:id · POST /orders</text>
+  <text x="331" y="253">POST /orders/:id/cancel</text>
+  <text x="331" y="273">Uses: store, inventory, pricing + below</text>
+  <rect x="612" y="194" width="270" height="90" rx="7" class="box"/>
+  <text x="625" y="215" class="name">customers.js</text>
+  <text x="625" y="234">GET /customers</text>
+  <text x="625" y="253">POST /customers/:id/settle</text>
+  <text x="625" y="273">Uses: store, ledger</text>
+  <rect x="906" y="194" width="270" height="90" rx="7" class="box"/>
+  <text x="919" y="215" class="name">reports.js</text>
+  <text x="919" y="234">GET /reports/dashboard</text>
+  <text x="919" y="251">GET /reports/gst-reconciliation</text>
+  <text x="919" y="268">POST /pricing/preview · GET /admin/export</text>
+
+  <text x="24" y="310" class="section">lib/ · functions and direct library dependencies</text>
+  <text x="450" y="310" class="muted">orders router also uses coupons, orders, ledger; reports router uses store, reports, pricing, coupons, config</text>
+
+  <rect x="24" y="323" width="216" height="92" rx="7" class="ticket"/>
+  <text x="36" y="344" class="name">inventory.js</text>
+  <text x="36" y="364">find() · getSellableStock() · check()</text>
+  <text x="36" y="383">reserve() · release() · summarize()</text>
+  <text x="36" y="402">Uses: config</text>
+  <rect x="258" y="323" width="216" height="92" rx="7" class="box"/>
+  <text x="270" y="344" class="name">orders.js</text>
+  <text x="270" y="363">add() · get() · list()</text>
+  <rect x="268" y="371" width="196" height="20" rx="3" class="ticket"/>
+  <text x="276" y="385">cancel() — ticket scope only</text>
+  <text x="270" y="406">Uses: dates, inventory, ledger</text>
+  <rect x="492" y="323" width="216" height="92" rx="7" class="box"/>
+  <text x="504" y="344" class="name">pricing.js</text>
+  <text x="504" y="364">subtotal() · discount()</text>
+  <text x="504" y="383">computeTotals() · round2()</text>
+  <text x="504" y="402">Uses: tax, coupons</text>
+  <rect x="726" y="323" width="216" height="92" rx="7" class="box"/>
+  <text x="738" y="344" class="name">coupons.js</text>
+  <text x="738" y="364">normalizeCode() · validate()</text>
+  <text x="738" y="383">calculateDiscount() · listActive()</text>
+  <text x="738" y="402">getCoupon() · Uses: config</text>
+  <rect x="960" y="323" width="216" height="92" rx="7" class="box"/>
+  <text x="972" y="344" class="name">tax.js</text>
+  <text x="972" y="364">getRateForItem() · getSlabPercent()</text>
+  <text x="972" y="383">splitCgstSgst() · round2()</text>
+  <text x="972" y="402">Uses: config</text>
+
+  <rect x="24" y="430" width="216" height="92" rx="7" class="box"/>
+  <text x="36" y="451" class="name">ledger.js</text>
+  <text x="36" y="471">findCustomer() · listCustomers()</text>
+  <text x="36" y="490">chargeOrderToKhata()</text>
+  <text x="36" y="509">recordSettlement() · Uses: dates</text>
+  <rect x="258" y="430" width="216" height="92" rx="7" class="box"/>
+  <text x="270" y="451" class="name">dates.js</text>
+  <text x="270" y="471">today() · normalizeDateKey()</text>
+  <text x="270" y="490">getFiscalYear()</text>
+  <text x="270" y="509">DD/MM/YYYY date strings</text>
+  <rect x="492" y="430" width="216" height="92" rx="7" class="box"/>
+  <text x="504" y="451" class="name">invoice.js</text>
+  <text x="504" y="471">computeInvoiceFigures() · render()</text>
+  <text x="504" y="490">Separate invoice calculation</text>
+  <text x="504" y="509">Uses: config</text>
+  <rect x="726" y="430" width="216" height="92" rx="7" class="box"/>
+  <text x="738" y="451" class="name">reports.js</text>
+  <text x="738" y="471">getDashboardSummary()</text>
+  <text x="738" y="490">getGstReconciliation()</text>
+  <text x="738" y="509">Uses: inventory, ledger, invoice</text>
+  <rect x="960" y="430" width="216" height="92" rx="7" class="box"/>
+  <text x="972" y="451" class="name">store.js</text>
+  <text x="972" y="471">read() · write() · appendAudit()</text>
+  <text x="972" y="490">Synchronous whole-file JSON I/O</text>
+  <text x="972" y="509">Uses: Node fs, path → data/db.json</text>
+
+  <text x="24" y="549" class="section">Placing an order · successful path (steps 2–8 are orchestrated by routes/orders.js)</text>
+  <rect x="24" y="563" width="270" height="65" rx="7" class="flow"/>
+  <text x="36" y="583" class="num">1  Browser → server.js → orders router</text>
+  <text x="36" y="602">getSelectedCartItems() · POST /api/orders</text>
+  <text x="36" y="620">JSON items, customer, payment, coupon, status</text>
+  <path d="M294 595H315" class="arrow"/>
+  <rect x="318" y="563" width="270" height="65" rx="7" class="flow"/>
+  <text x="330" y="583" class="num">2  Read database; resolve cart</text>
+  <text x="330" y="602">store.read() → inventory.find()</text>
+  <text x="330" y="620">Lines: id, sku, name, hsn, price, qty</text>
+  <path d="M588 595H609" class="arrow"/>
+  <rect x="612" y="563" width="270" height="65" rx="7" class="ticket"/>
+  <text x="624" y="583" class="num">3  inventory.check()</text>
+  <text x="624" y="602">getSellableStock(): max(0, stock − reserved)</text>
+  <text x="624" y="620">Rejects qty ≥ sellable, per line</text>
+  <path d="M882 595H903" class="arrow"/>
+  <rect x="906" y="563" width="270" height="65" rx="7" class="flow"/>
+  <text x="918" y="583" class="num">4  Price and validate coupon</text>
+  <text x="918" y="602">pricing.subtotal() · coupons.normalizeCode()</text>
+  <text x="918" y="620">validate() → pricing.computeTotals() → tax</text>
+  <path d="M1176 596H1188V642H12V682H21" class="arrow"/>
+  <rect x="24" y="652" width="270" height="65" rx="7" class="flow"/>
+  <text x="36" y="672" class="num">5  Customer / optional Khata</text>
+  <text x="36" y="691">ledger.findCustomer() · chargeOrderToKhata()</text>
+  <text x="36" y="709">Credit check → totalBilled, balance updated</text>
+  <path d="M294 684H315" class="arrow"/>
+  <rect x="318" y="652" width="270" height="65" rx="7" class="ticket"/>
+  <text x="330" y="672" class="num">6  inventory.reserve()</text>
+  <text x="330" y="691">Find product by line.id; stock −= qty</text>
+  <text x="330" y="709">reserved unchanged; pending also deducts</text>
+  <path d="M588 684H609" class="arrow"/>
+  <rect x="612" y="652" width="270" height="65" rx="7" class="flow"/>
+  <text x="624" y="672" class="num">7  orders.add() → dates.today()</text>
+  <text x="624" y="691">Increment nextOrderId; append order</text>
+  <text x="624" y="709">Items, customer, status, coupon, totals</text>
+  <path d="M882 684H903" class="arrow"/>
+  <rect x="906" y="652" width="270" height="86" rx="7" class="flow"/>
+  <text x="918" y="672" class="num">8  Persist → data/db.json → HTTP 201</text>
+  <text x="918" y="691">store.appendAudit() → store.write(db)</text>
+  <text x="918" y="709">Products, orders, customers, settlements,</text>
+  <text x="918" y="733">auditLog, nextOrderId, nextSettlementId</text>
+
+  <rect x="24" y="748" width="1152" height="40" rx="6" class="ticket"/>
+  <text x="36" y="764">Cancellation: POST /api/orders/:id/cancel → orders.cancel() → inventory.release() + ledger.reverseOrderDebit() (Khata) → audit + write</text>
+  <text x="36" y="782">Actual behavior: release() uses line.productId (lines use id) and only reduces reserved; it never restores stock. cancel() marks status and records reason/date.</text>
+</svg>
