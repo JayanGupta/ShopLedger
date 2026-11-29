@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1280" viewBox="0 0 1800 1280" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger architecture and order-placement flow</title>
+  <desc id="desc">UI, server, route modules, library modules, configuration, JSON data store, and the order placement sequence.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#64748b"/></marker>
+    <marker id="flowArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#0f4cbd"/></marker>
+    <style>
+      .bg{fill:#f8fafc}.title{font:700 32px Arial,sans-serif;fill:#0f172a}.section{font:700 18px Arial,sans-serif;fill:#334155}.box{stroke:#64748b;stroke-width:2;rx:10}.label{font:600 17px Arial,sans-serif;fill:#0f172a;text-anchor:middle;dominant-baseline:middle}.small{font:600 14px Arial,sans-serif;fill:#0f172a;text-anchor:middle;dominant-baseline:middle}.wire{fill:none;stroke:#94a3b8;stroke-width:2;marker-end:url(#arrow)}.flow{fill:none;stroke:#0f4cbd;stroke-width:4;marker-end:url(#flowArrow)}.step{fill:#dbeafe;stroke:#0f4cbd;stroke-width:2;rx:10}.num{fill:#0f4cbd}.numtext{font:700 16px Arial,sans-serif;fill:white;text-anchor:middle;dominant-baseline:middle}
+    </style>
+  </defs>
+  <rect class="bg" width="1800" height="1280"/>
+  <text x="900" y="52" class="title" text-anchor="middle">ShopLedger architecture</text>
+
+  <text x="105" y="105" class="section">UI</text>
+  <rect x="35" y="125" width="270" height="185" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <rect class="box" x="60" y="150" width="220" height="38" fill="#fff"/><text class="label" x="170" y="169">public/index.html</text>
+  <rect class="box" x="60" y="205" width="220" height="38" fill="#fff"/><text class="label" x="170" y="224">public/js/app.js</text>
+  <rect class="box" x="60" y="260" width="220" height="38" fill="#fff"/><text class="label" x="170" y="279">public/css/style.css</text>
+
+  <rect class="box" x="390" y="195" width="185" height="60" fill="#ede9fe"/><text class="label" x="482" y="225">server.js</text>
+  <rect class="box" x="690" y="75" width="190" height="60" fill="#fef3c7"/><text class="label" x="785" y="105">config.js</text>
+
+  <text x="705" y="190" class="section">routes/</text>
+  <rect class="box" x="630" y="215" width="220" height="50" fill="#dcfce7"/><text class="label" x="740" y="240">routes/products.js</text>
+  <rect class="box" x="630" y="285" width="220" height="50" fill="#dcfce7"/><text class="label" x="740" y="310">routes/orders.js</text>
+  <rect class="box" x="630" y="355" width="220" height="50" fill="#dcfce7"/><text class="label" x="740" y="380">routes/customers.js</text>
+  <rect class="box" x="630" y="425" width="220" height="50" fill="#dcfce7"/><text class="label" x="740" y="450">routes/reports.js</text>
+
+  <text x="1200" y="105" class="section">lib/</text>
+  <rect class="box" x="935" y="130" width="205" height="50" fill="#f3e8ff"/><text class="label" x="1037" y="155">lib/store.js</text>
+  <rect class="box" x="1190" y="130" width="205" height="50" fill="#f3e8ff"/><text class="label" x="1292" y="155">lib/inventory.js</text>
+  <rect class="box" x="1445" y="130" width="205" height="50" fill="#f3e8ff"/><text class="label" x="1547" y="155">lib/pricing.js</text>
+  <rect class="box" x="935" y="220" width="205" height="50" fill="#f3e8ff"/><text class="label" x="1037" y="245">lib/coupons.js</text>
+  <rect class="box" x="1190" y="220" width="205" height="50" fill="#f3e8ff"/><text class="label" x="1292" y="245">lib/orders.js</text>
+  <rect class="box" x="1445" y="220" width="205" height="50" fill="#f3e8ff"/><text class="label" x="1547" y="245">lib/ledger.js</text>
+  <rect class="box" x="935" y="310" width="205" height="50" fill="#f3e8ff"/><text class="label" x="1037" y="335">lib/reports.js</text>
+  <rect class="box" x="1190" y="310" width="205" height="50" fill="#f3e8ff"/><text class="label" x="1292" y="335">lib/invoice.js</text>
+  <rect class="box" x="1445" y="310" width="205" height="50" fill="#f3e8ff"/><text class="label" x="1547" y="335">lib/tax.js</text>
+  <rect class="box" x="1190" y="400" width="205" height="50" fill="#f3e8ff"/><text class="label" x="1292" y="425">lib/dates.js</text>
+
+  <rect class="box" x="1460" y="435" width="230" height="60" fill="#fee2e2"/><text class="label" x="1575" y="465">data/db.json</text>
+
+  <path class="wire" d="M305 220 H390"/>
+  <path class="wire" d="M575 225 H605 V240 H630"/><path class="wire" d="M575 225 H605 V310 H630"/><path class="wire" d="M575 225 H605 V380 H630"/><path class="wire" d="M575 225 H605 V450 H630"/>
+  <path class="wire" d="M880 105 H930 V155 H935"/><path class="wire" d="M880 105 H1170 V155 H1190"/><path class="wire" d="M880 105 H1425 V155 H1445"/><path class="wire" d="M880 105 H910 V245 H935"/><path class="wire" d="M880 105 H1170 V335 H1190"/><path class="wire" d="M880 105 H1425 V335 H1445"/>
+  <path class="wire" d="M850 240 H935"/><path class="wire" d="M850 240 H1190"/><path class="wire" d="M850 240 H1445"/>
+  <path class="wire" d="M850 310 H935"/><path class="wire" d="M850 310 H1190"/><path class="wire" d="M850 310 H1445"/>
+  <path class="wire" d="M850 380 H935"/><path class="wire" d="M850 380 H1445"/>
+  <path class="wire" d="M850 450 H935"/><path class="wire" d="M850 450 H1037 V360"/><path class="wire" d="M850 450 H1445 V335"/>
+  <path class="wire" d="M1037 180 V435 H1460"/>
+  <path class="wire" d="M1037 335 H1100 V155 H1190"/><path class="wire" d="M1037 335 H1445 V245"/><path class="wire" d="M1037 335 H1292 V360"/>
+
+  <text x="75" y="580" class="section">Order placement</text>
+  <path class="flow" d="M170 680 H270"/><path class="flow" d="M410 680 H510"/><path class="flow" d="M650 680 H750"/><path class="flow" d="M890 680 H990"/><path class="flow" d="M1130 680 H1230"/><path class="flow" d="M1370 680 H1470"/><path class="flow" d="M1610 680 V790 H1540"/>
+  <path class="flow" d="M1400 790 H1300"/><path class="flow" d="M1160 790 H1060"/>
+  <g><rect class="step" x="50" y="640" width="120" height="80"/><circle class="num" cx="70" cy="640" r="17"/><text class="numtext" x="70" y="640">1</text><text class="label" x="110" y="680">UI</text></g>
+  <g><rect class="step" x="290" y="640" width="120" height="80"/><circle class="num" cx="310" cy="640" r="17"/><text class="numtext" x="310" y="640">2</text><text class="label" x="350" y="680">server.js</text></g>
+  <g><rect class="step" x="530" y="640" width="120" height="80"/><circle class="num" cx="550" cy="640" r="17"/><text class="numtext" x="550" y="640">3</text><text class="small" x="590" y="680">routes/orders.js</text></g>
+  <g><rect class="step" x="770" y="640" width="120" height="80"/><circle class="num" cx="790" cy="640" r="17"/><text class="numtext" x="790" y="640">4</text><text class="small" x="830" y="670">lib/store.js</text><text class="small" x="830" y="692">data/db.json</text></g>
+  <g><rect class="step" x="1010" y="640" width="120" height="80"/><circle class="num" cx="1030" cy="640" r="17"/><text class="numtext" x="1030" y="640">5</text><text class="small" x="1070" y="680">lib/inventory.js</text></g>
+  <g><rect class="step" x="1250" y="640" width="120" height="80"/><circle class="num" cx="1270" cy="640" r="17"/><text class="numtext" x="1270" y="640">6</text><text class="small" x="1310" y="658">lib/pricing.js</text><text class="small" x="1310" y="680">lib/coupons.js</text><text class="small" x="1310" y="702">lib/tax.js</text></g>
+  <g><rect class="step" x="1490" y="640" width="120" height="80"/><circle class="num" cx="1510" cy="640" r="17"/><text class="numtext" x="1510" y="640">7</text><text class="small" x="1550" y="680">lib/ledger.js</text></g>
+  <g><rect class="step" x="1420" y="750" width="120" height="80"/><circle class="num" cx="1440" cy="750" r="17"/><text class="numtext" x="1440" y="750">8</text><text class="small" x="1480" y="790">lib/inventory.js</text></g>
+  <g><rect class="step" x="1180" y="750" width="120" height="80"/><circle class="num" cx="1200" cy="750" r="17"/><text class="numtext" x="1200" y="750">9</text><text class="small" x="1240" y="790">lib/orders.js</text></g>
+  <g><rect class="step" x="940" y="750" width="120" height="80"/><circle class="num" cx="960" cy="750" r="17"/><text class="numtext" x="960" y="750">10</text><text class="small" x="1000" y="780">lib/store.js</text><text class="small" x="1000" y="802">data/db.json</text></g>
+</svg>
