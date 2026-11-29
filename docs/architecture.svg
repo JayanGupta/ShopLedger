@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger architecture and order placement</title>
+<desc id="desc">Verified source map of browser, Express server, four routers, ten library modules, configuration and JSON storage. Numbered order placement flow and cancellation inventory mismatch. Amber highlights inventory.js and only orders.cancel(). All behavior labels are code-read findings, marked I am sure at diagram level.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker></defs>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#172b45}.body{font-size:12px}.name{font-size:15px;font-weight:700}.heading{font-size:13px;font-weight:700;fill:#36516d}.small{font-size:12px;fill:#475569}.title{font-size:27px;font-weight:700}.card{fill:white;stroke:#a8bdd2;stroke-width:1.3}.ticket{fill:#fff2d6;stroke:#be780e;stroke-width:1.6}.edge{fill:none;stroke:#64748b;stroke-width:1.5}.num{font-size:13px;font-weight:700;fill:#fff}
+</style>
+<rect width="1200" height="850" fill="#f4f7fb"/>
+
+<text x="24" y="36" class="title">ShopLedger | architecture &amp; order placement</text>
+<text x="24" y="58" class="small">I am sure — code-read findings; numbered steps describe the successful POST /api/orders path.</text>
+<rect x="881" y="25" width="15" height="15" rx="3" class="ticket"/>
+<text x="903" y="37" class="small">Ticket scope</text>
+<rect x="1000" y="25" width="15" height="15" rx="3" class="card"/>
+<text x="1022" y="37" class="small">Other code</text>
+<rect x="24" y="82" width="250" height="110" rx="9" class="card"/>
+<text x="36" y="105" class="name">Browser UI · public/</text>
+<text x="36" y="126" class="body">index.html · css/style.css</text>
+<text x="36" y="143" class="body">js/app.js: getSelectedCartItems()</text>
+<text x="36" y="160" class="body">XHR JSON; order handler sends POST</text>
+<text x="36" y="177" class="body">① /api/orders; receives 201 + order</text>
+<rect x="314" y="82" width="260" height="110" rx="9" class="card"/>
+<text x="326" y="105" class="name">server.js</text>
+<text x="326" y="126" class="body">bodyParser.json(); express.static()</text>
+<text x="326" y="143" class="body">Mounts all four routers at /api</text>
+<text x="326" y="160" class="body">/orders/:id/invoice → store.read(),</text>
+<text x="326" y="177" class="body">orders.get(), invoice.render()</text>
+<rect x="614" y="82" width="270" height="110" rx="9" class="card"/>
+<text x="626" y="105" class="name">config.js</text>
+<text x="626" y="126" class="body">port · shop · tax · inventory · coupons</text>
+<text x="626" y="143" class="body">Read by: server.js, routes/reports.js,</text>
+<text x="626" y="160" class="body">lib/inventory.js, tax.js, coupons.js,</text>
+<text x="626" y="177" class="body">invoice.js (names shortened here)</text>
+<rect x="924" y="82" width="252" height="110" rx="9" class="card"/>
+<text x="936" y="105" class="name">data/db.json</text>
+<text x="936" y="126" class="body">products · customers · orders</text>
+<text x="936" y="143" class="body">settlements · auditLog · next IDs</text>
+<text x="936" y="160" class="body">lib/store.js reads/writes this file</text>
+<text x="936" y="177" class="body">Whole JSON file; synchronous I/O</text>
+<path d="M274 129 H314" class="edge" marker-end="url(#arrow)"/>
+<path d="M444 192 V216 H161 V238" class="edge" marker-end="url(#arrow)"/>
+<path d="M444 216 H453 V238" class="edge" marker-end="url(#arrow)"/>
+<path d="M444 216 H745 V238" class="edge" marker-end="url(#arrow)"/>
+<path d="M745 216 H1037 V238" class="edge" marker-end="url(#arrow)"/>
+<text x="24" y="219" class="heading">ROUTERS · paths below include the /api mount</text>
+<rect x="24" y="238" width="274" height="110" rx="9" class="card"/>
+<text x="36" y="261" class="name">routes/products.js</text>
+<text x="36" y="282" class="body">/api/products · /api/coupons</text>
+<text x="36" y="299" class="body">Calls: store, inventory, tax, coupons</text>
+<text x="36" y="316" class="body">Product search; sellable stock;</text>
+<text x="36" y="333" class="body">active coupon list</text>
+<rect x="316" y="238" width="274" height="110" rx="9" class="card"/>
+<text x="328" y="261" class="name">routes/orders.js</text>
+<text x="328" y="282" class="body">/api/orders · /api/orders/:id</text>
+<text x="328" y="299" class="body">/api/orders/:id/cancel</text>
+<text x="328" y="316" class="body">Calls: store, inventory, pricing,</text>
+<text x="328" y="333" class="body">coupons, orders, ledger</text>
+<rect x="608" y="238" width="274" height="110" rx="9" class="card"/>
+<text x="620" y="261" class="name">routes/customers.js</text>
+<text x="620" y="282" class="body">/api/customers</text>
+<text x="620" y="299" class="body">/api/customers/:id/settle</text>
+<text x="620" y="316" class="body">Calls: store, ledger</text>
+<text x="620" y="333" class="body">Khata accounts and settlements</text>
+<rect x="900" y="238" width="276" height="110" rx="9" class="card"/>
+<text x="912" y="261" class="name">routes/reports.js</text>
+<text x="912" y="282" class="body">/api/reports/dashboard</text>
+<text x="912" y="299" class="body">/api/reports/gst-reconciliation</text>
+<text x="912" y="316" class="body">/api/pricing/preview · /api/admin/export</text>
+<text x="912" y="333" class="body">→ store, reports, pricing, coupons; config</text>
+<path d="M453 348 V376" class="edge" marker-end="url(#arrow)"/>
+<text x="477" y="367" class="small">Calls into lib/ as listed on each router</text>
+<rect x="16" y="376" width="1168" height="237" rx="12" fill="#e8eff7" stroke="#d2deeb"/>
+<text x="30" y="397" class="heading">LIBRARY MODULES · dependency names below are relative to lib/</text>
+<rect x="28" y="408" width="216" height="93" rx="9" class="ticket"/>
+<text x="40" y="431" class="name">lib/inventory.js</text>
+<text x="40" y="452" class="body">find(); check(); reserve(); release()</text>
+<text x="40" y="469" class="body">getSellableStock(); summarize()</text>
+<text x="40" y="486" class="body">→ ../config.js</text>
+<rect x="260" y="408" width="216" height="93" rx="9" class="card"/>
+<text x="272" y="431" class="name">lib/pricing.js</text>
+<text x="272" y="452" class="body">subtotal(); discount()</text>
+<text x="272" y="469" class="body">computeTotals(); round2()</text>
+<text x="272" y="486" class="body">→ tax.js, coupons.js</text>
+<rect x="492" y="408" width="216" height="93" rx="9" class="card"/>
+<text x="504" y="431" class="name">lib/coupons.js</text>
+<text x="504" y="452" class="body">normalizeCode(); validate()</text>
+<text x="504" y="469" class="body">getCoupon(); calculateDiscount()</text>
+<text x="504" y="486" class="body">listActive() → ../config.js</text>
+<rect x="724" y="408" width="216" height="93" rx="9" class="card"/>
+<text x="736" y="431" class="name">lib/ledger.js</text>
+<text x="736" y="448" class="body">findCustomer(); listCustomers()</text>
+<text x="736" y="463" class="body">chargeOrderToKhata()</text>
+<text x="736" y="478" class="body">reverseOrderDebit()</text>
+<text x="736" y="493" class="body">recordSettlement() → dates.js</text>
+<rect x="956" y="408" width="216" height="93" rx="9" class="card"/>
+<text x="968" y="431" class="name">lib/orders.js</text>
+<text x="968" y="452" class="body">add(); get(); list()</text>
+<rect x="964" y="458" width="200" height="24" rx="5" class="ticket"/>
+<text x="975" y="475" class="name">cancel() — ticket scope</text>
+<text x="968" y="494" class="small">→ dates.js, inventory.js, ledger.js</text>
+<rect x="28" y="514" width="216" height="87" rx="9" class="card"/>
+<text x="40" y="537" class="name">lib/tax.js</text>
+<text x="40" y="558" class="body">getRateForItem(); getSlabPercent()</text>
+<text x="40" y="575" class="body">splitCgstSgst(); round2()</text>
+<text x="40" y="592" class="body">→ ../config.js</text>
+<rect x="260" y="514" width="216" height="87" rx="9" class="card"/>
+<text x="272" y="537" class="name">lib/dates.js</text>
+<text x="272" y="558" class="body">today(); normalizeDateKey()</text>
+<text x="272" y="575" class="body">getFiscalYear()</text>
+<text x="272" y="592" class="body">Also used by ledger.js / orders.js</text>
+<rect x="492" y="514" width="216" height="87" rx="9" class="card"/>
+<text x="504" y="537" class="name">lib/invoice.js</text>
+<text x="504" y="558" class="body">computeInvoiceFigures(); render()</text>
+<text x="504" y="575" class="body">Separate from pricing.js</text>
+<text x="504" y="592" class="body">→ ../config.js</text>
+<rect x="724" y="514" width="216" height="87" rx="9" class="card"/>
+<text x="736" y="537" class="name">lib/reports.js</text>
+<text x="736" y="558" class="body">getDashboardSummary()</text>
+<text x="736" y="575" class="body">getGstReconciliation()</text>
+<text x="736" y="592" class="body">→ inventory.js, ledger.js, invoice.js</text>
+<rect x="956" y="514" width="216" height="87" rx="9" class="card"/>
+<text x="968" y="537" class="name">lib/store.js</text>
+<text x="968" y="558" class="body">read(); write(); appendAudit()</text>
+<text x="968" y="575" class="body">ensureStructure() — internal</text>
+<text x="968" y="592" class="body">→ data/db.json via fs</text>
+<text x="24" y="636" class="heading">PLACE ORDER · sequence inside routes/orders.js after step ① in the browser</text>
+<rect x="24" y="650" width="274" height="61" rx="7" fill="white" stroke="#d2deeb"/>
+<text x="33" y="668" class="heading">② Read &amp; resolve</text>
+<text x="33" y="686" class="body">store.read(); inventory.find()</text>
+<text x="33" y="702" class="body">Lines: id, sku, name, hsn, price, qty</text>
+<rect x="316" y="650" width="274" height="61" rx="7" fill="white" stroke="#d2deeb"/>
+<text x="325" y="668" class="heading">③ Check stock</text>
+<text x="325" y="686" class="body">inventory.check() → getSellableStock()</text>
+<text x="325" y="702" class="body">Reject qty &gt;= max(0, stock − reserved)</text>
+<rect x="608" y="650" width="274" height="61" rx="7" fill="white" stroke="#d2deeb"/>
+<text x="617" y="668" class="heading">④ Price &amp; coupon</text>
+<text x="617" y="686" class="body">pricing.subtotal(); coupons.normalizeCode()</text>
+<text x="617" y="702" class="body">coupons.validate(); pricing.computeTotals()</text>
+<rect x="900" y="650" width="276" height="61" rx="7" fill="white" stroke="#d2deeb"/>
+<text x="909" y="668" class="heading">⑤ Khata if selected</text>
+<text x="909" y="686" class="body">ledger.findCustomer(); chargeOrderToKhata()</text>
+<text x="909" y="702" class="body">Credit check; totalBilled / balance updated</text>
+<rect x="24" y="720" width="274" height="61" rx="7" fill="white" stroke="#d2deeb"/>
+<text x="33" y="738" class="heading">⑥ Deduct stock</text>
+<text x="33" y="756" class="body">inventory.reserve(): stock -= qty</text>
+<text x="33" y="772" class="body">Uses line.id; reserved unchanged</text>
+<rect x="316" y="720" width="274" height="61" rx="7" fill="white" stroke="#d2deeb"/>
+<text x="325" y="738" class="heading">⑦ Add order</text>
+<text x="325" y="756" class="body">orders.add(); dates.today()</text>
+<text x="325" y="772" class="body">nextOrderId++; db.orders.push(order)</text>
+<rect x="608" y="720" width="274" height="61" rx="7" fill="white" stroke="#d2deeb"/>
+<text x="617" y="738" class="heading">⑧ Persist &amp; respond</text>
+<text x="617" y="756" class="body">store.appendAudit(); store.write()</text>
+<text x="617" y="772" class="body">Saves stock, Khata, order, audit; HTTP 201</text>
+<rect x="900" y="720" width="276" height="61" rx="7" class="ticket"/>
+<text x="909" y="738" class="heading">Stock field mismatch</text>
+<text x="909" y="756" class="body">Products: id, stock, reserved; lines: id, qty</text>
+<text x="909" y="772" class="body">release() expects productId, not id</text>
+<rect x="24" y="794" width="1152" height="40" rx="7" class="ticket"/>
+<text x="36" y="811" class="body">CANCEL: routes/orders.js → orders.cancel() → inventory.release(); ledger.reverseOrderDebit() for Khata; audit + write.</text>
+<text x="36" y="827" class="body">Actual release: normal lines are skipped (missing productId); even a match only reduces reserved and never restores stock.</text>
+</svg>
