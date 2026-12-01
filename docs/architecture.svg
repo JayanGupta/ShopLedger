@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger: verified architecture and order flow</title>
+<desc id="desc">Browser sends order requests through Express routes to in-memory business modules, then the JSON store. Invoice is highlighted as the GST mismatch ticket module.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#91b5cb"/></marker></defs>
+<rect width="1200" height="800" fill="#0b1725"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#eaf2fa">
+<text x="40" y="46" font-size="28" font-weight="700">ShopLedger · safe invoice reconciliation</text>
+<text x="40" y="75" font-size="15" fill="#b1c7dc">Verified against source · Node / Express · CommonJS · JSON persistence</text>
+<g stroke="#4b6a85" stroke-width="1.5" fill="#142a3c">
+<rect x="40" y="100" width="340" height="110" rx="10"/><rect x="420" y="100" width="340" height="110" rx="10"/>
+<rect x="800" y="100" width="360" height="110" rx="10"/>
+<rect x="40" y="255" width="250" height="160" rx="10"/><rect x="330" y="255" width="250" height="160" rx="10"/>
+<rect x="620" y="255" width="250" height="160" rx="10"/><rect x="910" y="255" width="250" height="160" rx="10"/>
+<rect x="40" y="460" width="350" height="145" rx="10"/><rect x="420" y="460" width="350" height="145" rx="10"/>
+<rect x="800" y="460" width="360" height="145" rx="10"/>
+<rect x="40" y="640" width="350" height="120" rx="10"/><rect x="800" y="640" width="360" height="120" rx="10"/>
+</g>
+<rect x="420" y="640" width="350" height="120" rx="10" fill="#123b35" stroke="#59d9ae" stroke-width="2"/>
+<g font-size="17" font-weight="700">
+<text x="58" y="126">public/ · Browser UI</text><text x="438" y="126">server.js · Express entry point</text><text x="818" y="126">config.js</text>
+<text x="58" y="283">routes/products.js</text><text x="348" y="283">routes/orders.js</text><text x="638" y="283">routes/customers.js</text><text x="928" y="283">routes/reports.js</text>
+<text x="58" y="488">Checkout calculations</text><text x="438" y="488">Customer credit</text><text x="818" y="488">Order lifecycle</text>
+<text x="58" y="668">Supporting modules</text><text x="438" y="668">lib/invoice.js · TICKET SCOPE</text><text x="818" y="668">lib/store.js → data/db.json</text>
+</g>
+<g font-size="14" fill="#c1d4e5">
+<text x="58" y="153">index.html · css/style.css · js/app.js</text><text x="58" y="177">1. POST /api/orders · JSON body</text><text x="58" y="196">POS · history · Khata · GST audit</text>
+<text x="438" y="153">bodyParser.json() · express.static()</text><text x="438" y="177">2. Mounts all four routers at /api</text><text x="438" y="196">GET /orders/:id/invoice → invoice.render()</text>
+<text x="818" y="153">Port · shop details · HSN tax slabs</text><text x="818" y="177">Coupon definitions and caps · stock options</text><text x="818" y="196">Used by tax, coupons, inventory, invoice</text>
+<text x="58" y="310">GET /products · GET /coupons</text><text x="58" y="337">inventory.getSellableStock()</text><text x="58" y="360">tax.getSlabPercent()</text><text x="58" y="383">coupons.listActive()</text>
+<text x="348" y="310">GET /orders · GET /orders/:id</text><text x="348" y="337">POST /orders · POST cancel</text><text x="348" y="360">3. inventory.check()</text><text x="348" y="383">4. coupons.validate()</text>
+<text x="638" y="310">GET /customers</text><text x="638" y="337">POST /customers/:id/settle</text><text x="638" y="360">ledger.listCustomers()</text><text x="638" y="383">ledger.recordSettlement()</text>
+<text x="928" y="310">GET /reports/dashboard</text><text x="928" y="337">GET GST reconciliation</text><text x="928" y="360">POST /pricing/preview</text><text x="928" y="383">GET /admin/export</text>
+<text x="58" y="516">lib/pricing.js · computeTotals()</text><text x="58" y="540">5. coupons.calculateDiscount() → lib/coupons.js</text><text x="58" y="563">lib/tax.js · getRateForItem() · splitCgstSgst()</text><text x="58" y="587">Discount apportioned before per-line GST</text>
+<text x="438" y="516">lib/ledger.js · findCustomer()</text><text x="438" y="540">6. chargeOrderToKhata() when applicable</text><text x="438" y="563">reverseOrderDebit() on cancellation</text><text x="438" y="587">Customer billing, settlements and balances</text>
+<text x="818" y="516">lib/inventory.js · 7. reserve()</text><text x="818" y="540">lib/orders.js · 8. add() · get() · list() · cancel()</text><text x="818" y="563">lib/dates.js · today() · normalizeDateKey()</text><text x="818" y="587">lib/reports.js · summary and GST comparison</text>
+<text x="58" y="697">lib/reports.js · getGstReconciliation()</text><text x="58" y="720">Calls invoice.computeInvoiceFigures()</text><text x="58" y="743">Compares computed vs stored tax and total</text>
+<text x="438" y="697">computeInvoiceFigures() · render()</text><text x="438" y="720">Fix: reuse pricing.computeTotals()</text><text x="438" y="743">Mint = ticket module; blue = existing modules</text>
+<text x="818" y="697">read() supplies an in-memory object</text><text x="818" y="720">9. appendAudit() → write() → HTTP 201</text><text x="818" y="743">Products · orders · customers · settlements</text>
+</g>
+<g stroke="#91b5cb" stroke-width="2" fill="none" marker-end="url(#arrow)">
+<path d="M380 157H420"/><path d="M545 210V255"/><path d="M455 415V440H215V460"/>
+<path d="M390 530H420"/><path d="M770 530H800"/><path d="M980 605V640"/>
+<path d="M390 702H420"/>
+</g>
+</g></svg>
