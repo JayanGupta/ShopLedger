@@ -15,12 +15,14 @@ router.get('/customers', function (req, res) {
 router.post('/customers/:id/settle', function (req, res) {
   var db = store.read();
   var body = req.body || {};
+  var amount = body.amount;
+  if (typeof amount === 'string') amount = amount.trim() ? Number(amount) : NaN;
+  else if (typeof amount !== 'number') amount = NaN;
 
-  // Pass amount directly from request payload
   var result = ledger.recordSettlement(
     db,
     req.params.id,
-    body.amount,
+    amount,
     body.mode || 'upi',
     body.note || ''
   );
