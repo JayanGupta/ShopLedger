@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger architecture</title><desc id="desc">Browser, server and configuration above an eight-step order flow and the router and library directories. Amber identifies inventory and order cancellation.</desc>
+<rect x="0" y="0" width="1200" height="800" rx="0" fill="#f3f6f7" stroke="none"/>
+<rect x="0" y="0" width="1200" height="72" rx="0" fill="#193047" stroke="none"/>
+<text x="32" y="47" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="bold" text-anchor="start" fill="white">ShopLedger</text>
+<text x="228" y="45" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" text-anchor="start" fill="#d7e6ed">Point of sale  /  Khata credit  /  GST invoicing</text>
+<rect x="988" y="26" width="18" height="18" rx="4" fill="#fff1db" stroke="#dfae74"/>
+<text x="1018" y="41" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="white">Ticket scope</text>
+<rect x="32" y="92" width="356" height="79" rx="8" fill="white" stroke="#cdd9df"/>
+<text x="48" y="119" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#193047">public/</text>
+<text x="372" y="118" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="end" fill="#475d6d">Browser UI</text>
+<text x="48" y="148" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#475d6d">index.html, css/style.css, js/app.js</text>
+<rect x="422" y="92" width="356" height="79" rx="8" fill="white" stroke="#cdd9df"/>
+<text x="438" y="119" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#193047">server.js</text>
+<text x="762" y="118" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="end" fill="#475d6d">Express</text>
+<text x="438" y="148" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#475d6d">Serves public/ and mounts the four routers at /api.</text>
+<rect x="812" y="92" width="356" height="79" rx="8" fill="white" stroke="#cdd9df"/>
+<text x="828" y="119" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#193047">config.js</text>
+<text x="1152" y="118" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="end" fill="#475d6d">Configuration</text>
+<text x="828" y="148" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#475d6d">Shop, port, GST slabs, coupons and inventory rules.</text>
+<path d="M389 131 L419 131" fill="none" stroke="#315879" stroke-width="1.5"/>
+<path d="M419 131 l-7 -4 v8 z" fill="#315879"/>
+<path d="M811 131 L781 131" fill="none" stroke="#315879" stroke-width="1.5"/>
+<path d="M781 131 l7 -4 v8 z" fill="#315879"/>
+<rect x="32" y="191" width="580" height="502" rx="8" fill="white" stroke="#cdd9df"/>
+<rect x="632" y="191" width="536" height="144" rx="8" fill="white" stroke="#cdd9df"/>
+<rect x="632" y="347" width="536" height="346" rx="8" fill="white" stroke="#cdd9df"/>
+<text x="52" y="221" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" text-anchor="start" fill="#193047">Order placement</text>
+<text x="592" y="219" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="end" fill="#315879">POST /api/orders</text>
+<path d="M52 234 L592 234" fill="none" stroke="#cdd9df" stroke-width="1.5"/>
+<path d="M66 260 L66 652" fill="none" stroke="#abc9cd" stroke-width="1.5"/>
+<circle cx="66" cy="259" r="13" fill="#226672"/>
+<text x="66" y="264" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="white">1</text>
+<text x="94" y="261" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" text-anchor="start" fill="#193047">Submit the cart</text>
+<text x="94" y="282" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#475d6d">public/js/app.js sends selected items and payment details.</text>
+<circle cx="66" cy="314" r="13" fill="#226672"/>
+<text x="66" y="319" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="white">2</text>
+<text x="94" y="316" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" text-anchor="start" fill="#193047">Load the database</text>
+<text x="94" y="337" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#475d6d">routes/orders.js calls store.read() to load data/db.json.</text>
+<circle cx="66" cy="369" r="13" fill="#226672"/>
+<text x="66" y="374" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="white">3</text>
+<text x="94" y="371" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" text-anchor="start" fill="#193047">Check sellable stock</text>
+<text x="94" y="392" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#475d6d">inventory.check() rejects qty &#8805; max(0, stock &#8722; reserved).</text>
+<circle cx="66" cy="424" r="13" fill="#226672"/>
+<text x="66" y="429" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="white">4</text>
+<text x="94" y="426" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" text-anchor="start" fill="#193047">Calculate the total</text>
+<text x="94" y="447" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#475d6d">Validate any coupon, then pricing.computeTotals() applies GST.</text>
+<circle cx="66" cy="479" r="13" fill="#226672"/>
+<text x="66" y="484" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="white">5</text>
+<text x="94" y="481" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" text-anchor="start" fill="#193047">Charge Khata, if selected</text>
+<text x="94" y="502" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#475d6d">ledger.chargeOrderToKhata() checks credit and updates the balance.</text>
+<circle cx="66" cy="534" r="13" fill="#226672"/>
+<text x="66" y="539" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="white">6</text>
+<text x="94" y="536" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" text-anchor="start" fill="#193047">Deduct physical stock</text>
+<text x="94" y="557" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#475d6d">inventory.reserve() subtracts qty from stock and leaves reserved intact.</text>
+<circle cx="66" cy="589" r="13" fill="#226672"/>
+<text x="66" y="594" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="white">7</text>
+<text x="94" y="591" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" text-anchor="start" fill="#193047">Append the order</text>
+<text x="94" y="612" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#475d6d">orders.add() assigns the ID and date and records the line items and totals.</text>
+<circle cx="66" cy="644" r="13" fill="#226672"/>
+<text x="66" y="649" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="white">8</text>
+<text x="94" y="646" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" text-anchor="start" fill="#193047">Persist and respond</text>
+<text x="94" y="667" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#475d6d">store.appendAudit() logs creation. store.write() saves the file before HTTP 201.</text>
+<text x="648" y="221" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#193047">Request handlers</text>
+<text x="1152" y="220" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="end" fill="#315879">routes/</text>
+<path d="M648 234 L1152 234" fill="none" stroke="#cdd9df" stroke-width="1.5"/>
+<text x="648" y="254" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">products.js</text>
+<text x="648" y="271" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Catalog and coupons</text>
+<text x="908" y="254" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">orders.js</text>
+<text x="908" y="271" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Place, list, fetch and cancel orders</text>
+<text x="648" y="298" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">customers.js</text>
+<text x="648" y="315" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Khata accounts and settlements</text>
+<text x="908" y="298" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">reports.js</text>
+<text x="908" y="315" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Dashboard, GST, preview and export</text>
+<text x="648" y="377" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#193047">Business logic and storage</text>
+<text x="1152" y="376" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="end" fill="#315879">lib/</text>
+<path d="M648 390 L1152 390" fill="none" stroke="#cdd9df" stroke-width="1.5"/>
+<rect x="648" y="400" width="246" height="40" rx="5" fill="#fff1db" stroke="#bb772c"/>
+<text x="658" y="416" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#8b440c">inventory.js</text>
+<text x="658" y="433" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Check, deduct and release stock</text>
+<rect x="906" y="400" width="246" height="40" rx="5" fill="#f3f6f8" stroke="none"/>
+<text x="916" y="416" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">orders.js</text>
+<text x="916" y="433" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Add, find and list orders</text>
+<rect x="1061" y="405" width="80" height="25" rx="5" fill="#fff1db" stroke="#bb772c"/>
+<text x="1101" y="422" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#8b440c">cancel()</text>
+<rect x="648" y="446" width="246" height="40" rx="5" fill="#f3f6f8" stroke="none"/>
+<text x="658" y="462" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">pricing.js</text>
+<text x="658" y="479" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Discounted totals and line taxes</text>
+<rect x="906" y="446" width="246" height="40" rx="5" fill="#f3f6f8" stroke="none"/>
+<text x="916" y="462" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">coupons.js</text>
+<text x="916" y="479" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Coupon validation and discounts</text>
+<rect x="648" y="492" width="246" height="40" rx="5" fill="#f3f6f8" stroke="none"/>
+<text x="658" y="508" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">tax.js</text>
+<text x="658" y="525" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">GST slabs and CGST/SGST split</text>
+<rect x="906" y="492" width="246" height="40" rx="5" fill="#f3f6f8" stroke="none"/>
+<text x="916" y="508" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">ledger.js</text>
+<text x="916" y="525" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Credit charges and settlements</text>
+<rect x="648" y="538" width="246" height="40" rx="5" fill="#f3f6f8" stroke="none"/>
+<text x="658" y="554" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">invoice.js</text>
+<text x="658" y="571" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Invoice figures and printable HTML</text>
+<rect x="906" y="538" width="246" height="40" rx="5" fill="#f3f6f8" stroke="none"/>
+<text x="916" y="554" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">reports.js</text>
+<text x="916" y="571" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Dashboard and GST reconciliation</text>
+<rect x="648" y="584" width="246" height="40" rx="5" fill="#f3f6f8" stroke="none"/>
+<text x="658" y="600" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">dates.js</text>
+<text x="658" y="617" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Order dates and date filters</text>
+<rect x="906" y="584" width="246" height="40" rx="5" fill="#f3f6f8" stroke="none"/>
+<text x="916" y="600" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">store.js</text>
+<text x="916" y="617" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">JSON reads, audit entries and writes</text>
+<path d="M1029 624 L1029 637" fill="none" stroke="#315879" stroke-width="1.5"/>
+<path d="M1029 639 l-4 -6 h8 z" fill="#315879"/>
+<rect x="648" y="640" width="504" height="42" rx="5" fill="#e5f1ef" stroke="none"/>
+<text x="660" y="657" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" text-anchor="start" fill="#193047">data/db.json</text>
+<text x="660" y="674" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#475d6d">Products, orders, customers, settlements, audit log and ID counters</text>
+<rect x="32" y="709" width="1136" height="75" rx="8" fill="#fff3e1" stroke="#d7ac73"/>
+<text x="49" y="734" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#8b440c">Cancellation</text>
+<text x="181" y="734" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="start" fill="#8b440c">POST /api/orders/:id/cancel</text>
+<text x="49" y="755" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#193047">orders.cancel() marks the order cancelled and calls inventory.release(). Saved lines use id. The lookup expects productId and skips those lines.</text>
+<text x="49" y="775" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" text-anchor="start" fill="#193047">Even on a match, release() reduces reserved. Physical stock stays deducted. For Khata sales, cancel() also calls ledger.reverseOrderDebit().</text>
+</svg>
