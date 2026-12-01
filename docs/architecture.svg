@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger architecture</title>
+  <desc id="desc">Application layers and the numbered order placement sequence, with invoice.js highlighted as the ticket focus.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker>
+    <style>
+      .background { fill:#f7f9fc; }
+      .panel { fill:#ffffff; stroke:#dce3ec; stroke-width:1.2; }
+      .tile { fill:#f5f8fc; stroke:#e0e7ef; stroke-width:1; }
+      .focus { fill:#fff1f4; stroke:#db5278; stroke-width:1.8; }
+      .ink { fill:#14243a; font-family:Arial,sans-serif; }
+      .muted { fill:#5b6c80; font-family:Arial,sans-serif; }
+      .title { font-size:26px; font-weight:700; }
+      .subtitle { font-size:13px; }
+      .heading { font-size:14px; font-weight:700; letter-spacing:.5px; }
+      .name { font-size:14px; font-weight:700; }
+      .detail { font-size:12px; }
+      .focus-text { fill:#a61f49; font-family:Arial,sans-serif; font-size:14px; font-weight:700; }
+      .connector { fill:none; stroke:#94a3b8; stroke-width:1.6; marker-end:url(#arrow); }
+      .step { fill:#e9f1ff; }
+      .stepnum { fill:#2459a6; font-family:Arial,sans-serif; font-size:13px; font-weight:700; text-anchor:middle; dominant-baseline:central; }
+      .rule { stroke:#e4eaf1; stroke-width:1; }
+    </style>
+  </defs>
+  <rect class="background" width="1200" height="800"/>
+  <text class="ink title" x="40" y="46">ShopLedger architecture</text>
+  <text class="muted subtitle" x="40" y="69">Browser POS, Express API, Khata ledger and GST invoicing</text>
+  <rect class="focus" x="1003" y="38" width="15" height="15" rx="3"/>
+  <text class="muted detail" x="1026" y="50">Ticket focus</text>
+
+  <!-- Application layers. Arrows connect layers, not every individual dependency. -->
+  <rect class="panel" x="40" y="96" width="190" height="370" rx="12"/>
+  <text class="muted heading" x="58" y="124">BROWSER</text>
+  <rect class="tile" x="58" y="145" width="154" height="126" rx="8"/>
+  <text class="ink name" x="72" y="171">public/</text>
+  <text class="muted detail" x="72" y="195">index.html</text>
+  <text class="muted detail" x="72" y="215">js/app.js</text>
+  <text class="muted detail" x="72" y="235">css/style.css</text>
+  <text class="muted detail" x="58" y="310">Cart, orders, Khata,</text>
+  <text class="muted detail" x="58" y="329">inventory and reports</text>
+
+  <rect class="panel" x="255" y="96" width="190" height="370" rx="12"/>
+  <text class="muted heading" x="273" y="124">EXPRESS</text>
+  <rect class="tile" x="273" y="145" width="154" height="126" rx="8"/>
+  <text class="ink name" x="287" y="171">server.js</text>
+  <text class="muted detail" x="287" y="195">Static UI + JSON</text>
+  <text class="muted detail" x="287" y="215">Mounts /api routes</text>
+  <text class="muted detail" x="287" y="235">Invoice GET route</text>
+  <rect class="tile" x="273" y="291" width="154" height="85" rx="8"/>
+  <text class="ink name" x="287" y="317">config.js</text>
+  <text class="muted detail" x="287" y="340">Shop, tax slabs,</text>
+  <text class="muted detail" x="287" y="358">coupons and settings</text>
+
+  <rect class="panel" x="470" y="96" width="190" height="370" rx="12"/>
+  <text class="muted heading" x="488" y="124">ROUTES /api</text>
+  <rect class="tile" x="488" y="145" width="154" height="51" rx="8"/>
+  <text class="ink name" x="502" y="166">products.js</text>
+  <text class="muted detail" x="502" y="184">Catalog and coupons</text>
+  <rect class="tile" x="488" y="207" width="154" height="51" rx="8"/>
+  <text class="ink name" x="502" y="228">orders.js</text>
+  <text class="muted detail" x="502" y="246">Place and cancel</text>
+  <rect class="tile" x="488" y="269" width="154" height="51" rx="8"/>
+  <text class="ink name" x="502" y="290">customers.js</text>
+  <text class="muted detail" x="502" y="308">Khata settlements</text>
+  <rect class="tile" x="488" y="331" width="154" height="51" rx="8"/>
+  <text class="ink name" x="502" y="352">reports.js</text>
+  <text class="muted detail" x="502" y="370">Reports and preview</text>
+
+  <rect class="panel" x="685" y="96" width="475" height="370" rx="12"/>
+  <text class="muted heading" x="703" y="124">LIBRARY MODULES</text>
+  <rect class="tile" x="703" y="145" width="205" height="48" rx="8"/>
+  <text class="ink name" x="717" y="165">pricing.js</text><text class="muted detail" x="717" y="182">Checkout totals</text>
+  <rect class="tile" x="927" y="145" width="215" height="48" rx="8"/>
+  <text class="ink name" x="941" y="165">tax.js</text><text class="muted detail" x="941" y="182">GST rate and split</text>
+  <rect class="tile" x="703" y="202" width="205" height="48" rx="8"/>
+  <text class="ink name" x="717" y="222">coupons.js</text><text class="muted detail" x="717" y="239">Validation and discounts</text>
+  <rect class="tile" x="927" y="202" width="215" height="48" rx="8"/>
+  <text class="ink name" x="941" y="222">inventory.js</text><text class="muted detail" x="941" y="239">Stock checks and updates</text>
+  <rect class="tile" x="703" y="259" width="205" height="48" rx="8"/>
+  <text class="ink name" x="717" y="279">orders.js</text><text class="muted detail" x="717" y="296">Order records and cancellation</text>
+  <rect class="tile" x="927" y="259" width="215" height="48" rx="8"/>
+  <text class="ink name" x="941" y="279">ledger.js</text><text class="muted detail" x="941" y="296">Credit and settlements</text>
+  <rect class="tile" x="703" y="316" width="205" height="48" rx="8"/>
+  <text class="ink name" x="717" y="336">store.js</text><text class="muted detail" x="717" y="353">Read, write and audit</text>
+  <rect class="tile" x="927" y="316" width="215" height="48" rx="8"/>
+  <text class="ink name" x="941" y="336">reports.js</text><text class="muted detail" x="941" y="353">Dashboard and reconciliation</text>
+  <rect class="tile" x="703" y="373" width="205" height="48" rx="8"/>
+  <text class="ink name" x="717" y="393">dates.js</text><text class="muted detail" x="717" y="410">Date utilities</text>
+  <rect class="focus" x="927" y="373" width="215" height="48" rx="8"/>
+  <text class="focus-text" x="941" y="393">invoice.js</text><text class="muted detail" x="941" y="410">Invoice figures and HTML</text>
+
+  <path class="connector" d="M230 208 H255"/>
+  <path class="connector" d="M445 208 H470"/>
+  <path class="connector" d="M660 208 H685"/>
+  <text class="muted detail" x="40" y="490">Layer arrows show the main request direction; individual module dependencies are omitted for clarity.</text>
+  <text class="muted detail" x="40" y="510">Invoice GET: server.js → store.read() / orders.get() → invoice.render().</text>
+  <rect class="tile" x="797" y="479" width="363" height="42" rx="8"/>
+  <text class="ink name" x="812" y="505">data/db.json</text>
+  <text class="muted detail" x="916" y="505">read and written by store.js</text>
+
+  <rect class="panel" x="40" y="542" width="1120" height="218" rx="12"/>
+  <text class="ink heading" x="60" y="570">PLACING AN ORDER</text>
+  <text class="muted detail" x="1080" y="570" text-anchor="end">POST /api/orders</text>
+  <line class="rule" x1="60" y1="585" x2="1140" y2="585"/>
+  <circle class="step" cx="76" cy="613" r="15"/><text class="stepnum" x="76" y="613">1</text>
+  <text class="ink name" x="101" y="609">Submit and load</text><text class="muted detail" x="101" y="627">UI posts cart; store.read() loads data.</text>
+  <circle class="step" cx="430" cy="613" r="15"/><text class="stepnum" x="430" y="613">2</text>
+  <text class="ink name" x="455" y="609">Resolve and check</text><text class="muted detail" x="455" y="627">inventory.find() and check() verify items.</text>
+  <circle class="step" cx="784" cy="613" r="15"/><text class="stepnum" x="784" y="613">3</text>
+  <text class="ink name" x="809" y="609">Price the cart</text><text class="muted detail" x="809" y="627">Validate coupon; computeTotals() uses tax.</text>
+  <circle class="step" cx="76" cy="691" r="15"/><text class="stepnum" x="76" y="691">4</text>
+  <text class="ink name" x="101" y="687">Charge and reserve</text><text class="muted detail" x="101" y="705">Charge Khata if selected; reserve() stock.</text>
+  <circle class="step" cx="430" cy="691" r="15"/><text class="stepnum" x="430" y="691">5</text>
+  <text class="ink name" x="455" y="687">Create order</text><text class="muted detail" x="455" y="705">orders.add() stores items and totals.</text>
+  <circle class="step" cx="784" cy="691" r="15"/><text class="stepnum" x="784" y="691">6</text>
+  <text class="ink name" x="809" y="687">Save and respond</text><text class="muted detail" x="809" y="705">appendAudit(); store.write(); return order.</text>
+  <text class="muted detail" x="60" y="740">Saved together: order, stock, any Khata balance change, ID counter and audit entry.</text>
+</svg>
