@@ -99,6 +99,7 @@ router.post('/orders', function (req, res) {
     status: body.status || 'completed',
     items: items,
     coupon: rawCoupon,
+    checkout: totals,
     subtotal: totals.subtotal,
     discount: totals.discount,
     tax: totals.tax,
