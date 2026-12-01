@@ -15,12 +15,16 @@ router.get('/customers', function (req, res) {
 router.post('/customers/:id/settle', function (req, res) {
   var db = store.read();
   var body = req.body || {};
+  var amount = Number(body.amount);
 
-  // Pass amount directly from request payload
+  if (!isFinite(amount) || amount <= 0) {
+    return res.status(400).json({ error: 'Settlement amount must be greater than zero' });
+  }
+
   var result = ledger.recordSettlement(
     db,
     req.params.id,
-    body.amount,
+    amount,
     body.mode || 'upi',
     body.note || ''
   );
