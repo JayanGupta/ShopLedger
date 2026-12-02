@@ -2,13 +2,14 @@
 
 ## Project Structure & Module Organization
 
-`server.js` creates the Express app, serves `public/`, and mounts the routers in `routes/`. Put HTTP request handling in `routes/{products,orders,customers,reports}.js`; put reusable business rules in `lib/`. `config.js` holds shop details, GST slabs, coupon rules, and defaults. `data/db.json` is the file-backed database. The browser UI lives in `public/index.html`, `public/js/app.js`, and `public/css/style.css`. `docs/architecture.svg` maps the modules and order flow. There is currently no test directory.
+`server.js` creates the Express app, serves `public/`, and mounts the routers in `routes/`. Put HTTP request handling in `routes/{products,orders,customers,reports}.js`; put reusable business rules in `lib/`. `config.js` holds shop details, GST slabs, coupon rules, and defaults. `data/db.json` is the file-backed database. The browser UI lives in `public/index.html`, `public/js/app.js`, and `public/css/style.css`. `docs/architecture.svg` maps the modules and order flow. Tests live in `test/`.
 
 ## Build, Test, and Development Commands
 
 - `npm install` installs the dependencies declared in `package.json`.
 - `npm start` runs `node server.js` on `PORT` or port 3000. The app has no build step.
 - `npm test` currently exits with an error because its script is a placeholder; it does not run tests.
+- `node --test` runs the repository's `node:test` suite.
 
 Do not use the live `data/db.json` for exploratory writes: order placement, cancellation, and settlements persist changes to it.
 
@@ -18,7 +19,7 @@ Follow the existing CommonJS style (`require`, `module.exports`, `exports`), two
 
 ## Testing Guidelines
 
-There is no test framework or coverage target yet. When changing checkout or invoicing, add focused tests for HSN slabs, coupon minimums and caps, rounding, Khata balances, stock changes, and the saved-order versus printed-invoice totals. Name tests after their behavior, for example `pricing.test.js`, and document how to run any new test command. Until tests exist, inspect affected API responses and invoice output with disposable data.
+Tests use Node's built-in `node:test` and `node:assert`; there is no coverage target. When changing checkout or invoicing, add focused tests for HSN slabs, coupon minimums and caps, rounding, Khata balances, stock changes, and the saved-order versus printed-invoice totals. Name tests after their behavior, for example `pricing.test.js`. Inspect affected API responses and invoice output with disposable data.
 
 ## Commit & Pull Request Guidelines
 
