@@ -1,0 +1,32 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<title>ShopLedger architecture and order flow</title>
+<desc>Browser, Express server, four routers, ten library modules, configuration and JSON store, with numbered order placement steps.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#526783"/></marker></defs>
+<rect width="1200" height="800" fill="#f6f8fc"/>
+<g font-family="Arial, sans-serif" fill="#14243b">
+<text x="36" y="42" font-size="27" font-weight="bold">ShopLedger architecture</text>
+<text x="36" y="66" font-size="14" fill="#526783">Express POS · Khata credit ledger · printable GST invoice</text>
+<!-- Main structure -->
+<rect x="32" y="95" width="210" height="110" rx="10" fill="#eaf2ff" stroke="#91aeda"/>
+<text x="48" y="122" font-size="17" font-weight="bold">Browser UI</text><text x="48" y="145" font-size="14">public/</text><text x="48" y="166" font-size="13">index.html · js/app.js</text><text x="48" y="185" font-size="13">css/style.css</text>
+<rect x="285" y="95" width="220" height="110" rx="10" fill="#eaf2ff" stroke="#91aeda"/>
+<text x="301" y="122" font-size="17" font-weight="bold">server.js</text><text x="301" y="145" font-size="13">Static UI + /api routers</text><text x="301" y="166" font-size="13">GET /orders/:id/invoice</text><text x="301" y="185" font-size="13">invoice.render(order)</text>
+<path d="M242 150 H282" stroke="#526783" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="550" y="95" width="284" height="162" rx="10" fill="#fff" stroke="#a9b8c9"/>
+<text x="566" y="120" font-size="16" font-weight="bold">routes/</text><text x="566" y="145" font-size="14">products.js — products, coupons</text><text x="566" y="169" font-size="14">orders.js — orders, cancellation</text><text x="566" y="193" font-size="14">customers.js — Khata settlements</text><text x="566" y="217" font-size="14">reports.js — dashboard, preview,</text><text x="585" y="237" font-size="14">reconciliation, export</text>
+<path d="M505 150 H547" stroke="#526783" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="875" y="95" width="293" height="72" rx="10" fill="#fff" stroke="#a9b8c9"/><text x="891" y="122" font-size="16" font-weight="bold">config.js</text><text x="891" y="146" font-size="13">Shop · GST slabs · coupons · settings</text>
+<rect x="875" y="184" width="293" height="73" rx="10" fill="#fff" stroke="#a9b8c9"/><text x="891" y="211" font-size="16" font-weight="bold">data/db.json</text><text x="891" y="236" font-size="13">Products · orders · customers · audit</text>
+<!-- Modules -->
+<text x="36" y="286" font-size="17" font-weight="bold">lib/ modules</text><text x="170" y="286" font-size="13" fill="#526783">Selected functions describe roles; the numbered flow below gives call order.</text>
+<g fill="#fff" stroke="#a9b8c9"><rect x="32" y="302" width="218" height="63" rx="7"/><rect x="260" y="302" width="218" height="63" rx="7"/><rect x="488" y="302" width="218" height="63" rx="7"/><rect x="716" y="302" width="218" height="63" rx="7"/><rect x="944" y="302" width="224" height="63" rx="7"/><rect x="32" y="375" width="218" height="63" rx="7"/><rect x="260" y="375" width="218" height="63" rx="7"/><rect x="488" y="375" width="218" height="63" rx="7"/><rect x="716" y="375" width="218" height="63" rx="7"/></g>
+<rect x="944" y="375" width="224" height="63" rx="7" fill="#fff0d7" stroke="#d18a15" stroke-width="2"/>
+<g font-size="14" font-weight="bold"><text x="45" y="325">inventory.js</text><text x="273" y="325">pricing.js</text><text x="501" y="325">coupons.js</text><text x="729" y="325">tax.js</text><text x="957" y="325">ledger.js</text><text x="45" y="398">orders.js</text><text x="273" y="398">store.js</text><text x="501" y="398">dates.js</text><text x="729" y="398">reports.js</text><text x="957" y="398">invoice.js</text></g>
+<g font-size="12" fill="#526783"><text x="45" y="347">find · check · reserve</text><text x="273" y="347">subtotal · computeTotals</text><text x="501" y="347">validate · calculateDiscount</text><text x="729" y="347">getRateForItem · splitCgstSgst</text><text x="957" y="347">chargeOrderToKhata</text><text x="45" y="420">add · get · cancel · list</text><text x="273" y="420">read · write · appendAudit</text><text x="501" y="420">today · normalizeDateKey</text><text x="729" y="420">getGstReconciliation</text><text x="957" y="420">computeInvoiceFigures · render</text></g>
+<path d="M692 257 V274" stroke="#526783" stroke-width="2" marker-end="url(#arrow)"/><text x="706" y="275" font-size="12" fill="#526783">routers call libraries</text>
+<!-- Flow -->
+<rect x="32" y="462" width="1136" height="245" rx="10" fill="#fff" stroke="#a9b8c9"/>
+<text x="50" y="490" font-size="18" font-weight="bold">Placing an order</text>
+<g font-size="14"><text x="52" y="519">1  Browser posts cart → server.js → routes/orders.js: POST /orders</text><text x="52" y="548">2  store.read → inventory.find → inventory.check; resolve product prices and check stock</text><text x="52" y="577">3  pricing.subtotal → coupons.normalizeCode / validate → pricing.computeTotals</text><text x="75" y="598" font-size="13" fill="#526783">computeTotals uses coupons.calculateDiscount and tax.getRateForItem / splitCgstSgst</text><text x="52" y="627">4  For Khata: ledger.chargeOrderToKhata → inventory.reserve → orders.add</text><text x="52" y="656">5  store.appendAudit → store.write → data/db.json; respond with the saved order</text><text x="52" y="685">6  Later: GET /orders/:id/invoice → orders.get → invoice.render → computeInvoiceFigures</text></g>
+<rect x="34" y="737" width="17" height="17" rx="3" fill="#fff0d7" stroke="#d18a15" stroke-width="2"/><text x="60" y="751" font-size="13">Ticket module</text><rect x="210" y="737" width="17" height="17" rx="3" fill="#fff" stroke="#a9b8c9"/><text x="236" y="751" font-size="13">Other module / component</text><text x="554" y="751" font-size="13" fill="#526783">Invoice calculation is separate from checkout pricing.</text>
+</g></svg>
