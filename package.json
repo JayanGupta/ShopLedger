@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node test/auth.test.js && node test/validation.test.js"
   },
   "author": "Rohit <rohit@shopledger.invalid>",
   "license": "ISC",
