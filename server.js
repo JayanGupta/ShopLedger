@@ -3,6 +3,7 @@ var bodyParser = require('body-parser');
 var path = require('path');
 
 var config = require('./config');
+var auth = require('./middleware/auth');
 var store = require('./lib/store');
 var orders = require('./lib/orders');
 var invoice = require('./lib/invoice');
@@ -13,16 +14,17 @@ var customerRoutes = require('./routes/customers');
 var reportRoutes = require('./routes/reports');
 
 var app = express();
-app.use(bodyParser.json());
+app.use(bodyParser.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use('/api', auth.requireApiKey);
 app.use('/api', productRoutes);
 app.use('/api', orderRoutes);
 app.use('/api', customerRoutes);
 app.use('/api', reportRoutes);
 
 // Added Nov 2021 (Neha): Printable HTML invoice view for the accountant
-app.get('/orders/:id/invoice', function (req, res) {
+app.get('/orders/:id/invoice', auth.requireApiKey, function (req, res) {
   var db = store.read();
   var o = orders.get(db, req.params.id);
   if (!o) return res.status(404).send('Order not found');

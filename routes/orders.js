@@ -5,6 +5,8 @@ var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
 var orders = require('../lib/orders');
 var ledger = require('../lib/ledger');
+var auth = require('../middleware/auth');
+var validation = require('../lib/validation');
 
 var router = express.Router();
 
@@ -26,22 +28,19 @@ router.get('/orders/:id', function (req, res) {
   res.json(o);
 });
 
-router.post('/orders', function (req, res) {
+router.post('/orders', auth.requireAdminForKhata, function (req, res) {
   var db = store.read();
   var body = req.body || {};
   var items = [];
-
-  if (!body.items || !body.items.length) {
-    return res.status(400).json({ error: 'Pick at least one item to place an order' });
-  }
+  var validationError = validation.order(body);
+  if (validationError) return res.status(400).json({ error: validationError });
 
   for (var i = 0; i < body.items.length; i++) {
     var p = inventory.find(db.products, body.items[i].id);
     if (!p) {
       return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
     }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
+    var q = Number(body.items[i].qty);
 
     // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
     items.push({
@@ -75,9 +74,8 @@ router.post('/orders', function (req, res) {
 
   if (customerId) {
     var custObj = ledger.findCustomer(db, customerId);
-    if (custObj) {
-      customerName = custObj.name;
-    }
+    if (!custObj) return res.status(400).json({ error: 'Customer account not found' });
+    customerName = custObj.name;
   }
 
   if (paymentMode === 'khata') {
@@ -111,7 +109,7 @@ router.post('/orders', function (req, res) {
   res.status(201).json(order);
 });
 
-router.post('/orders/:id/cancel', function (req, res) {
+router.post('/orders/:id/cancel', auth.requireAdminKey, function (req, res) {
   var db = store.read();
   var reason = (req.body && req.body.reason) ? req.body.reason : 'Cancelled from order desk';
   var result = orders.cancel(db, req.params.id, reason);
