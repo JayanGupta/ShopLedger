@@ -1,11 +1,27 @@
+var apiKey = null; // Prompted at runtime; held only in memory.
+var adminKey = null; // Prompted only for manager actions; held only in memory.
 var allProducts = [];
 var cartQuantities = {}; // productId -> qty
 var activeCategory = 'all';
 var customersList = [];
 
+function setRequestCredentials(x, url, data) {
+  if (!apiKey) apiKey = window.prompt('Enter the ShopLedger API_KEY');
+  if (apiKey) x.setRequestHeader('x-api-key', apiKey);
+
+  var managerAction = /\\/(cancel|settle)$/.test(url) ||
+    /\\/api\\/admin\\//.test(url) ||
+    (data && typeof data.paymentMode === 'string' && data.paymentMode.toLowerCase() === 'khata');
+  if (managerAction) {
+    if (!adminKey) adminKey = window.prompt('Enter the ShopLedger ADMIN_KEY for this action');
+    if (adminKey) x.setRequestHeader('x-admin-key', adminKey);
+  }
+}
+
 function get(url, cb) {
   var x = new XMLHttpRequest();
   x.open('GET', url);
+  setRequestCredentials(x, url, null);
   x.onload = function () {
     try {
       cb(JSON.parse(x.responseText), x.status);
@@ -20,6 +36,7 @@ function post(url, data, cb) {
   var x = new XMLHttpRequest();
   x.open('POST', url);
   x.setRequestHeader('Content-Type', 'application/json');
+  setRequestCredentials(x, url, data);
   x.onload = function () {
     var parsed = {};
     try {
