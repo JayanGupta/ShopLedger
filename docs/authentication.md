@@ -1,28 +1,30 @@
-# Admin export access
+# API authentication
 
-ShopLedger does not currently have user accounts, login, sessions, or a general authentication system. The admin export endpoint is protected by a single shared key.
+ShopLedger uses two shared environment keys. It does not provide individual user accounts or login sessions.
 
-## Configure the key
+- `API_KEY` authorizes staff access to the API.
+- `ADMIN_KEY` authorizes manager-only actions and also grants staff API access.
 
-Set a long, randomly generated `ADMIN_KEY` in the server process environment before starting the app. For example:
+Set both to long random values in the deployment secret store. Do not commit them or place them in URLs. For local development:
 
 ```sh
+export API_KEY="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
 export ADMIN_KEY="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")"
 npm start
 ```
 
-Keep the value in your deployment's secret store. Do not commit it to the repository or put it in a URL.
+The browser POS prompts for `API_KEY` at runtime and keeps it in memory. It asks for `ADMIN_KEY` only when a manager action needs it. The keys are not stored in browser storage. Use HTTPS for remote access and configure proxies not to log these request headers.
 
-If `ADMIN_KEY` is unset or empty, `GET /api/admin/export` returns `503 Service Unavailable` and does not return the database.
+If both keys are unset, API requests return `503 Service Unavailable`. Requests without a valid key return `401 Unauthorized`. Staff keys cannot perform manager-only actions, which return `403 Forbidden`.
 
-## Request the export
+## Access by action
 
-Send the key in the `x-admin-key` request header:
+| Access level | Routes |
+| --- | --- |
+| Staff or manager | Products, coupons, orders read/create, customers read, reports, pricing preview, printable invoices |
+| Manager only | Order cancellation, Khata order billing, customer settlements, database export |
+| Public | Static POS files |
 
-```sh
-curl -H "x-admin-key: $ADMIN_KEY" http://localhost:3000/api/admin/export
-```
+The printable invoice route is `GET /orders/:id/invoice` and requires the `x-api-key` header. The export route is `GET /api/admin/export`; it requires both a valid API credential and `x-admin-key`. The old `?key=` query parameter is not supported.
 
-A missing or incorrect key receives `403 Forbidden`. The former `?key=` query parameter is no longer accepted. Headers can still be recorded by infrastructure, so use HTTPS when accessing the endpoint remotely and avoid logging secret headers.
-
-This key protects only `/api/admin/export`. Other API routes are not authenticated by this change; deploy the application behind appropriate network access controls.
+These shared keys are intended for a small, trusted installation. Anyone who knows the staff key can read data and create non-Khata orders. Anyone who knows the admin key can perform all actions. Rotate keys through the deployment secret store if access changes.
