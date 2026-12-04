@@ -24,7 +24,7 @@ app.use('/api', customerRoutes);
 app.use('/api', reportRoutes);
 
 // Added Nov 2021 (Neha): Printable HTML invoice view for the accountant
-app.get('/orders/:id/invoice', function (req, res) {
+app.get('/orders/:id/invoice', auth.requireApiKey, function (req, res) {
   var db = store.read();
   var o = orders.get(db, req.params.id);
   if (!o) return res.status(404).send('Order not found');
