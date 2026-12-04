@@ -36,6 +36,11 @@ async function run() {
   assert.strictEqual(admin.nextCalled, true);
   assert.strictEqual(admin.role, 'admin');
 
+  var configuredAdminKey = process.env.ADMIN_KEY;
+  delete process.env.ADMIN_KEY;
+  assert.strictEqual(invoke(auth.requireAdminKey, { 'x-admin-key': 'anything' }).status, 503);
+  process.env.ADMIN_KEY = configuredAdminKey;
+
   assert.strictEqual(invoke(auth.requireAdminKey, { 'x-api-key': 'staff-test-key' }).status, 403);
   assert.strictEqual(invoke(auth.requireAdminKey, { 'x-admin-key': 'admin-test-key' }).nextCalled, true);
   assert.strictEqual(invoke(auth.requireAdminForKhata, {}, { paymentMode: 'khata' }).status, 403);
