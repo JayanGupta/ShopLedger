@@ -3,6 +3,7 @@ var bodyParser = require('body-parser');
 var path = require('path');
 
 var config = require('./config');
+var auth = require('./middleware/auth');
 var store = require('./lib/store');
 var orders = require('./lib/orders');
 var invoice = require('./lib/invoice');
@@ -13,9 +14,10 @@ var customerRoutes = require('./routes/customers');
 var reportRoutes = require('./routes/reports');
 
 var app = express();
-app.use(bodyParser.json());
+app.use(bodyParser.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use('/api', auth.requireApiKey);
 app.use('/api', productRoutes);
 app.use('/api', orderRoutes);
 app.use('/api', customerRoutes);
