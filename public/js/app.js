@@ -1,21 +1,39 @@
 var apiKey = null; // Prompted at runtime; held only in memory.
 var adminKey = null; // Prompted only for manager actions; held only in memory.
+var apiPrompted = false;
+var adminPrompted = false;
 var allProducts = [];
 var cartQuantities = {}; // productId -> qty
 var activeCategory = 'all';
 var customersList = [];
 
+function getApiKey() {
+  if (!apiPrompted) {
+    apiKey = window.prompt('Enter the ShopLedger API_KEY');
+    apiPrompted = true;
+  }
+  return apiKey;
+}
+
+function getAdminKey() {
+  if (!adminPrompted) {
+    adminKey = window.prompt('Enter the ShopLedger ADMIN_KEY for this action');
+    adminPrompted = true;
+  }
+  return adminKey;
+}
+
 function setRequestCredentials(x, url, data) {
-  if (!apiKey) apiKey = window.prompt('Enter the ShopLedger API_KEY');
-  if (apiKey) x.setRequestHeader('x-api-key', apiKey);
+  var staffKey = getApiKey();
+  if (staffKey) x.setRequestHeader('x-api-key', staffKey);
 
   var managerAction = url.indexOf('/cancel') !== -1 ||
     url.indexOf('/settle') !== -1 ||
     url.indexOf('/api/admin/') !== -1 ||
     (data && typeof data.paymentMode === 'string' && data.paymentMode.toLowerCase() === 'khata');
   if (managerAction) {
-    if (!adminKey) adminKey = window.prompt('Enter the ShopLedger ADMIN_KEY for this action');
-    if (adminKey) x.setRequestHeader('x-admin-key', adminKey);
+    var managerKey = getAdminKey();
+    if (managerKey) x.setRequestHeader('x-admin-key', managerKey);
   }
 }
 function get(url, cb) {
@@ -325,8 +343,8 @@ window.openInvoice = function (orderId) {
 
   var x = new XMLHttpRequest();
   x.open('GET', '/orders/' + encodeURIComponent(orderId) + '/invoice');
-  if (!apiKey) apiKey = window.prompt('Enter the ShopLedger API_KEY');
-  if (apiKey) x.setRequestHeader('x-api-key', apiKey);
+  var staffKey = getApiKey();
+  if (staffKey) x.setRequestHeader('x-api-key', staffKey);
   x.onload = function () {
     if (x.status === 200) {
       invoiceWindow.document.open();
