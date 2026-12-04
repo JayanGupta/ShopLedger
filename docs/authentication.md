@@ -25,6 +25,6 @@ If both keys are unset, API requests return `503 Service Unavailable`. Requests 
 | Manager only | Order cancellation, Khata order billing, customer settlements, database export |
 | Public | Static POS files |
 
-The printable invoice route is `GET /orders/:id/invoice` and requires the `x-api-key` header. The export route is `GET /api/admin/export`; it requires both a valid API credential and `x-admin-key`. The old `?key=` query parameter is not supported.
+The printable invoice route is `GET /orders/:id/invoice` and requires the `x-api-key` header. The export route is `GET /api/admin/export`; it requires `x-admin-key`, which also satisfies API authentication. The old `?key=` query parameter is not supported.
 
 These shared keys are intended for a small, trusted installation. Anyone who knows the staff key can read data and create non-Khata orders. Anyone who knows the admin key can perform all actions. Rotate keys through the deployment secret store if access changes.
