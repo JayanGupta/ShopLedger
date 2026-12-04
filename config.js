@@ -1,9 +1,6 @@
 module.exports = {
   port: process.env.PORT || 3000,
 
-  // Protects /api/admin/export. Set ADMIN_KEY in the environment.
-  adminKey: process.env.ADMIN_KEY || '',
-
   shop: {
     name: 'Corner Shop Kirana & Wholesale',
     tagline: 'Est. 1998 • FMCG, Staples & Bulk Provisions',
