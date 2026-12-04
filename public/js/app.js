@@ -1,11 +1,45 @@
+var apiKey = null; // Prompted at runtime; held only in memory.
+var adminKey = null; // Prompted only for manager actions; held only in memory.
+var apiPrompted = false;
+var adminPrompted = false;
 var allProducts = [];
 var cartQuantities = {}; // productId -> qty
 var activeCategory = 'all';
 var customersList = [];
 
+function getApiKey() {
+  if (!apiPrompted) {
+    apiKey = window.prompt('Enter the ShopLedger API_KEY');
+    apiPrompted = true;
+  }
+  return apiKey;
+}
+
+function getAdminKey() {
+  if (!adminPrompted) {
+    adminKey = window.prompt('Enter the ShopLedger ADMIN_KEY for this action');
+    adminPrompted = true;
+  }
+  return adminKey;
+}
+
+function setRequestCredentials(x, url, data) {
+  var staffKey = getApiKey();
+  if (staffKey) x.setRequestHeader('x-api-key', staffKey);
+
+  var managerAction = url.indexOf('/cancel') !== -1 ||
+    url.indexOf('/settle') !== -1 ||
+    url.indexOf('/api/admin/') !== -1 ||
+    (data && typeof data.paymentMode === 'string' && data.paymentMode.toLowerCase() === 'khata');
+  if (managerAction) {
+    var managerKey = getAdminKey();
+    if (managerKey) x.setRequestHeader('x-admin-key', managerKey);
+  }
+}
 function get(url, cb) {
   var x = new XMLHttpRequest();
   x.open('GET', url);
+  setRequestCredentials(x, url, null);
   x.onload = function () {
     try {
       cb(JSON.parse(x.responseText), x.status);
@@ -20,6 +54,7 @@ function post(url, data, cb) {
   var x = new XMLHttpRequest();
   x.open('POST', url);
   x.setRequestHeader('Content-Type', 'application/json');
+  setRequestCredentials(x, url, data);
   x.onload = function () {
     var parsed = {};
     try {
@@ -302,6 +337,31 @@ function loadOrders() {
   });
 }
 
+window.openInvoice = function (orderId) {
+  var invoiceWindow = window.open('about:blank', '_blank');
+  if (!invoiceWindow) return;
+
+  var x = new XMLHttpRequest();
+  x.open('GET', '/orders/' + encodeURIComponent(orderId) + '/invoice');
+  var staffKey = getApiKey();
+  if (staffKey) x.setRequestHeader('x-api-key', staffKey);
+  x.onload = function () {
+    if (x.status === 200) {
+      invoiceWindow.document.open();
+      invoiceWindow.document.write(x.responseText);
+      invoiceWindow.document.close();
+    } else {
+      invoiceWindow.close();
+      window.alert('Unable to load invoice. Check the API key and try again.');
+    }
+  };
+  x.onerror = function () {
+    invoiceWindow.close();
+    window.alert('Unable to load invoice.');
+  };
+  x.send();
+};
+
 window.cancelOrder = function (orderId) {
   var msgEl = document.getElementById('orders-action-msg');
   post('/api/orders/' + orderId + '/cancel', { reason: 'Cancelled from Order Register' }, function (status, res) {
@@ -522,7 +582,7 @@ document.getElementById('place').onclick = function () {
       cartQuantities = {};
       msg.className = 'ok';
       msg.innerHTML = '<strong>Order #' + res.id + ' placed!</strong> Ledger Total: ' + fmtMoney(res.total) +
-        ' &middot; <a href="/orders/' + res.id + '/invoice" target="_blank">Open GST Invoice &nearr;</a>';
+        ' &middot; <button type="button" onclick="openInvoice(' + res.id + ')">Open GST Invoice &nearr;</button>';
       loadProducts();
       updateCartPreview();
       loadDashboardSummary();
