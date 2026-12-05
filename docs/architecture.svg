@@ -54,24 +54,24 @@
   <text x="976" y="164" class="b">tax.hsnSlabs · inventory</text>
 
   <!-- Routes -->
-  <rect x="40" y="215" width="250" height="125" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="40" y="215" width="250" height="115" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
   <text x="56" y="239" class="t">routes/orders.js</text>
   <text x="56" y="261" class="b">POST /orders</text>
   <text x="56" y="279" class="b">GET /orders</text>
   <text x="56" y="297" class="b">GET /orders/:id</text>
   <text x="56" y="315" class="b">POST /orders/:id/cancel</text>
 
-  <rect x="305" y="215" width="195" height="125" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>
+  <rect x="305" y="215" width="195" height="115" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>
   <text x="321" y="239" class="t">routes/customers.js</text>
   <text x="321" y="261" class="b">GET /customers</text>
   <text x="321" y="279" class="b">POST /customers/:id/settle</text>
 
-  <rect x="515" y="215" width="180" height="125" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="515" y="215" width="180" height="115" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
   <text x="531" y="239" class="t">routes/products.js</text>
   <text x="531" y="261" class="b">GET /products</text>
   <text x="531" y="279" class="b">GET /coupons</text>
 
-  <rect x="710" y="215" width="230" height="125" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="710" y="215" width="230" height="115" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
   <text x="726" y="239" class="t">routes/reports.js</text>
   <text x="726" y="261" class="b">GET /reports/dashboard</text>
   <text x="726" y="279" class="b">GET /reports/gst-reconciliation</text>
@@ -154,7 +154,9 @@
   <path d="M270 128 H310" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
   <path d="M310 160 H270" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
   <path d="M360 185 V200 H165 V215" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
-  <path d="M165 340 V348 H476 V360" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+  <path d="M120 330 V338 H832 V360" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+  <path d="M654 338 V360" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+  <path d="M200 330 V350 H476 V360" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
   <path d="M396 420 H378" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
   <path d="M218 445 H200" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
   <path d="M40 445 H24 V600 H1060 V565" stroke="#334155" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
@@ -168,12 +170,12 @@
   <text x="289" y="132" class="num" text-anchor="middle">1</text>
   <circle cx="300" cy="200" r="9" fill="#0f172a"/>
   <text x="300" y="204" class="num" text-anchor="middle">2</text>
-  <circle cx="340" cy="348" r="9" fill="#0f172a"/>
-  <text x="340" y="352" class="num" text-anchor="middle">3</text>
+  <circle cx="640" cy="340" r="8" fill="#0f172a"/>
+  <text x="640" y="344" class="num" text-anchor="middle">3</text>
+  <circle cx="430" cy="350" r="7.5" fill="#0f172a"/>
+  <text x="430" y="354" class="num" text-anchor="middle">4</text>
   <circle cx="387" cy="420" r="7.5" fill="#0f172a"/>
-  <text x="387" y="424" class="num" text-anchor="middle">4</text>
-  <circle cx="209" cy="445" r="7.5" fill="#0f172a"/>
-  <text x="209" y="449" class="num" text-anchor="middle">5</text>
+  <text x="387" y="424" class="num" text-anchor="middle">5</text>
   <circle cx="600" cy="600" r="9" fill="#0f172a"/>
   <text x="600" y="604" class="num" text-anchor="middle">6</text>
   <circle cx="291" cy="160" r="9" fill="#0f172a"/>

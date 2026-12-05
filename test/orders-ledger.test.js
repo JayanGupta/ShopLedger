@@ -167,6 +167,23 @@ test('ledger.recordSettlement: booleans, arrays and objects are rejected (no loo
   }
 });
 
+test('ledger.recordSettlement: amounts that round to zero paise are rejected', () => {
+  for (const amount of [0.001, 0.004, '0.001']) {
+    const db = makeDb();
+    const result = ledger.recordSettlement(db, 1, amount, 'cash', '');
+
+    assert.equal(result.ok, false, 'amount ' + String(amount) + ' should be rejected');
+    eqMoney(db.customers[0].totalSettled, 1200);
+    eqMoney(db.customers[0].balance, 1232.01);
+    assert.equal(db.settlements.length, 0);
+  }
+
+  const db = makeDb();
+  const rounded = ledger.recordSettlement(db, 1, 0.005, 'cash', '');
+  assert.equal(rounded.ok, true);
+  assert.equal(rounded.settlement.amount, 0.01);
+});
+
 test('ledger.recordSettlement: unknown customer is rejected and no settlement is stored', () => {
   const db = makeDb();
   const result = ledger.recordSettlement(db, 999, 500, 'cash', '');
