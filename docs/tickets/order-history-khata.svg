@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" role="img" aria-labelledby="title desc">
+<title id="title">Order history and Khata architecture</title>
+<desc id="desc">ShopLedger order list and detail requests, date filtering, customer balances, credit charges, settlements and persistence paths.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5 0 7z" fill="#52647a"/></marker><marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5 0 7z" fill="#2563eb"/></marker></defs>
+<style>
+text{font-family:sans-serif;fill:#172033}.title{font-size:25px;font-weight:700}.sub{font-size:14px;fill:#475569}.head{font-size:16px;font-weight:700}.label{font-size:14px}.small{font-size:12px;fill:#475569}.panel{fill:#f8fafc;stroke:#94a3b8;stroke-width:1.4}.ui{fill:#ecfeff;stroke:#0891b2;stroke-width:1.5}.route{fill:#f5f3ff;stroke:#7c3aed;stroke-width:1.5}.service{fill:#fff;stroke:#64748b;stroke-width:1.3}.store{fill:#eef2ff;stroke:#4f46e5;stroke-width:1.5}.edge{fill:none;stroke:#52647a;stroke-width:1.7;marker-end:url(#arrow)}.flow{fill:none;stroke:#2563eb;stroke-width:2.1;marker-end:url(#blue)}
+</style>
+<text x="28" y="38" class="title">ShopLedger | order history and Khata flow</text>
+<text x="28" y="62" class="sub">Order search and date filters, customer credit accounts, settlement recording and ledger persistence</text>
+
+<rect x="28" y="90" width="1144" height="300" rx="10" class="panel"/><text x="48" y="120" class="head">Order register and date filtering</text>
+<rect x="48" y="145" width="235" height="197" rx="8" class="ui"/><text x="65" y="175" class="label">public/js/app.js</text><text x="65" y="205" class="small">loadOrders() builds query</text><text x="65" y="230" class="small">status · search · from · to</text><text x="65" y="265" class="small">GET /api/orders</text><text x="65" y="295" class="small">renders order rows and actions</text><text x="65" y="321" class="small">GET one order / cancel action</text>
+<rect x="353" y="145" width="250" height="197" rx="8" class="route"/><text x="371" y="175" class="label">routes/orders.js</text><text x="371" y="205" class="small">GET /orders</text><text x="371" y="230" class="small">store.read() → orders.list()</text><text x="371" y="265" class="small">GET /orders/:id</text><text x="371" y="295" class="small">store.read() → orders.get()</text><text x="371" y="321" class="small">JSON order response</text>
+<rect x="673" y="145" width="250" height="197" rx="8" class="service"/><text x="691" y="175" class="label">lib/orders.js · list()</text><text x="691" y="205" class="small">filters status and search text</text><text x="691" y="230" class="small">applies from / to date bounds</text><text x="691" y="265" class="small">uses dates.normalizeDateKey()</text><text x="691" y="295" class="small">returns a filtered order collection</text><text x="691" y="321" class="small">get() finds by order id</text>
+<rect x="993" y="145" width="155" height="197" rx="8" class="store"/><text x="1010" y="175" class="label">data/db.json</text><text x="1010" y="205" class="small">orders</text><text x="1010" y="230" class="small">customers</text><text x="1010" y="255" class="small">settlements</text><text x="1010" y="295" class="small">read through</text><text x="1010" y="321" class="small">lib/store.js</text>
+<path d="M283 244H353" class="flow"/><path d="M603 244H673" class="edge"/><path d="M923 244H993" class="edge"/>
+<rect x="48" y="356" width="1100" height="22" rx="4" class="panel"/><text x="62" y="372" class="small">lib/dates.js provides today(), normalizeDateKey() for comparable keys, and getFiscalYear().</text>
+
+<rect x="28" y="420" width="550" height="342" rx="10" class="panel"/><text x="48" y="450" class="head">Khata charges linked to orders</text>
+<rect x="48" y="474" width="232" height="202" rx="8" class="route"/><text x="64" y="504" class="label">routes/orders.js</text><text x="64" y="534" class="small">POST /orders</text><text x="64" y="559" class="small">paymentMode = khata</text><text x="64" y="589" class="small">requires customerId</text><text x="64" y="619" class="small">ledger.chargeOrderToKhata()</text><text x="64" y="649" class="small">cancel calls reverse debit</text>
+<rect x="326" y="474" width="232" height="202" rx="8" class="service"/><text x="342" y="504" class="label">lib/ledger.js</text><text x="342" y="534" class="small">findCustomer()</text><text x="342" y="559" class="small">checks credit limit</text><text x="342" y="589" class="small">updates totalBilled / balance</text><text x="342" y="619" class="small">reverseOrderDebit()</text><text x="342" y="649" class="small">recalculates customer balance</text>
+<path d="M280 575H326" class="edge"/>
+<text x="48" y="718" class="small">Customer balance = openingBalance + totalBilled - totalSettled.</text>
+
+<rect x="622" y="420" width="550" height="342" rx="10" class="panel"/><text x="642" y="450" class="head">Customer list and settlement flow</text>
+<rect x="642" y="474" width="232" height="202" rx="8" class="route"/><text x="658" y="504" class="label">routes/customers.js</text><text x="658" y="534" class="small">GET /customers</text><text x="658" y="559" class="small">ledger.listCustomers()</text><text x="658" y="589" class="small">POST /customers/:id/settle</text><text x="658" y="619" class="small">ledger.recordSettlement()</text><text x="658" y="649" class="small">audit and store.write()</text>
+<rect x="920" y="474" width="232" height="202" rx="8" class="service"/><text x="936" y="504" class="label">lib/ledger.js</text><text x="936" y="534" class="small">validates positive amount</text><text x="936" y="559" class="small">updates totalSettled / balance</text><text x="936" y="589" class="small">creates settlement entry</text><text x="936" y="619" class="small">lib/dates.today()</text><text x="936" y="649" class="small">stores latest entries</text>
+<path d="M874 575H920" class="edge"/>
+<path d="M1036 676V735H567V676" class="edge"/>
+<text x="642" y="718" class="small">Settlement records are kept in db.settlements.</text>
+
+<text x="28" y="797" class="small">Persistent updates pass through lib/store.js: appendAudit() followed by write(db) on successful settlement or cancellation.</text>
+</svg>
