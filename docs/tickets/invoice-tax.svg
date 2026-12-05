@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">Invoice, tax and GST architecture</title>
+<desc id="desc">ShopLedger checkout pricing, HSN tax configuration, invoice rendering and GST reconciliation paths.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5 0 7z" fill="#52647a"/></marker><marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5 0 7z" fill="#2563eb"/></marker></defs>
+<style>
+text{font-family:sans-serif;fill:#172033}.title{font-size:25px;font-weight:700}.sub{font-size:14px;fill:#475569}.head{font-size:16px;font-weight:700}.label{font-size:14px}.small{font-size:12px;fill:#475569}.panel{fill:#f8fafc;stroke:#94a3b8;stroke-width:1.4}.route{fill:#f5f3ff;stroke:#7c3aed;stroke-width:1.5}.service{fill:#fff;stroke:#64748b;stroke-width:1.3}.config{fill:#fff7ed;stroke:#ea580c;stroke-width:1.5}.store{fill:#eef2ff;stroke:#4f46e5;stroke-width:1.5}.edge{fill:none;stroke:#52647a;stroke-width:1.7;marker-end:url(#arrow)}.flow{fill:none;stroke:#2563eb;stroke-width:2.2;marker-end:url(#blue)}
+</style>
+<text x="28" y="38" class="title">ShopLedger | invoice, tax and GST flow</text>
+<text x="28" y="62" class="sub">Checkout calculation, invoice rendering, tax configuration and reconciliation</text>
+
+<rect x="28" y="90" width="350" height="300" rx="10" class="panel"/><text x="48" y="120" class="head">1 · Checkout totals</text>
+<rect x="48" y="142" width="310" height="76" rx="7" class="route"/><text x="64" y="170" class="label">POST /api/orders</text><text x="64" y="197" class="small">routes/orders.js resolves order line items</text>
+<rect x="48" y="238" width="310" height="116" rx="7" class="service"/><text x="64" y="266" class="label">lib/pricing.js · computeTotals()</text><text x="64" y="292" class="small">subtotal · coupon discount · taxable value</text><text x="64" y="316" class="small">per-line GST · total · CGST / SGST split</text><text x="64" y="340" class="small">delegates coupon rules and tax rate lookup</text>
+<path d="M203 218V238" class="flow"/>
+
+<rect x="425" y="90" width="350" height="300" rx="10" class="panel"/><text x="445" y="120" class="head">2 · Rate resolution</text>
+<rect x="445" y="142" width="310" height="76" rx="7" class="service"/><text x="461" y="170" class="label">lib/tax.js</text><text x="461" y="197" class="small">getRateForItem() · splitCgstSgst()</text>
+<rect x="445" y="238" width="310" height="116" rx="7" class="config"/><text x="461" y="266" class="label">config.js · tax settings</text><text x="461" y="292" class="small">HSN slab rates and default rate</text><text x="461" y="316" class="small">Coupon configuration read by lib/coupons.js</text><text x="461" y="340" class="small">Tax is resolved for each order line</text>
+<path d="M358 294H425" class="flow"/>
+
+<rect x="822" y="90" width="350" height="300" rx="10" class="panel"/><text x="842" y="120" class="head">3 · Invoice and reconciliation</text>
+<rect x="842" y="142" width="310" height="85" rx="7" class="route"/><text x="858" y="170" class="label">Invoice: GET /orders/:id/invoice</text><text x="858" y="198" class="small">server.js → orders.get() → invoice.render()</text>
+<rect x="842" y="247" width="310" height="107" rx="7" class="service"/><text x="858" y="275" class="label">lib/invoice.js</text><text x="858" y="301" class="small">computeInvoiceFigures() reuses pricing</text><text x="858" y="325" class="small">render() returns printable HTML</text><text x="858" y="347" class="small">reports.js compares invoice and order figures</text>
+<path d="M775 294H822" class="flow"/>
+
+<rect x="28" y="430" width="1144" height="220" rx="10" class="panel"/><text x="48" y="460" class="head">GST reconciliation and report endpoints</text>
+<rect x="48" y="483" width="310" height="126" rx="7" class="route"/><text x="64" y="511" class="label">GET /api/reports/gst-reconciliation</text><text x="64" y="539" class="small">routes/reports.js</text><text x="64" y="565" class="small">GET /api/reports/dashboard also includes</text><text x="64" y="589" class="small">reconciliation summary metrics</text>
+<rect x="445" y="483" width="310" height="126" rx="7" class="service"/><text x="461" y="511" class="label">lib/reports.js · getGstReconciliation()</text><text x="461" y="539" class="small">reads stored, non-cancelled orders</text><text x="461" y="565" class="small">recomputes invoice figures and compares</text><text x="461" y="589" class="small">subtotal, discount, tax and total values</text>
+<rect x="842" y="483" width="310" height="126" rx="7" class="store"/><text x="858" y="511" class="label">Persisted order figures</text><text x="858" y="539" class="small">items · coupon · subtotal · discount</text><text x="858" y="565" class="small">tax · total · status</text><text x="858" y="589" class="small">stored in data/db.json via lib/store.js</text>
+<path d="M358 546H445" class="edge"/><path d="M755 546H842" class="edge"/><path d="M997 483V390" class="edge"/>
+
+<rect x="28" y="690" width="1144" height="65" rx="8" class="config"/>
+<text x="48" y="718" class="label">Line item fields used for calculation: id, sku, name, hsn, price, qty</text>
+<text x="48" y="741" class="small">Order totals are saved at checkout; invoice and reconciliation calculations use the stored order lines and coupon.</text>
+</svg>
