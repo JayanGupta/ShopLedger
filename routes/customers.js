@@ -16,7 +16,8 @@ router.post('/customers/:id/settle', function (req, res) {
   var db = store.read();
   var body = req.body || {};
 
-  // Pass amount directly from request payload
+  // Pass the raw value: ledger.recordSettlement validates and coerces it, so
+  // booleans and arrays are rejected instead of becoming 1 or 500.
   var result = ledger.recordSettlement(
     db,
     req.params.id,
@@ -32,7 +33,7 @@ router.post('/customers/:id/settle', function (req, res) {
   store.appendAudit(
     db,
     'KHATA_SETTLEMENT',
-    result.customer.name + ' settled ₹' + body.amount + ' via ' + (body.mode || 'upi').toUpperCase()
+    result.customer.name + ' settled ₹' + result.settlement.amount.toFixed(2) + ' via ' + (body.mode || 'upi').toUpperCase()
   );
   store.write(db);
 
