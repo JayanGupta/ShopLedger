@@ -199,5 +199,5 @@
   <text x="620" y="725" class="b"><tspan font-weight="700">7.</tspan> 201 order JSON returns; the UI refreshes history</text>
   <text x="638" y="740" class="b">and the printable invoice.</text>
 
-  <text x="620" y="770" class="s">node --test → 27 passing · tests use in-memory data, never data/db.json</text>
+  <text x="620" y="770" class="s">node --test → 28 passing · tests use in-memory data, never data/db.json</text>
 </svg>
