@@ -26,8 +26,10 @@
   <text x="40" y="70" class="s">Node/Express POS · Khata credit ledger · GST invoicing · verified against the source files</text>
 
   <!-- Legend -->
-  <rect x="600" y="28" width="200" height="28" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
-  <text x="612" y="47" class="b" font-weight="700" fill="#92400e">Ticket 3: stock &amp; cancel</text>
+  <rect x="560" y="28" width="240" height="28" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <rect x="572" y="34" width="14" height="16" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+  <rect x="592" y="34" width="14" height="16" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="3 2"/>
+  <text x="614" y="47" class="b" font-weight="700" fill="#92400e">Ticket 3 · Tickets 1–2</text>
   <rect x="812" y="28" width="130" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
   <text x="824" y="47" class="b">Data store</text>
   <rect x="954" y="28" width="188" height="28" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
@@ -59,7 +61,7 @@
   <text x="56" y="297" class="b">GET /orders/:id</text>
   <text x="56" y="315" class="b">POST /orders/:id/cancel</text>
 
-  <rect x="305" y="215" width="195" height="125" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="305" y="215" width="195" height="125" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>
   <text x="321" y="239" class="t">routes/customers.js</text>
   <text x="321" y="261" class="b">GET /customers</text>
   <text x="321" y="279" class="b">POST /customers/:id/settle</text>
@@ -111,7 +113,7 @@
   <text x="410" y="424" class="b">release()</text>
   <text x="410" y="442" class="b">getSellableStock()</text>
 
-  <rect x="574" y="360" width="160" height="110" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <rect x="574" y="360" width="160" height="110" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>
   <text x="588" y="384" class="t">ledger.js</text>
   <text x="588" y="406" class="b">chargeOrderToKhata()</text>
   <text x="588" y="424" class="b">reverseOrderDebit()</text>
@@ -133,12 +135,12 @@
   <text x="232" y="526" class="b">validate()</text>
   <text x="232" y="544" class="b">calculateDiscount()</text>
 
-  <rect x="396" y="480" width="160" height="110" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <rect x="396" y="480" width="160" height="110" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>
   <text x="410" y="504" class="t">invoice.js</text>
   <text x="410" y="526" class="b">computeInvoiceFigures()</text>
   <text x="410" y="544" class="b">render()</text>
 
-  <rect x="574" y="480" width="160" height="110" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <rect x="574" y="480" width="160" height="110" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>
   <text x="588" y="504" class="t">dates.js</text>
   <text x="588" y="526" class="b">today() · normalizeDateKey()</text>
   <text x="588" y="544" class="b">toSortableKey()</text>

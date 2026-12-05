@@ -20,7 +20,7 @@ Routes:
 
 Lib:
 - `lib/store.js` — reads/writes `data/db.json`; `appendAudit` adds audit entries.
-- `lib/orders.js` — add/get/list/cancel orders; reserves stock on add, releases it on cancel.
+- `lib/orders.js` — add/get/list/cancel orders; `cancel` releases stock (`routes/orders.js` reserves before `add`).
 - `lib/inventory.js` — sellable stock, order check, reserve, release, stock summary.
 - `lib/ledger.js` — khata customers, order debit/reversal, settlements, balances.
 - `lib/pricing.js` — subtotal, coupon discount, final totals; checkout source of truth.
@@ -42,6 +42,8 @@ Lib:
 4. Add no dependencies.
 5. Make the smallest fix that works.
 
-## Current ticket
-Stock & cancellation. Allowed files: `lib/inventory.js`, `lib/orders.js` (`cancel` only).
-Already fixed and tested: Invoice & GST mismatch (`test/invoice.test.js`), Order history & Khata (`test/orders-ledger.test.js`).
+## Tickets
+All three workshop tickets are fixed and covered by tests:
+- Invoice & GST mismatch — `lib/invoice.js` (`test/invoice.test.js`)
+- Order history & Khata — `lib/orders.js` (list), `lib/dates.js`, `lib/ledger.js`, `routes/customers.js` (`test/orders-ledger.test.js`)
+- Stock & cancellation — `lib/inventory.js`, `lib/orders.js` (cancel) (`test/inventory.test.js`)

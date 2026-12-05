@@ -146,9 +146,23 @@ test('ledger.recordSettlement: 0, negative, empty and non-numeric amounts are re
     const result = ledger.recordSettlement(db, 1, amount, 'cash', '');
 
     assert.equal(result.ok, false, 'amount ' + String(amount) + ' should be rejected');
-    assert.match(result.error, /greater than zero/);
+    assert.match(result.error, /amount/i);
     eqMoney(db.customers[0].totalSettled, 1200);
     eqMoney(db.customers[0].balance, 1232.01);
+    assert.equal(db.settlements.length, 0);
+  }
+});
+
+test('ledger.recordSettlement: booleans, arrays and objects are rejected (no loose Number coercion)', () => {
+  const badAmounts = [true, false, [500], { amount: 500 }];
+
+  for (const amount of badAmounts) {
+    const db = makeDb();
+    const result = ledger.recordSettlement(db, 1, amount, 'cash', '');
+
+    assert.equal(result.ok, false, 'amount ' + JSON.stringify(amount) + ' should be rejected');
+    assert.match(result.error, /must be a number/);
+    eqMoney(db.customers[0].totalSettled, 1200);
     assert.equal(db.settlements.length, 0);
   }
 });

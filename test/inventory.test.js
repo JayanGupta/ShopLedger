@@ -93,9 +93,24 @@ test('inventory.check: exactly the last sellable unit can be sold (qty === sella
   assert.deepEqual(inventory.check(products, [{ id: 11, qty: 1 }]), { ok: true });
 });
 
-test('inventory.check: qty 0 is allowed', () => {
+test('inventory.check: zero, negative and non-numeric quantities are rejected', () => {
   const products = makeProducts();
-  assert.deepEqual(inventory.check(products, [{ id: 6, qty: 0 }]), { ok: true });
+
+  for (const qty of [0, -1, NaN, 'abc']) {
+    const result = inventory.check(products, [{ id: 6, qty: qty }]);
+    assert.equal(result.ok, false, 'qty ' + String(qty) + ' should be rejected');
+    assert.match(result.msg, /Invalid quantity/);
+  }
+});
+
+test('inventory.reserve: a non-positive quantity never increases stock', () => {
+  const products = makeProducts();
+  const ghee = productById(products, 6);
+
+  inventory.reserve(products, [{ id: 6, qty: 0 }]);
+  inventory.reserve(products, [{ id: 6, qty: -5 }]);
+
+  assert.equal(ghee.stock, 1);
 });
 
 test('inventory.check: qty greater than sellable is rejected with the remaining count', () => {

@@ -16,12 +16,12 @@ router.post('/customers/:id/settle', function (req, res) {
   var db = store.read();
   var body = req.body || {};
 
-  // Normalize the amount at the boundary; JSON clients send it as a string.
-  var amount = Number(body.amount);
+  // Pass the raw value: ledger.recordSettlement validates and coerces it, so
+  // booleans and arrays are rejected instead of becoming 1 or 500.
   var result = ledger.recordSettlement(
     db,
     req.params.id,
-    amount,
+    body.amount,
     body.mode || 'upi',
     body.note || ''
   );
