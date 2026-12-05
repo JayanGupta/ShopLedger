@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger architecture and ticket modules</title>
+  <desc id="desc">Verified source map from the browser client through Express routes and business modules to the JSON database. Ticket modules are highlighted in gold, blue, and green.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#718096"/></marker>
+    <style>
+      text{font-family:Segoe UI,Arial,sans-serif;fill:#172033}.title{font-size:30px;font-weight:700}.sub{font-size:15px;fill:#4b5870}.h{font-size:18px;font-weight:700}.body{font-size:14px}.small{font-size:12px;fill:#4b5870}.box{fill:#fff;stroke:#cbd5e1;stroke-width:2}.core{fill:#f1f5f9;stroke:#94a3b8;stroke-width:2}.t1{fill:#fff9e6;stroke:#d5a21a;stroke-width:3}.t2{fill:#edf6ff;stroke:#3281cf;stroke-width:3}.t3{fill:#eafff5;stroke:#15966b;stroke-width:3}.arrow{fill:none;stroke:#718096;stroke-width:2.2;marker-end:url(#arrow)}.ticket{font-size:12px;font-weight:700}
+    </style>
+  </defs>
+  <rect width="1600" height="920" fill="#f8fafc"/>
+  <text x="48" y="54" class="title">ShopLedger · verified code map</text>
+  <text x="48" y="82" class="sub">Source trace: server.js, routes/, lib/, and data/db.json path in lib/store.js</text>
+
+  <rect x="48" y="145" width="245" height="180" rx="14" class="box"/>
+  <text x="72" y="180" class="h">Browser client</text>
+  <text x="72" y="211" class="body">public/index.html</text>
+  <text x="72" y="237" class="body">public/js/app.js</text>
+  <text x="72" y="263" class="body">public/css/style.css</text>
+  <text x="72" y="299" class="small">UI calls the JSON API</text>
+
+  <rect x="360" y="165" width="250" height="140" rx="14" class="core"/>
+  <text x="384" y="202" class="h">Express app</text>
+  <text x="384" y="230" class="body">server.js</text>
+  <text x="384" y="257" class="small">static files · JSON body parser</text>
+  <text x="384" y="280" class="small">mounts /api routes + invoice page</text>
+
+  <path d="M293 235 H355" class="arrow"/>
+
+  <rect x="690" y="110" width="290" height="180" rx="14" class="t2"/>
+  <text x="714" y="146" class="h">Order routes</text>
+  <text x="714" y="173" class="body">routes/orders.js</text>
+  <text x="714" y="202" class="small">POST /orders · GET /orders</text>
+  <text x="714" y="226" class="small">POST /orders/:id/cancel</text>
+  <text x="714" y="264" class="ticket" fill="#236cae">TICKET 2 · TICKET 3</text>
+
+  <rect x="690" y="330" width="290" height="130" rx="14" class="t2"/>
+  <text x="714" y="366" class="h">Customer routes</text>
+  <text x="714" y="393" class="body">routes/customers.js</text>
+  <text x="714" y="422" class="small">GET /customers · POST settlement</text>
+  <text x="714" y="445" class="ticket" fill="#236cae">TICKET 2</text>
+
+  <rect x="690" y="505" width="290" height="120" rx="14" class="box"/>
+  <text x="714" y="541" class="h">Product &amp; report routes</text>
+  <text x="714" y="569" class="body">routes/products.js · routes/reports.js</text>
+  <text x="714" y="596" class="small">catalogue, coupon list, reporting</text>
+
+  <rect x="690" y="670" width="290" height="155" rx="14" class="t1"/>
+  <text x="714" y="706" class="h">Invoice page</text>
+  <text x="714" y="734" class="body">server.js → orders.get → invoice.render</text>
+  <text x="714" y="762" class="body">lib/invoice.js → lib/pricing.js</text>
+  <text x="714" y="799" class="ticket" fill="#9a7110">TICKET 1</text>
+
+  <path d="M610 210 H680" class="arrow"/>
+  <path d="M610 235 C640 235 650 395 680 395" class="arrow"/>
+  <path d="M610 250 C645 250 650 560 680 560" class="arrow"/>
+  <path d="M610 265 C650 265 650 745 680 745" class="arrow"/>
+
+  <rect x="1060" y="100" width="300" height="235" rx="14" class="t3"/>
+  <text x="1084" y="136" class="h">Inventory &amp; order logic</text>
+  <text x="1084" y="166" class="body">lib/inventory.js</text>
+  <text x="1084" y="191" class="small">check sellable · reserve · release</text>
+  <text x="1084" y="223" class="body">lib/orders.js</text>
+  <text x="1084" y="248" class="small">list, cancel, add/get orders</text>
+  <text x="1084" y="291" class="ticket" fill="#147553">TICKET 3 · TICKET 2 LIST</text>
+
+  <rect x="1060" y="375" width="300" height="185" rx="14" class="t2"/>
+  <text x="1084" y="411" class="h">Dates &amp; customer ledger</text>
+  <text x="1084" y="441" class="body">lib/dates.js</text>
+  <text x="1084" y="467" class="small">ISO / DD/MM/YYYY chronology</text>
+  <text x="1084" y="499" class="body">lib/ledger.js</text>
+  <text x="1084" y="525" class="small">Khata billing, settlement, reversal</text>
+  <text x="1084" y="548" class="ticket" fill="#236cae">TICKET 2</text>
+
+  <rect x="1060" y="605" width="300" height="220" rx="14" class="t1"/>
+  <text x="1084" y="641" class="h">Checkout totals</text>
+  <text x="1084" y="671" class="body">lib/pricing.js</text>
+  <text x="1084" y="697" class="small">subtotal · coupon allocation · GST</text>
+  <text x="1084" y="729" class="body">lib/coupons.js · lib/tax.js</text>
+  <text x="1084" y="755" class="small">coupon cap/minimum · HSN slabs</text>
+  <text x="1084" y="799" class="ticket" fill="#9a7110">TICKET 1 · CHECKOUT SOURCE</text>
+
+  <path d="M980 195 H1050" class="arrow"/>
+  <path d="M980 215 C1010 215 1020 455 1050 455" class="arrow"/>
+  <path d="M980 235 C1015 235 1025 710 1050 710" class="arrow"/>
+  <path d="M980 395 H1050" class="arrow"/>
+  <path d="M980 745 C1015 745 1020 710 1050 710" class="arrow"/>
+
+  <rect x="1405" y="310" width="155" height="255" rx="14" class="core"/>
+  <text x="1425" y="350" class="h">Storage</text>
+  <text x="1425" y="383" class="body">lib/store.js</text>
+  <text x="1425" y="411" class="small">JSON read/write</text>
+  <path d="M1360 215 C1380 215 1380 390 1395 390" class="arrow"/>
+  <path d="M1360 455 H1395" class="arrow"/>
+  <text x="1425" y="455" class="small">data/db.json</text>
+  <text x="1425" y="485" class="small">orders</text>
+  <text x="1425" y="508" class="small">products</text>
+  <text x="1425" y="531" class="small">customers</text>
+
+  <rect x="48" y="865" width="20" height="14" rx="3" fill="#fff9e6" stroke="#d5a21a" stroke-width="2"/><text x="76" y="877" class="small">Ticket 1: invoice/GST</text>
+  <rect x="270" y="865" width="20" height="14" rx="3" fill="#edf6ff" stroke="#3281cf" stroke-width="2"/><text x="298" y="877" class="small">Ticket 2: order dates/Khata</text>
+  <rect x="548" y="865" width="20" height="14" rx="3" fill="#eafff5" stroke="#15966b" stroke-width="2"/><text x="576" y="877" class="small">Ticket 3: sellable stock/cancel</text>
+</svg>
