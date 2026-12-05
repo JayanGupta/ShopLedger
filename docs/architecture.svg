@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="svgTitle svgDesc">
   <title id="svgTitle">ShopLedger architecture and order placement flow</title>
-  <desc id="svgDesc">Browser UI, server.js, routes, lib modules, config.js and data/db.json, with the numbered flow of POST /api/orders. The current ticket modules lib/inventory.js and lib/orders.js are highlighted in amber.</desc>
+  <desc id="svgDesc">Browser UI, server.js, routes, lib modules, config.js and data/db.json, with the numbered flow of POST /api/orders. Modules changed for the three tickets are highlighted in amber: solid for stock and cancellation, dashed for invoice and order history/khata.</desc>
 
   <defs>
     <style>
@@ -197,5 +197,5 @@
   <text x="620" y="725" class="b"><tspan font-weight="700">7.</tspan> 201 order JSON returns; the UI refreshes history</text>
   <text x="638" y="740" class="b">and the printable invoice.</text>
 
-  <text x="620" y="770" class="s">node --test → 25 passing · tests use in-memory data, never data/db.json</text>
+  <text x="620" y="770" class="s">node --test → 27 passing · tests use in-memory data, never data/db.json</text>
 </svg>
