@@ -32,9 +32,25 @@ function post(url, data, cb) {
   x.send(JSON.stringify(data));
 }
 
+var moneyFormat = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
 function fmtMoney(n) {
-  var val = Number(n || 0);
-  return '₹' + val.toFixed(2);
+  return moneyFormat.format(Number(n || 0));
+}
+
+function escapeText(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function invoiceLink(id, label) {
+  return '<a class="btn-link invoice-link" href="/orders/' + id + '/invoice" target="_blank" rel="noopener"' +
+    ' aria-label="View invoice for order #' + id + '">' + label +
+    '<span class="invoice-link-icon" aria-hidden="true">&nearr;</span></a>';
 }
 
 function loadDashboardSummary() {
@@ -112,9 +128,9 @@ function renderCatalogTable() {
       '<td class="r">' + stockBadge + reservedNote + '</td>' +
       '<td class="c">' +
       '<div class="qty-stepper">' +
-      '<button type="button" class="qty-btn" onclick="stepQty(' + p.id + ', -1)">-</button>' +
-      '<input type="number" min="0" value="' + curQty + '" id="qty-' + p.id + '" onchange="onQtyInput(' + p.id + ', this.value)">' +
-      '<button type="button" class="qty-btn" onclick="stepQty(' + p.id + ', 1)">+</button>' +
+      '<button type="button" class="qty-btn" aria-label="Decrease quantity for ' + escapeText(p.name) + '" onclick="stepQty(' + p.id + ', -1)">−</button>' +
+      '<input type="number" min="0" aria-label="Quantity for ' + escapeText(p.name) + '" value="' + curQty + '" id="qty-' + p.id + '" onchange="onQtyInput(' + p.id + ', this.value)">' +
+      '<button type="button" class="qty-btn" aria-label="Increase quantity for ' + escapeText(p.name) + '" onclick="stepQty(' + p.id + ', 1)">+</button>' +
       '</div>' +
       '</td>' +
       '</tr>';
@@ -276,20 +292,19 @@ function loadOrders() {
         : '';
 
       html += '<tr>' +
-        '<td><strong>#' + o.id + '</strong></td>' +
-        '<td>' + o.date + '</td>' +
-        '<td><strong>' + (o.customer || 'Walk-in') + '</strong></td>' +
+        '<th scope="row" class="order-id"><strong>#' + o.id + '</strong></th>' +
+        '<td>' + escapeText(o.date || '') + '</td>' +
+        '<td><strong>' + escapeText(o.customer || 'Walk-in') + '</strong></td>' +
         '<td style="max-width:260px;font-size:12px;color:#475569">' + itemSummary + '</td>' +
-        '<td><span class="sku-code">' + (o.paymentMode || 'cash').toUpperCase() + '</span></td>' +
-        '<td>' + (o.coupon ? '<span class="gst-badge">' + o.coupon + '</span>' : '<span style="color:#94a3b8">-</span>') + '</td>' +
+        '<td><span class="sku-code">' + escapeText((o.paymentMode || 'cash').toUpperCase()) + '</span></td>' +
+        '<td>' + (o.coupon ? '<span class="gst-badge">' + escapeText(o.coupon) + '</span>' : '<span style="color:#94a3b8">-</span>') + '</td>' +
         '<td class="r">' + fmtMoney(o.subtotal) + '</td>' +
         '<td class="r" style="color:#15803d">' + (o.discount ? '-' + fmtMoney(o.discount) : '₹0.00') + '</td>' +
         '<td class="r">' + fmtMoney(o.tax) + '</td>' +
         '<td class="r"><strong>' + fmtMoney(o.total) + '</strong></td>' +
-        '<td><span class="status-pill ' + st + '">' + st + '</span></td>' +
-        '<td class="r" style="white-space:nowrap">' +
-        '<a class="btn-link" href="/orders/' + o.id + '/invoice" target="_blank">Invoice &nearr;</a>' +
-        cancelBtn +
+        '<td><span class="status-pill ' + escapeText(st) + '">' + escapeText(st) + '</span></td>' +
+        '<td class="r"><div class="table-actions">' +
+        invoiceLink(o.id, 'Invoice') + cancelBtn + '</div>' +
         '</td>' +
         '</tr>';
     }
@@ -307,7 +322,7 @@ window.cancelOrder = function (orderId) {
   post('/api/orders/' + orderId + '/cancel', { reason: 'Cancelled from Order Register' }, function (status, res) {
     if (status === 200) {
       msgEl.className = 'ok';
-      msgEl.textContent = 'Order #' + orderId + ' has been marked as cancelled and inventory release was triggered.';
+      msgEl.textContent = 'Order #' + orderId + ' cancelled. Stock restored.';
       loadOrders();
       loadProducts();
       loadCustomersDropdown();
@@ -331,7 +346,7 @@ function renderKhataTable(customers, settlements) {
       '<td class="r">' + fmtMoney(c.creditLimit) + '</td>' +
       '<td class="r">' + fmtMoney(c.openingBalance) + '</td>' +
       '<td class="r">' + fmtMoney(c.totalBilled) + '</td>' +
-      '<td class="r">' + String(c.totalSettled) + '</td>' +
+      '<td class="r">' + fmtMoney(c.totalSettled) + '</td>' +
       '<td class="r"><strong style="color:' + balColor + '">' + fmtMoney(c.balance) + '</strong></td>' +
       '<td class="r"><button type="button" class="btn btn-ghost btn-sm" onclick="prefillSettlement(' + c.id + ')">Settle</button></td>' +
       '</tr>';
@@ -343,7 +358,7 @@ function renderKhataTable(customers, settlements) {
     var s = settlements[j];
     feedHtml += '<div class="settlement-card">' +
       '<div class="settlement-card-top"><span>' + s.customerName + '</span><span style="color:#15803d">+' + fmtMoney(s.amount) + '</span></div>' +
-      '<div class="settlement-card-sub">' + s.date + ' · ' + String(s.mode).toUpperCase() + ' · ' + (s.note || '') + '</div>' +
+      '<div class="settlement-card-sub">' + s.date + ' · ' + escapeText(String(s.mode).toUpperCase()) + ' · ' + escapeText(s.note || '') + '</div>' +
       '</div>';
   }
   document.getElementById('settlements-list').innerHTML = feedHtml || '<div class="prod-cat">No settlements logged yet.</div>';
@@ -393,7 +408,7 @@ function loadGstReconciliation() {
       pill.textContent = data.mismatchCount + ' of ' + data.totalChecked + ' Orders Mismatched (Δ ' + fmtMoney(data.totalDelta) + ')';
     } else {
       pill.className = 'status-pill completed';
-      pill.textContent = 'All ' + data.totalChecked + ' Active Invoices Balanced';
+      pill.textContent = 'All ' + data.totalChecked + ' active invoices balanced';
     }
 
     var html = '';
@@ -407,10 +422,10 @@ function loadGstReconciliation() {
       var deltaStyle = r.matched ? 'color:#15803d' : 'color:#b91c1c;font-weight:700';
 
       html += '<tr>' +
-        '<td><a class="btn-link" href="/orders/' + r.orderId + '/invoice" target="_blank">#' + r.orderId + ' &nearr;</a></td>' +
+        '<th scope="row" class="order-id">' + invoiceLink(r.orderId, '#' + r.orderId) + '</th>' +
         '<td>' + r.date + '</td>' +
-        '<td>' + r.customer + '</td>' +
-        '<td>' + (r.coupon ? '<span class="gst-badge">' + r.coupon + '</span>' : '-') + '</td>' +
+        '<td>' + escapeText(r.customer) + '</td>' +
+        '<td>' + (r.coupon ? '<span class="gst-badge">' + escapeText(r.coupon) + '</span>' : '-') + '</td>' +
         '<td class="r">' + fmtMoney(r.ledgerSubtotal) + '</td>' +
         '<td class="r">-' + fmtMoney(r.ledgerDiscount) + '</td>' +
         '<td class="r">' + fmtMoney(r.ledgerTax) + '</td>' +
@@ -430,8 +445,12 @@ function showTab(which) {
   var tabs = ['new', 'orders', 'khata', 'audit'];
   for (var i = 0; i < tabs.length; i++) {
     var t = tabs[i];
-    document.getElementById('view-' + t).style.display = (t === which) ? '' : 'none';
-    document.getElementById('tab-' + t).className = (t === which) ? 'tab-link active' : 'tab-link';
+    var active = t === which;
+    document.getElementById('view-' + t).hidden = !active;
+    var link = document.getElementById('tab-' + t);
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
   }
   if (which === 'orders') loadOrders();
   if (which === 'khata') loadCustomersDropdown();
@@ -446,7 +465,10 @@ document.getElementById('tab-new').onclick = function () { showTab('new'); retur
 document.getElementById('tab-orders').onclick = function () { showTab('orders'); return false; };
 document.getElementById('tab-khata').onclick = function () { showTab('khata'); return false; };
 document.getElementById('tab-audit').onclick = function () { showTab('audit'); return false; };
-document.getElementById('recon-alert-btn').onclick = function () { showTab('audit'); };
+document.getElementById('recon-alert-btn').onclick = function () {
+  showTab('audit');
+  document.getElementById('recon-heading').focus();
+};
 
 document.getElementById('pos-search').oninput = function () {
   renderCatalogTable();
@@ -457,9 +479,9 @@ for (var cIdx = 0; cIdx < catButtons.length; cIdx++) {
   catButtons[cIdx].onclick = function () {
     activeCategory = this.getAttribute('data-cat');
     for (var j = 0; j < catButtons.length; j++) {
-      catButtons[j].className = 'cat-pill';
+      catButtons[j].classList.toggle('active', catButtons[j] === this);
+      catButtons[j].setAttribute('aria-pressed', String(catButtons[j] === this));
     }
-    this.className = 'cat-pill active';
     renderCatalogTable();
   };
 }
@@ -521,15 +543,15 @@ document.getElementById('place').onclick = function () {
     if (status === 201) {
       cartQuantities = {};
       msg.className = 'ok';
-      msg.innerHTML = '<strong>Order #' + res.id + ' placed!</strong> Ledger Total: ' + fmtMoney(res.total) +
-        ' &middot; <a href="/orders/' + res.id + '/invoice" target="_blank">Open GST Invoice &nearr;</a>';
+      msg.innerHTML = '<strong>Order #' + res.id + ' placed</strong><span class="order-confirm-total"> · ' + fmtMoney(res.total) + '</span>' +
+        ' ' + invoiceLink(res.id, 'Open GST invoice');
       loadProducts();
       updateCartPreview();
       loadDashboardSummary();
       loadCustomersDropdown();
     } else {
       msg.className = 'err';
-      msg.innerHTML = (res && res.error) ? res.error : 'Order failed';
+      msg.textContent = (res && res.error) ? res.error : 'Order failed';
     }
   });
 };
