@@ -1,0 +1,10 @@
+✔ CURRENT BEHAVIOUR: SAVE10 is applied after tax and HSN rates are ignored (0.827ms)
+✔ CURRENT BEHAVIOUR: an 18% order without a coupon already agrees with checkout (0.068292ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.732

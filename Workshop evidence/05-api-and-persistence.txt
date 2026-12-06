@@ -1,0 +1,5 @@
+Read API confirmed browser cancellation and physical stock: {"DRY-001":{"stock":3,"reserved":0,"sellable":3},"SPC-001":{"stock":4,"reserved":3,"sellable":1},"OIL-001":{"stock":24,"reserved":4,"sellable":20}}
+Copy on disk contains one cancellation audit entry for #1007 and a one-time Khata reversal to ₹200.00.
+Repeated cancellation returned HTTP 400 and left the entire persisted copy unchanged.
+Both over-stock and duplicate-line orders returned HTTP 409 without modifying the persisted copy.
+Verified using Express 4.22.3 and body-parser 1.20.9.

@@ -1,0 +1,12 @@
+✔ characterization: text sorting puts January and December above March (0.590458ms)
+✔ characterization: a January-to-March filter drops a January order (0.161959ms)
+✔ characterization: the date picker is converted to day-first text (0.080708ms)
+✔ characterization: fiscal year changes on April 1 in both date formats (0.066833ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3.567375

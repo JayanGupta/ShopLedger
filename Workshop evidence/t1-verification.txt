@@ -1,0 +1,15 @@
+✔ invoice charges GST after the proportional SAVE10 discount for the #1002 cart (0.60375ms)
+✔ invoice observes the ₹150 SAVE10 cap for the #1004 cart (0.063792ms)
+✔ invoice uses each HSN GST rate for the #1001 and #1007 carts without coupons (0.35125ms)
+✔ invoice preserves the already matching #1008 cart (0.095875ms)
+✔ invoice applies an eligible flat discount before tax and ignores ineligible coupons (0.08975ms)
+✔ invoice uses checkout line rounding and splits an odd GST cent between CGST and SGST (0.21525ms)
+✔ rendered invoice shows the line and payable totals and still warns about a ledger discrepancy (0.131958ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.014125

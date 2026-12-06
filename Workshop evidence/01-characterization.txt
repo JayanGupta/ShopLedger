@@ -1,0 +1,13 @@
+✔ CURRENT BEHAVIOUR: one requested unit is rejected when one is sellable (1.007709ms)
+✔ CURRENT BEHAVIOUR: two requested units are rejected when one is sellable (0.056708ms)
+✔ CURRENT BEHAVIOUR: a zero-quantity line passes when one is sellable (0.040208ms)
+✔ CURRENT BEHAVIOUR: stock four with three reserved rejects the last sellable unit (0.046125ms)
+✔ CURRENT BEHAVIOUR: cancelling a pending order leaves sold physical stock deducted (0.836791ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.124125
