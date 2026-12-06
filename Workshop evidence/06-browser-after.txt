@@ -1,0 +1,7 @@
+Fixed browser · fresh bundled fixture · isolated Express copy
+
+DRY-001 and SPC-001 each displayed one sellable unit. Adding one of each and placing the order succeeded: Order #1009 placed! Ledger Total: ₹750.40.
+The refreshed catalog showed zero sellable for both. SPC-001 showed physical 3 and reserved 3. Ordering one more SPC-001 was rejected with 0 sellable available.
+Cancelling #1009 returned its items. The seeded pending #1007 was then cancelled through Order History.
+The refreshed catalog showed DRY-001 with 3 available, SPC-001 with physical 4 / reserved 3 (1 sellable) and OIL-001 with physical 24 / reserved 4 (20 sellable).
+The stock badge and original reservation count were inspected through the rendered browser.

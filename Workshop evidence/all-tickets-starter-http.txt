@@ -1,0 +1,3 @@
+Starter GST audit: 7 mismatches out of 8. #1002: 1083.24
+Starter newest-first order begins with #1004; Jan 30–Mar 15 returns no rows.
+Starter string settlement: totalSettled = 1200500, balance = -1198067.99.

@@ -1,0 +1,144 @@
+TAP version 13
+# Subtest: CURRENT BEHAVIOUR: a numeric settlement reduces the outstanding balance
+ok 1 - CURRENT BEHAVIOUR: a numeric settlement reduces the outstanding balance
+  ---
+  duration_ms: 0.835291
+  type: 'test'
+  ...
+# Subtest: CURRENT BEHAVIOUR: a numeric string is concatenated to the settled total
+ok 2 - CURRENT BEHAVIOUR: a numeric string is concatenated to the settled total
+  ---
+  duration_ms: 0.052584
+  type: 'test'
+  ...
+# Subtest: CURRENT BEHAVIOUR: nonnumeric strings pass validation and corrupt the ledger
+ok 3 - CURRENT BEHAVIOUR: nonnumeric strings pass validation and corrupt the ledger
+  ---
+  duration_ms: 0.05525
+  type: 'test'
+  ...
+# Subtest: CURRENT BEHAVIOUR: zero and negative payments leave the account unchanged
+ok 4 - CURRENT BEHAVIOUR: zero and negative payments leave the account unchanged
+  ---
+  duration_ms: 0.327958
+  type: 'test'
+  ...
+# Subtest: REGRESSION: a string payment posts the same amount and balance as a number
+not ok 5 - REGRESSION: a string payment posts the same amount and balance as a number
+  ---
+  duration_ms: 0.603
+  type: 'test'
+  location: 'test/ledger.test.js:57:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    '1200500' !== 1700
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1700
+  actual: '1200500'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (test/ledger.test.js:62:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: REGRESSION: invalid settlement values do not create entries or mutate the customer
+not ok 6 - REGRESSION: invalid settlement values do not create entries or mutate the customer
+  ---
+  duration_ms: 0.142
+  type: 'test'
+  location: 'test/ledger.test.js:73:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Invalid amount: unpaid
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (test/ledger.test.js:79:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: REGRESSION: decimal amounts and stored numeric strings use consistent currency rounding
+not ok 7 - REGRESSION: decimal amounts and stored numeric strings use consistent currency rounding
+  ---
+  duration_ms: 0.082125
+  type: 'test'
+  location: 'test/ledger.test.js:84:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    0.105 !== 0.11
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0.11
+  actual: 0.105
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (test/ledger.test.js:89:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: REGRESSION: an invalid recorded balance fails before changing the account
+not ok 8 - REGRESSION: an invalid recorded balance fails before changing the account
+  ---
+  duration_ms: 0.057958
+  type: 'test'
+  location: 'test/ledger.test.js:95:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (test/ledger.test.js:99:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: CURRENT BEHAVIOUR: settling for an unknown customer leaves the ledger unchanged
+ok 9 - CURRENT BEHAVIOUR: settling for an unknown customer leaves the ledger unchanged
+  ---
+  duration_ms: 0.057833
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 5
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39.92425

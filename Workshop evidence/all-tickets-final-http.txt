@@ -1,0 +1,4 @@
+All eight saved seed orders match invoice subtotal, discount, GST and total: 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008. Printable invoices #1002 and #1004 verified.
+Inclusive date filters return #1008, #1007, #1006, #1005, #1004 newest first and combine with status filtering.
+Khata payment persisted numerically with ₹1,700.00 settled and ₹732.01 due; five invalid requests returned 400 and made no writes.
+Browser cancellations restored physical stock and preserved wholesale holds. Repeat cancel returned 400, excess and duplicate-aggregate orders returned 409, and all three left the database unchanged.
