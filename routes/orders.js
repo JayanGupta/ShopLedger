@@ -29,29 +29,15 @@ router.get('/orders/:id', function (req, res) {
 router.post('/orders', function (req, res) {
   var db = store.read();
   var body = req.body || {};
-  var items = [];
-
-  if (!body.items || !body.items.length) {
+  var cart = inventory.resolveItems(db.products, body.items);
+  if (cart.error) return res.status(400).json({ error: cart.error });
+  var items = cart.items;
+  if (!items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
   }
 
-  for (var i = 0; i < body.items.length; i++) {
-    var p = inventory.find(db.products, body.items[i].id);
-    if (!p) {
-      return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
-    }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
-
-    // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
-    items.push({
-      id: p.id,
-      sku: p.sku,
-      name: p.name,
-      hsn: p.hsn,
-      price: p.price,
-      qty: q
-    });
+  if (body.status && body.status !== 'pending' && body.status !== 'completed') {
+    return res.status(400).json({ error: 'Choose pending or completed for a new order' });
   }
 
   var stock = inventory.check(db.products, items);
