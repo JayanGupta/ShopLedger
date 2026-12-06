@@ -1,4 +1,22 @@
-node_modules/
+# Local editor and operating system files
+.idea/
 .DS_Store
+
+# Dependencies and generated output
+node_modules/
+/coverage/
+/.nyc_output/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 *.bak
 data/*.tmp.json

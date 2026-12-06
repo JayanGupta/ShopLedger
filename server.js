@@ -29,8 +29,6 @@ app.get('/orders/:id/invoice', function (req, res) {
   res.send(invoice.render(o));
 });
 
-// app.get('/api/orders/:id/pdf', function (req, res) { ... });  // never finished
-
 if (require.main === module) {
   app.listen(config.port, function () {
     console.log('ShopLedger listening on http://localhost:' + config.port);
