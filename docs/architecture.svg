@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title description">
+  <title id="title">ShopLedger architecture — order placement, stock and cancellation</title>
+  <desc id="description">The numbered path follows an order from the browser through Express to the JSON database. Amber marks physical-stock changes and the cancellation path.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #193331; }
+      .title { font-size: 34px; font-weight: 700; }
+      .section { font-size: 20px; font-weight: 650; }
+      .body { font-size: 14px; }
+      .small { font-size: 13px; }
+      .muted { fill: #465c59; }
+      .mono, .file, .files { font-family: Consolas, "Liberation Mono", monospace; }
+      .mono { font-size: 13px; }
+      .file { font-size: 17px; font-weight: 700; }
+      .files { font-size: 15px; font-weight: 700; }
+      .card { fill: #ffffff; stroke: #a8b8b3; stroke-width: 1.4; }
+      .flow-card { fill: #edf7f3; stroke: #39796d; stroke-width: 1.5; }
+      .wire, .flow-wire, .ticket-wire { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wire { stroke: #697f7b; stroke-width: 1.7; }
+      .flow-wire { stroke: #18695b; stroke-width: 2.3; }
+      .rule { stroke: #d5e0da; stroke-width: 1; }
+      .step { fill: #18695b; }
+      .number { font-size: 13px; font-weight: 700; fill: white; text-anchor: middle; }
+      .ticket { fill: #fff1d9; stroke: #a35e15; stroke-width: 1.6; }
+      .ticket-chip { fill: #fff1d9; }
+      .ticket-ink { fill: #75420d; }
+      .ticket-wire { stroke: #a35e15; stroke-width: 1.9; }
+    </style>
+    <marker id="arrow-flow" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8 2 4Z" fill="#18695b"/>
+    </marker>
+    <marker id="arrow" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8 2 4Z" fill="#697f7b"/>
+    </marker>
+    <marker id="arrow-ticket" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8 2 4Z" fill="#a35e15"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="800" fill="#f6f8f4"/>
+
+  <g aria-label="Title and legend">
+    <text class="title" x="32" y="48">ShopLedger architecture</text>
+    <text class="body muted" x="34" y="73">Checkout, Khata billing and stock restoration</text>
+    <circle class="step" cx="856" cy="47" r="11"/>
+    <text class="number" x="856" y="52">1</text>
+    <text class="body" x="876" y="52">Order placement</text>
+    <rect class="ticket" x="1017" y="37" width="19" height="19" rx="4"/>
+    <text class="body" x="1047" y="52">Inventory</text>
+  </g>
+
+  <g aria-label="Browser, Express and configuration">
+    <rect class="flow-card" x="32" y="93" width="282" height="77" rx="8"/>
+    <circle class="step" cx="56" cy="119" r="12"/>
+    <text class="number" x="56" y="124">1</text>
+    <text class="file" x="78" y="125">public/</text>
+    <text class="body" x="160" y="124">Browser UI</text>
+    <text class="small muted" x="49" y="150">index.html · js/app.js · css/style.css</text>
+
+    <path class="flow-wire" d="M314 138 H437" marker-end="url(#arrow-flow)"/>
+    <text class="mono" x="376" y="124" text-anchor="middle">POST /api/orders</text>
+
+    <rect class="flow-card" x="441" y="93" width="284" height="77" rx="8"/>
+    <circle class="step" cx="465" cy="119" r="12"/>
+    <text class="number" x="465" y="124">2</text>
+    <text class="file" x="487" y="125">server.js</text>
+    <text class="body" x="602" y="124">Express</text>
+    <text class="small muted" x="458" y="150">JSON parser · serves public/ · mounts /api</text>
+
+    <path class="wire" d="M726 138 H855" marker-end="url(#arrow)"/>
+    <text class="small muted" x="790" y="125" text-anchor="middle">reads port</text>
+    <rect class="card" x="859" y="93" width="309" height="77" rx="8"/>
+    <text class="file" x="878" y="119">config.js</text>
+    <text class="small muted" x="878" y="141">Port, shop, inventory and coupon rules</text>
+    <text class="small muted" x="878" y="159">HSN slabs and default GST rate</text>
+  </g>
+
+  <g aria-label="Four Express routers mounted under /api">
+    <path class="wire" d="M583 193 H168 V210" marker-end="url(#arrow)"/>
+    <path class="wire" d="M583 193 H1032 V210" marker-end="url(#arrow)"/>
+    <path class="wire" d="M744 193 V210" marker-end="url(#arrow)"/>
+    <path class="flow-wire" d="M583 171 V193 H456 V210" marker-end="url(#arrow-flow)"/>
+
+    <rect class="card" x="32" y="214" width="272" height="77" rx="8"/>
+    <text class="file" x="49" y="244">routes/products.js</text>
+    <text class="small muted" x="49" y="265">Product catalog and active coupons</text>
+    <text class="mono muted" x="49" y="283">store · inventory · tax · coupons</text>
+
+    <rect class="flow-card" x="320" y="214" width="272" height="77" rx="8"/>
+    <circle class="step" cx="344" cy="238" r="12"/>
+    <text class="number" x="344" y="243">3</text>
+    <text class="file" x="366" y="244">routes/orders.js</text>
+    <text class="small muted" x="337" y="266">Place and cancel orders</text>
+    <text class="small muted" x="337" y="283">Order register and individual orders</text>
+
+    <rect class="card" x="608" y="214" width="272" height="77" rx="8"/>
+    <text class="file" x="625" y="244">routes/customers.js</text>
+    <text class="small muted" x="625" y="265">Khata balances and settlements</text>
+    <text class="mono muted" x="625" y="283">store · ledger</text>
+
+    <rect class="card" x="896" y="214" width="272" height="77" rx="8"/>
+    <text class="file" x="913" y="244">routes/reports.js</text>
+    <text class="small muted" x="913" y="265">Dashboard, GST audit, cart preview, export</text>
+    <text class="mono muted" x="913" y="283">preview → inventory · pricing</text>
+  </g>
+
+  <g aria-label="Order placement inside the orders router">
+    <path class="flow-wire" d="M456 292 V315" marker-end="url(#arrow-flow)"/>
+    <rect class="card" x="32" y="319" width="672" height="351" rx="9"/>
+    <text class="section" x="51" y="348">Placing an order</text>
+    <text class="mono muted" x="685" y="347" text-anchor="end">POST /api/orders</text>
+    <path class="rule" d="M51 359 H685 M86 417 H685 M86 479 H685 M86 541 H685 M86 603 H685"/>
+    <path class="flow-wire" d="M60 384 V697" marker-end="url(#arrow-flow)"/>
+
+    <circle class="step" cx="60" cy="384" r="12"/>
+    <text class="number" x="60" y="389">4</text>
+    <text class="files" x="88" y="386">lib/store.js</text>
+    <rect class="ticket-chip" x="198" y="370" width="145" height="22" rx="4"/>
+    <text class="files ticket-ink" x="204" y="386">lib/inventory.js</text>
+    <text class="mono muted" x="685" y="386" text-anchor="end">sellable = Math.max(0, stock − reserved)</text>
+    <text class="mono" x="88" y="407">store.read() → resolveItems() → check()</text>
+    <text class="small muted" x="685" y="407" text-anchor="end">Combined SKU quantity ≤ sellable</text>
+
+    <circle class="step" cx="60" cy="446" r="12"/>
+    <text class="number" x="60" y="451">5</text>
+    <text class="files" x="88" y="448">lib/coupons.js · lib/pricing.js · lib/tax.js</text>
+    <text class="small muted" x="685" y="448" text-anchor="end">Discount first, then GST per line</text>
+    <text class="mono" x="88" y="469">validate() if coupon → computeTotals() → getRateForItem() → splitCgstSgst()</text>
+
+    <circle class="step" cx="60" cy="508" r="12"/>
+    <text class="number" x="60" y="513">6</text>
+    <text class="files" x="88" y="510">lib/ledger.js</text>
+    <rect class="ticket-chip" x="209" y="494" width="145" height="22" rx="4"/>
+    <text class="files ticket-ink" x="215" y="510">lib/inventory.js</text>
+    <text class="small muted" x="685" y="510" text-anchor="end">Deducts qty from physical stock</text>
+    <text class="mono" x="88" y="531">chargeOrderToKhata() if Khata → reserve() for every sale</text>
+
+    <circle class="step" cx="60" cy="570" r="12"/>
+    <text class="number" x="60" y="575">7</text>
+    <text class="files" x="88" y="572">lib/orders.js · lib/dates.js</text>
+    <text class="small muted" x="685" y="572" text-anchor="end">ID, date, items and sale-time pricing</text>
+    <text class="mono" x="88" y="593">orders.add() → dates.today() → db.orders.push(order)</text>
+
+    <circle class="step" cx="60" cy="632" r="12"/>
+    <text class="number" x="60" y="637">8</text>
+    <text class="files" x="88" y="634">lib/store.js</text>
+    <text class="small muted" x="685" y="634" text-anchor="end">Save and return the order</text>
+    <text class="mono" x="88" y="655">appendAudit() with ORDER_CREATED → write(db) → HTTP 201</text>
+  </g>
+
+  <g aria-label="Shared JSON database">
+    <rect class="flow-card" x="32" y="701" width="672" height="73" rx="8"/>
+    <g fill="none" stroke="#18695b" stroke-width="1.8">
+      <ellipse cx="60" cy="725" rx="12" ry="4"/>
+      <path d="M48 725 V743 C48 749 72 749 72 743 V725 M48 734 C48 740 72 740 72 734"/>
+    </g>
+    <text class="file" x="88" y="733">data/db.json</text>
+    <text class="small muted" x="88" y="755">products · customers · orders · settlements · auditLog · nextOrderId · nextSettlementId</text>
+  </g>
+
+  <g aria-label="Order cancellation and physical stock restoration">
+    <path class="ticket-wire" d="M570 292 V306 H717 V346 H728" marker-end="url(#arrow-ticket)"/>
+    <path class="ticket-wire" d="M749 557 V566 H717 V686 H663 V697" marker-end="url(#arrow-ticket)"/>
+    <rect class="card" x="732" y="319" width="436" height="237" rx="9"/>
+    <text class="section" x="751" y="346">Cancel an order</text>
+    <text class="mono muted" x="751" y="367">POST /api/orders/:id/cancel</text>
+    <text class="mono muted" x="1149" y="367" text-anchor="end">store.read()</text>
+    <rect class="ticket-chip" x="746" y="381" width="212" height="22" rx="4"/>
+    <text class="files ticket-ink" x="752" y="397">lib/orders.js · cancel()</text>
+    <text class="mono" x="1149" y="397" text-anchor="end">get() finds the order</text>
+    <text class="body" x="751" y="420">Sets status, cancelledAt and cancelReason</text>
+    <rect class="ticket-chip" x="746" y="430" width="145" height="22" rx="4"/>
+    <text class="files ticket-ink" x="752" y="446">lib/inventory.js</text>
+    <text class="mono" x="902" y="446">release()</text>
+    <text class="body" x="751" y="469">Finds each product by its saved line id and adds qty to stock</text>
+    <text class="body" x="751" y="490">An already-cancelled order is rejected before release</text>
+    <text class="mono" x="751" y="514">reverseOrderDebit() for Khata with customerId</text>
+    <text class="mono" x="751" y="538">appendAudit() with ORDER_CANCELLED → store.write()</text>
+  </g>
+
+  <g aria-label="Inventory and order line fields from the JSON file">
+    <rect class="card" x="732" y="579" width="436" height="91" rx="9"/>
+    <text class="section" x="751" y="605">Inventory fields</text>
+    <text class="body muted" x="751" y="630">Products</text>
+    <text class="mono" x="842" y="630">id · stock · reserved · reorderLevel</text>
+    <text class="body muted" x="751" y="652">Order lines</text>
+    <text class="mono" x="842" y="652">id · qty · sku · name · hsn · price</text>
+  </g>
+
+  <g aria-label="GST reporting and printable invoice">
+    <path class="wire" d="M1169 251 H1182 V688 H835 V697" marker-end="url(#arrow)"/>
+    <rect class="card" x="732" y="701" width="205" height="73" rx="8"/>
+    <text class="file" x="746" y="726">lib/reports.js</text>
+    <text class="mono" x="746" y="752">getGstReconciliation()</text>
+    <path class="wire" d="M938 740 H955" marker-end="url(#arrow)"/>
+    <rect class="card" x="959" y="701" width="209" height="73" rx="8"/>
+    <text class="file" x="973" y="726">lib/invoice.js</text>
+    <text class="mono" x="973" y="747">computeInvoiceFigures()</text>
+    <text class="small muted" x="973" y="765">render() for server.js print route</text>
+  </g>
+</svg>

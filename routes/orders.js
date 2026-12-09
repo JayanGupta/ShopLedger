@@ -29,30 +29,13 @@ router.get('/orders/:id', function (req, res) {
 router.post('/orders', function (req, res) {
   var db = store.read();
   var body = req.body || {};
-  var items = [];
-
-  if (!body.items || !body.items.length) {
+  if (!Array.isArray(body.items) || !body.items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
   }
 
-  for (var i = 0; i < body.items.length; i++) {
-    var p = inventory.find(db.products, body.items[i].id);
-    if (!p) {
-      return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
-    }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
-
-    // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
-    items.push({
-      id: p.id,
-      sku: p.sku,
-      name: p.name,
-      hsn: p.hsn,
-      price: p.price,
-      qty: q
-    });
-  }
+  var resolved = inventory.resolveItems(db.products, body.items);
+  if (resolved.error) return res.status(400).json({ error: resolved.error });
+  var items = resolved.items;
 
   var stock = inventory.check(db.products, items);
   if (!stock.ok) {
@@ -99,10 +82,7 @@ router.post('/orders', function (req, res) {
     status: body.status || 'completed',
     items: items,
     coupon: rawCoupon,
-    subtotal: totals.subtotal,
-    discount: totals.discount,
-    tax: totals.tax,
-    total: totals.total
+    pricing: totals
   });
 
   store.appendAudit(db, 'ORDER_CREATED', 'Order #' + order.id + ' (' + customerName + ') ₹' + order.total.toFixed(2));

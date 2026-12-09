@@ -113,7 +113,7 @@ function renderCatalogTable() {
       '<td class="c">' +
       '<div class="qty-stepper">' +
       '<button type="button" class="qty-btn" onclick="stepQty(' + p.id + ', -1)">-</button>' +
-      '<input type="number" min="0" value="' + curQty + '" id="qty-' + p.id + '" onchange="onQtyInput(' + p.id + ', this.value)">' +
+      '<input type="number" min="0" step="1" value="' + curQty + '" id="qty-' + p.id + '" onchange="onQtyInput(' + p.id + ', this.value)">' +
       '<button type="button" class="qty-btn" onclick="stepQty(' + p.id + ', 1)">+</button>' +
       '</div>' +
       '</td>' +
@@ -128,18 +128,24 @@ function renderCatalogTable() {
 }
 
 window.stepQty = function (productId, delta) {
-  var current = parseInt(cartQuantities[productId] || 0, 10);
+  var current = cartQuantities[productId] || 0;
   var next = Math.max(0, current + delta);
   cartQuantities[productId] = next;
   var input = document.getElementById('qty-' + productId);
-  if (input) input.value = next;
+  if (input) {
+    input.setCustomValidity('');
+    input.value = next;
+  }
   updateCartPreview();
 };
 
 window.onQtyInput = function (productId, rawVal) {
-  var val = parseInt(rawVal, 10);
-  if (isNaN(val) || val < 0) val = 0;
-  cartQuantities[productId] = val;
+  var input = document.getElementById('qty-' + productId);
+  var val = Number(rawVal);
+  var valid = !input.validity.badInput && Number.isSafeInteger(val) && val >= 0;
+  input.setCustomValidity(valid ? '' : 'Enter a whole number of units, or zero to remove the item.');
+  if (!valid) input.reportValidity();
+  cartQuantities[productId] = valid ? val : 0;
   updateCartPreview();
 };
 
@@ -147,7 +153,7 @@ function getSelectedCartItems() {
   var items = [];
   for (var i = 0; i < allProducts.length; i++) {
     var p = allProducts[i];
-    var q = parseInt(cartQuantities[p.id] || 0, 10);
+    var q = cartQuantities[p.id] || 0;
     if (q > 0) {
       items.push({
         id: p.id,
@@ -331,7 +337,7 @@ function renderKhataTable(customers, settlements) {
       '<td class="r">' + fmtMoney(c.creditLimit) + '</td>' +
       '<td class="r">' + fmtMoney(c.openingBalance) + '</td>' +
       '<td class="r">' + fmtMoney(c.totalBilled) + '</td>' +
-      '<td class="r">' + String(c.totalSettled) + '</td>' +
+      '<td class="r">' + fmtMoney(c.totalSettled) + '</td>' +
       '<td class="r"><strong style="color:' + balColor + '">' + fmtMoney(c.balance) + '</strong></td>' +
       '<td class="r"><button type="button" class="btn btn-ghost btn-sm" onclick="prefillSettlement(' + c.id + ')">Settle</button></td>' +
       '</tr>';
@@ -499,6 +505,11 @@ document.getElementById('clear-cart').onclick = function () {
 };
 
 document.getElementById('place').onclick = function () {
+  var invalidQty = document.querySelector('#products input:invalid');
+  if (invalidQty) {
+    invalidQty.reportValidity();
+    return;
+  }
   var items = getSelectedCartItems();
   var msg = document.getElementById('msg');
   if (!items.length) {
