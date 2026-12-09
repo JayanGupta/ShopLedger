@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger architecture and order placement</title>
+  <desc id="desc">ShopLedger's browser, Express server, four routers, ten library modules, configuration and JSON storage. Six numbered steps trace the checkout. Purple identifies invoice calculations and the checkout tax helper.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#526781"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, sans-serif; fill: #172e48; font-size: 14px; }
+      .title { font-size: 34px; font-weight: 750; }
+      .heading { font-size: 17px; font-weight: 700; }
+      .name { font-size: 15px; font-weight: 700; }
+      .small { font-size: 13px; fill: #405972; }
+      .card { fill: #fff; stroke: #a7bbcf; }
+      .ticket { fill: #f2eafe; stroke: #7752af; }
+      .storage { fill: #e6f5ef; stroke: #5a9782; }
+      .link { fill: none; stroke: #526781; stroke-width: 1.5; marker-end: url(#arrow); }
+      .bus { fill: none; stroke: #526781; stroke-width: 1.5; }
+      .badge { fill: #21476f; }
+      .digit { fill: white; font-weight: 700; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="800" fill="#f5f8fc"/>
+  <text x="36" y="56" class="title">ShopLedger architecture</text>
+  <text x="38" y="82">Point of sale · Khata credit ledger · GST invoices</text>
+
+  <rect x="38" y="108" width="720" height="60" rx="9" class="card"/>
+  <text x="54" y="133" class="name">Browser UI · public/</text>
+  <text x="54" y="155" class="small">index.html · js/app.js · css/style.css</text>
+
+  <path d="M398 168V198" class="link"/>
+  <rect x="38" y="199" width="720" height="66" rx="9" class="card"/>
+  <text x="54" y="224" class="name">server.js</text>
+  <text x="54" y="247" class="small">Serves public/ · parses JSON · mounts /api routers · serves GET /orders/:id/invoice</text>
+
+  <path d="M398 265V287H124 M398 287H672" class="bus"/>
+  <path d="M124 287V308 M307 287V308 M490 287V308 M672 287V308" class="link"/>
+  <g transform="translate(38 309)">
+    <rect width="172" height="64" rx="8" class="card"/>
+    <text x="10" y="25" class="name">routes/products.js</text>
+    <text x="10" y="46" class="small">Catalog and coupons</text>
+  </g>
+  <g transform="translate(221 309)">
+    <rect width="172" height="64" rx="8" fill="#e4eefc" stroke="#547eaf"/>
+    <text x="10" y="25" class="name">routes/orders.js</text>
+    <text x="10" y="46" class="small">Place, list and cancel</text>
+  </g>
+  <g transform="translate(404 309)">
+    <rect width="172" height="64" rx="8" class="card"/>
+    <text x="10" y="25" class="name">routes/customers.js</text>
+    <text x="10" y="46" class="small">Khata and settlements</text>
+  </g>
+  <g transform="translate(586 309)">
+    <rect width="172" height="64" rx="8" class="card"/>
+    <text x="10" y="25" class="name">routes/reports.js</text>
+    <text x="10" y="46" class="small">Reports, preview, export</text>
+  </g>
+  <path d="M124 373V391H672V373 M307 373V391 M490 373V391" class="bus"/>
+  <path d="M398 391V409" class="link"/>
+
+  <rect x="38" y="410" width="720" height="224" rx="10" fill="#eaf0f8" stroke="#a7bbcf"/>
+  <text x="52" y="437" class="heading">lib/</text>
+  <text x="93" y="437" class="small">Business logic and storage</text>
+  <g transform="translate(50 449)">
+    <rect width="132" height="73" rx="7" class="card"/>
+    <text x="9" y="25" class="name">inventory.js</text><text x="9" y="49" class="small">Stock checks</text>
+  </g>
+  <g transform="translate(191 449)">
+    <rect width="132" height="73" rx="7" class="card"/>
+    <text x="9" y="25" class="name">pricing.js</text><text x="9" y="49" class="small">Checkout totals</text>
+  </g>
+  <g transform="translate(332 449)">
+    <rect width="132" height="73" rx="7" class="ticket"/>
+    <text x="9" y="25" class="name">tax.js</text><text x="9" y="49" class="small">Checkout GST</text>
+  </g>
+  <g transform="translate(473 449)">
+    <rect width="132" height="73" rx="7" class="card"/>
+    <text x="9" y="25" class="name">coupons.js</text><text x="9" y="49" class="small">Coupon rules</text>
+  </g>
+  <g transform="translate(614 449)">
+    <rect width="132" height="73" rx="7" class="card"/>
+    <text x="9" y="25" class="name">ledger.js</text><text x="9" y="49" class="small">Credit balances</text>
+  </g>
+  <g transform="translate(50 546)">
+    <rect width="132" height="73" rx="7" class="card"/>
+    <text x="9" y="25" class="name">store.js</text><text x="9" y="49" class="small">JSON and audit</text>
+  </g>
+  <g transform="translate(191 546)">
+    <rect width="132" height="73" rx="7" class="card"/>
+    <text x="9" y="25" class="name">orders.js</text><text x="9" y="49" class="small">Order records</text>
+  </g>
+  <g transform="translate(332 546)">
+    <rect width="132" height="73" rx="7" class="card"/>
+    <text x="9" y="25" class="name">dates.js</text><text x="9" y="49" class="small">Date helpers</text>
+  </g>
+  <g transform="translate(473 546)">
+    <rect width="132" height="73" rx="7" class="card"/>
+    <text x="9" y="25" class="name">reports.js</text><text x="9" y="49" class="small">GST reconciliation</text>
+  </g>
+  <g transform="translate(614 546)">
+    <rect width="132" height="73" rx="7" class="ticket"/>
+    <text x="9" y="25" class="name">invoice.js</text><text x="9" y="49" class="small">Printable invoice</text>
+  </g>
+
+  <path d="M116 619V660" class="link"/>
+  <rect x="38" y="661" width="346" height="67" rx="8" class="storage"/>
+  <text x="54" y="686" class="name">data/db.json</text>
+  <text x="54" y="708" class="small">Products, orders, customers, settlements and audit</text>
+  <path d="M580 661V635" class="link"/>
+  <rect x="402" y="661" width="356" height="67" rx="8" class="card"/>
+  <text x="418" y="686" class="name">config.js</text>
+  <text x="418" y="708" class="small">Port, shop details, coupon rules and GST slabs</text>
+  <rect x="38" y="750" width="18" height="18" rx="4" class="ticket"/>
+  <text x="66" y="765">Ticket focus · invoice calculation and checkout GST</text>
+
+  <rect x="782" y="108" width="382" height="660" rx="12" fill="#fff" stroke="#a7bbcf"/>
+  <text x="805" y="140" class="heading">Placing an order</text>
+  <path d="M817 164V601" stroke="#c7d6e5" stroke-width="2"/>
+  <g transform="translate(817 176)">
+    <circle r="12" class="badge"/><text y="5" class="digit">1</text>
+    <text x="23" y="5" class="name">Send cart</text>
+    <text x="23" y="27" class="small">public/js/app.js → POST /api/orders</text>
+  </g>
+  <g transform="translate(817 245)">
+    <circle r="12" class="badge"/><text y="5" class="digit">2</text>
+    <text x="23" y="5" class="name">Read catalog and check stock</text>
+    <text x="23" y="27" class="small">routes/orders.js → store.read</text>
+    <text x="23" y="46" class="small">inventory.find → inventory.check</text>
+  </g>
+  <g transform="translate(817 329)">
+    <circle r="12" class="badge"/><text y="5" class="digit">3</text>
+    <text x="23" y="5" class="name">Price and tax the cart</text>
+    <text x="23" y="27" class="small">coupons.validate → pricing.computeTotals</text>
+    <text x="23" y="46" class="small">Apply coupon before tax.getRateForItem GST</text>
+  </g>
+  <g transform="translate(817 413)">
+    <circle r="12" class="badge"/><text y="5" class="digit">4</text>
+    <text x="23" y="5" class="name">Apply credit and deduct stock</text>
+    <text x="23" y="27" class="small">ledger.chargeOrderToKhata (credit only)</text>
+    <text x="23" y="46" class="small">inventory.reserve deducts physical stock</text>
+  </g>
+  <g transform="translate(817 497)">
+    <circle r="12" class="badge"/><text y="5" class="digit">5</text>
+    <text x="23" y="5" class="name">Record the order and save</text>
+    <text x="23" y="27" class="small">orders.add → store.appendAudit → store.write</text>
+    <text x="23" y="46" class="small">Save data/db.json and return HTTP 201</text>
+  </g>
+  <g transform="translate(817 581)">
+    <circle r="12" class="badge"/><text y="5" class="digit">6</text>
+    <text x="23" y="5" class="name">Offer the invoice link</text>
+    <text x="23" y="27" class="small">Browser displays the saved checkout total</text>
+  </g>
+  <rect x="805" y="640" width="336" height="104" rx="8" class="ticket"/>
+  <text x="819" y="664" class="name">When the invoice link is opened</text>
+  <text x="819" y="686" class="small">server.js → store.read → orders.get</text>
+  <text x="819" y="707" class="small">invoice.render → invoice.computeInvoiceFigures</text>
+  <text x="819" y="727" class="small">Recalculates figures and returns printable HTML</text>
+</svg>
