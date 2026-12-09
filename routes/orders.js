@@ -40,8 +40,13 @@ router.post('/orders', function (req, res) {
     if (!p) {
       return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
     }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
+    var rawQuantity = body.items[i].qty;
+    var q = Number(rawQuantity);
+    if ((typeof rawQuantity !== 'number' && typeof rawQuantity !== 'string') ||
+        String(rawQuantity).trim() === '' || !isFinite(q) ||
+        q <= 0 || Math.floor(q) !== q) {
+      return res.status(400).json({ error: 'Quantity for product ' + p.id + ' must be a positive whole number' });
+    }
 
     // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
     items.push({
