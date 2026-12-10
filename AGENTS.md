@@ -17,6 +17,16 @@ ShopLedger is a CommonJS Node.js and Express app for point-of-sale checkout, inv
 - Run one suite with `node --test test/invoice.test.js` or `node --test test/orders-ledger.test.js`.
 - With the locked dependencies installed via `npm ci`, run `npm start`. The app uses `PORT` when set and defaults to `http://localhost:3000`.
 
+## Verify order history and Khata in the browser
+
+Use a temporary copy with the original bundled data for these checks. The expected order IDs and balances assume the copy has no extra orders or settlements.
+
+1. Open **Order History** and click **Reset**. Verify that **#1008** (15 Mar 2022) is first and **#1001** (28 Dec 2021) is last.
+2. Set **From Date** to 30 Jan 2022 and **To Date** to 15 Mar 2022, then click **Apply Filter**. Verify that the results show **#1008, #1007, #1006, #1005, #1004** in that order, including both endpoints.
+3. Open **Customer Khata (Credit)**. Select **Meera Joshi** and confirm her starting balance is **₹1,232.01**. Enter **₹500.00** and click **Record Payment Settlement**. Verify that the receipt appears and the balance remains **₹732.01** after refreshing.
+
+Run `node --test test/orders-ledger.test.js` to check string amounts such as `"500"` and rejection of invalid amounts without changing stored data.
+
 ## Working on tickets
 
 - Follow the ticket's file scope. When a ticket requests characterization first, pin current results in tests named `CURRENT BEHAVIOUR: …` and run them before changing the implementation. For a fix, add a regression case that exposes the bug and update the expectations that the fix supersedes.
