@@ -27,6 +27,17 @@ Use a temporary copy with the original bundled data for these checks. The expect
 
 Run `node --test test/orders-ledger.test.js` to check string amounts such as `"500"` and rejection of invalid amounts without changing stored data.
 
+## Verify checkout stock and cancellation in the browser
+
+Run the app from a temporary copy on an available port. Placing and cancelling an order both write to that copy's `data/db.json`.
+
+1. Open **New Order (POS)**. Choose a product with positive **Sellable Stock**, ideally one with reserved units. Record its starting physical stock, reserved hold, and sellable quantity. The **Inventory & GST Audit** tab shows the stock breakdown.
+2. Enter exactly the sellable quantity for that product, select **Pending Dispatch**, and click **Place Order & Commit Stock**. Record the order number. Verify that sellable stock drops to zero and the reserved hold stays the same.
+3. Open **Order History**, find the new order, and click **Cancel**. Confirm the cancellation and verify that the order shows **Cancelled**.
+4. Refresh **Inventory & GST Audit**. Verify that physical and sellable stock have returned to their starting values and the reserved hold is unchanged. For example, 4 physical units with 3 reserved should go from 1 sellable to 0 after checkout and back to 1 after cancellation.
+
+Run `node --test test/inventory.test.js` to verify that a second cancellation cannot restore stock again and that repeated product lines cannot exceed sellable stock.
+
 ## Working on tickets
 
 - Follow the ticket's file scope. When a ticket requests characterization first, pin current results in tests named `CURRENT BEHAVIOUR: …` and run them before changing the implementation. For a fix, add a regression case that exposes the bug and update the expectations that the fix supersedes.

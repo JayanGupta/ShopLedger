@@ -1,5 +1,5 @@
 {
-  "nextOrderId": 1009,
+  "nextOrderId": 1010,
   "nextSettlementId": 506,
   "products": [
     {
@@ -449,6 +449,31 @@
       "discount": 0,
       "tax": 90,
       "total": 590
+    },
+    {
+      "id": 1009,
+      "date": "10/12/2026",
+      "customer": "Meera Joshi",
+      "customerId": 1,
+      "paymentMode": "cash",
+      "status": "cancelled",
+      "items": [
+        {
+          "id": 11,
+          "sku": "SPC-001",
+          "name": "Byadgi Kashmiri Chilli Powder 500g",
+          "hsn": "0904",
+          "price": 220,
+          "qty": 1
+        }
+      ],
+      "coupon": "",
+      "subtotal": 220,
+      "discount": 0,
+      "tax": 26.4,
+      "total": 246.4,
+      "cancelledAt": "10/12/2026",
+      "cancelReason": "Cancelled from Order Register"
     }
   ],
   "settlements": [
@@ -499,6 +524,16 @@
     }
   ],
   "auditLog": [
+    {
+      "ts": "2026-12-10T14:55:20.722Z",
+      "action": "ORDER_CANCELLED",
+      "details": "Order #1009 cancelled"
+    },
+    {
+      "ts": "2026-12-10T14:54:56.423Z",
+      "action": "ORDER_CREATED",
+      "details": "Order #1009 (Meera Joshi) ₹246.40"
+    },
     {
       "ts": "2026-12-10T14:36:33.656Z",
       "action": "KHATA_SETTLEMENT",
