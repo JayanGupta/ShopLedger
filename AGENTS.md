@@ -17,6 +17,12 @@ ShopLedger is a CommonJS Node.js and Express app for point-of-sale checkout, inv
 - Run one suite with `node --test test/invoice.test.js` or `node --test test/orders-ledger.test.js`.
 - With the locked dependencies installed via `npm ci`, run `npm start`. The app uses `PORT` when set and defaults to `http://localhost:3000`.
 
+## GitHub Actions CI
+
+- [ShopLedger CI](.github/workflows/ci.yml) runs on pull requests targeting `main`, including docs-only PRs. It also runs on pushes to `main` unless all changed files match `**.md` or `docs/**`. New runs cancel older runs for the same branch or PR.
+- The **Node.js 24 tests** job runs on Ubuntu. It installs from the lockfile with `npm ci --prefer-offline --no-audit`, then runs `npm test`. Include `package-lock.json` when committing dependency changes.
+- On GitHub, open **Actions → ShopLedger CI** and select a run. Open **Node.js 24 tests** to view the install and test logs. On a pull request, open **Checks** to see the result for that PR. Use **Run workflow** from the Actions page to start a manual run.
+
 ## Verify order history and Khata in the browser
 
 Use a temporary copy with the original bundled data for these checks. The expected order IDs and balances assume the copy has no extra orders or settlements.
