@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1020" viewBox="0 0 1440 1020" role="img" aria-labelledby="diagram-title diagram-description">
+  <title id="diagram-title">ShopLedger architecture</title>
+  <desc id="diagram-description">Express serves the browser and dispatches requests to catalog, order, customer, reporting, and invoice handlers backed by a JSON store. Checkout, preview, and invoices share pricing. Orders check sellable stock and restore physical stock on cancellation. Order history uses calendar date keys and Khata settlements use validated numeric amounts.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#52647a"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #16273b; }
+      .title { font-size: 44px; font-weight: 700; }
+      .subtitle { font-size: 20px; fill: #465a71; }
+      .section { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; fill: #465a71; }
+      .heading { font-size: 18px; font-weight: 700; }
+      .file { font-family: Consolas, "Courier New", monospace; font-size: 15px; font-weight: 700; }
+      .body { font-size: 15px; fill: #34485f; }
+      .label { font-size: 14px; fill: #465a71; }
+      .panel { fill: #ffffff; stroke: #c2cedb; stroke-width: 1.4; }
+      .edge { fill: none; stroke: #52647a; stroke-width: 1.7; marker-end: url(#arrow); }
+      .two-way { marker-start: url(#arrow); }
+      .bus { fill: none; stroke: #52647a; stroke-width: 1.7; }
+      .billing { fill: #4338a0; }
+      .inventory { fill: #006350; }
+      .khata { fill: #87400c; }
+      .tag { fill: #ffffff; font-size: 13px; font-weight: 700; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="1020" fill="#f3f6fa"/>
+  <text x="48" y="68" class="title">ShopLedger architecture</text>
+  <text x="48" y="104" class="subtitle">Checkout, inventory, customer credit, and GST reporting</text>
+  <text x="1392" y="67" class="section" text-anchor="end">WORKSHOP IMPLEMENTATION</text>
+  <path d="M48 124 H1392" stroke="#c2cedb"/>
+
+  <text x="48" y="153" class="section">BROWSER</text>
+  <rect x="392" y="144" width="656" height="81" rx="10" class="panel"/>
+  <text x="416" y="173" class="heading">Point of sale, order register, Khata, and audit views</text>
+  <text x="416" y="200" class="file">public/index.html · public/css/style.css · public/js/app.js</text>
+
+  <path d="M720 226 V268" class="edge two-way"/>
+  <text x="737" y="251" class="label">HTTP requests and JSON or HTML responses</text>
+
+  <text x="48" y="292" class="section">EXPRESS</text>
+  <rect x="392" y="270" width="656" height="70" rx="10" class="panel"/>
+  <text x="416" y="298" class="file">server.js</text>
+  <text x="416" y="322" class="body">Serves static files, parses JSON, mounts /api, and handles printable invoices.</text>
+
+  <path d="M720 340 V368 M172 368 H1268" class="bus"/>
+  <path d="M172 368 V397" class="edge"/>
+  <path d="M446 368 V397" class="edge"/>
+  <path d="M720 368 V397" class="edge"/>
+  <path d="M994 368 V397" class="edge"/>
+  <path d="M1268 368 V397" class="edge"/>
+  <text x="48" y="387" class="section">HANDLERS</text>
+
+  <g aria-label="Catalog routes">
+    <rect x="48" y="398" width="248" height="115" rx="9" class="panel"/>
+    <text x="64" y="426" class="file">routes/products.js</text>
+    <text x="64" y="450" class="body">GET /api/products</text>
+    <text x="64" y="473" class="body">GET /api/coupons</text>
+  </g>
+  <g aria-label="Order routes">
+    <rect x="322" y="398" width="248" height="115" rx="9" class="panel"/>
+    <text x="338" y="426" class="file">routes/orders.js</text>
+    <text x="338" y="450" class="body">GET /api/orders and /:id</text>
+    <text x="338" y="473" class="body">POST /api/orders</text>
+    <text x="338" y="496" class="body">POST /api/orders/:id/cancel</text>
+  </g>
+  <g aria-label="Customer routes">
+    <rect x="596" y="398" width="248" height="115" rx="9" class="panel"/>
+    <text x="612" y="426" class="file">routes/customers.js</text>
+    <text x="612" y="450" class="body">GET /api/customers</text>
+    <text x="612" y="473" class="body">POST /api/customers/:id/settle</text>
+  </g>
+  <g aria-label="Report and preview routes">
+    <rect x="870" y="398" width="248" height="115" rx="9" class="panel"/>
+    <text x="886" y="426" class="file">routes/reports.js</text>
+    <text x="886" y="450" class="body">POST /api/pricing/preview</text>
+    <text x="886" y="473" class="body">GET dashboard and GST reports</text>
+    <text x="886" y="496" class="body">GET /api/admin/export</text>
+  </g>
+  <g aria-label="Invoice route">
+    <rect x="1144" y="398" width="248" height="115" rx="9" class="panel"/>
+    <text x="1160" y="426" class="file">server.js · invoice handler</text>
+    <text x="1160" y="450" class="body">GET /orders/:id/invoice</text>
+    <text x="1160" y="473" class="body">Returns printable HTML</text>
+  </g>
+
+  <path d="M172 513 V551" class="edge"/>
+  <path d="M446 513 V551" class="edge"/>
+  <path d="M720 513 V551" class="edge"/>
+  <path d="M994 513 V551" class="edge"/>
+  <path d="M1268 513 V551" class="edge"/>
+  <text x="48" y="541" class="section">DOMAIN LOGIC</text>
+
+  <g aria-label="Catalog dependencies">
+    <rect x="48" y="552" width="248" height="135" rx="9" class="panel"/>
+    <text x="64" y="581" class="file">lib/inventory.js</text>
+    <text x="64" y="603" class="body">Derives sellable stock</text>
+    <text x="64" y="629" class="file">lib/tax.js · lib/coupons.js</text>
+    <text x="64" y="651" class="body">Resolves GST and active offers</text>
+  </g>
+  <g aria-label="Order dependencies, all three ticket paths">
+    <rect x="322" y="552" width="248" height="135" rx="9" class="panel"/>
+    <text x="338" y="577" class="file">lib/orders.js</text>
+    <rect x="338" y="587" width="4" height="13" rx="2" class="khata"/>
+    <text x="350" y="598" class="body">Sorts and filters via dates.js</text>
+    <rect x="338" y="610" width="4" height="13" rx="2" class="billing"/>
+    <text x="350" y="621" class="body">pricing.js → tax.js, coupons.js</text>
+    <rect x="338" y="631" width="4" height="13" rx="2" class="inventory"/>
+    <text x="350" y="642" class="body">inventory.js checks stock</text>
+    <rect x="338" y="652" width="4" height="13" rx="2" class="khata"/>
+    <text x="350" y="663" class="body">ledger.js handles credit</text>
+  </g>
+  <g aria-label="Customer ledger dependencies">
+    <rect x="596" y="552" width="248" height="135" rx="9" class="panel"/>
+    <rect x="596" y="570" width="4" height="99" rx="2" class="khata"/>
+    <text x="612" y="581" class="file">lib/ledger.js</text>
+    <text x="612" y="603" class="body">Validates and totals payments</text>
+    <text x="612" y="629" class="file">lib/dates.js</text>
+    <text x="612" y="651" class="body">Calendar keys and entry dates</text>
+  </g>
+  <g aria-label="Reporting and pricing dependencies">
+    <rect x="870" y="552" width="248" height="135" rx="9" class="panel"/>
+    <rect x="870" y="570" width="4" height="99" rx="2" class="billing"/>
+    <text x="886" y="577" class="file">lib/pricing.js · coupons.js</text>
+    <text x="886" y="598" class="body">Preview uses checkout pricing</text>
+    <text x="886" y="625" class="file">lib/reports.js</text>
+    <text x="886" y="646" class="body">Uses invoice.js for reconciliation</text>
+    <text x="886" y="667" class="body">Uses inventory.js and ledger.js</text>
+  </g>
+  <g aria-label="Invoice dependencies">
+    <rect x="1144" y="552" width="248" height="135" rx="9" class="panel"/>
+    <rect x="1144" y="570" width="4" height="99" rx="2" class="billing"/>
+    <text x="1160" y="581" class="file">lib/orders.js → order lookup</text>
+    <text x="1160" y="613" class="file">lib/invoice.js</text>
+    <text x="1160" y="635" class="body">Uses shared lib/pricing.js</text>
+    <text x="1160" y="657" class="body">Renders line GST and totals</text>
+  </g>
+
+  <text x="48" y="719" class="section">SHARED CONFIGURATION AND PERSISTENCE</text>
+  <g aria-label="Configuration and its consumers">
+    <rect x="48" y="735" width="491" height="98" rx="9" class="panel"/>
+    <text x="64" y="760" class="file">config.js</text>
+    <text x="64" y="783" class="body">Port, shop details, GST, coupons, inventory defaults, export key</text>
+    <text x="64" y="808" class="label">Read by server, report routes, tax, coupons, inventory, and invoice.</text>
+  </g>
+  <g aria-label="Handlers use the JSON store for persistence">
+    <rect x="566" y="735" width="226" height="98" rx="9" class="panel"/>
+    <text x="582" y="773" class="heading">Route handlers</text>
+    <text x="582" y="799" class="body">Includes the invoice handler</text>
+    <path d="M792 784 H823" class="edge two-way"/>
+    <rect x="825" y="735" width="216" height="98" rx="9" class="panel"/>
+    <text x="841" y="773" class="file">lib/store.js</text>
+    <text x="841" y="799" class="body">Synchronous JSON I/O</text>
+    <path d="M1041 784 H1072" class="edge two-way"/>
+    <rect x="1074" y="735" width="318" height="98" rx="9" class="panel"/>
+    <text x="1090" y="760" class="file">data/db.json</text>
+    <text x="1090" y="785" class="body">Products, orders, customers, settlements</text>
+    <text x="1090" y="808" class="body">Audit log and next IDs</text>
+  </g>
+
+  <text x="48" y="868" class="section">WORKSHOP FIXES</text>
+  <g aria-label="Billing and GST ticket area">
+    <rect x="48" y="885" width="432" height="99" rx="9" fill="#eeecfc" stroke="#c1b9ee"/>
+    <circle cx="73" cy="910" r="12" class="billing"/>
+    <text x="73" y="915" class="tag">1</text>
+    <text x="94" y="916" class="heading">Billing and GST reconciliation</text>
+    <text x="64" y="943" class="body">Preview, checkout, and invoice share pricing.</text>
+    <text x="64" y="966" class="body">Eligible coupons reduce taxable value before GST.</text>
+  </g>
+  <g aria-label="Inventory ticket area">
+    <rect x="504" y="885" width="432" height="99" rx="9" fill="#e7f5ef" stroke="#a3d0bc"/>
+    <circle cx="529" cy="910" r="12" class="inventory"/>
+    <text x="529" y="915" class="tag">2</text>
+    <text x="550" y="916" class="heading">Inventory and cancellation</text>
+    <text x="520" y="943" class="body">Combined cart quantities can use all sellable stock.</text>
+    <text x="520" y="966" class="body">Cancellation restores stock once and preserves holds.</text>
+  </g>
+  <g aria-label="Order history and Khata ticket area">
+    <rect x="960" y="885" width="432" height="99" rx="9" fill="#fcf0e2" stroke="#dfbd94"/>
+    <circle cx="985" cy="910" r="12" class="khata"/>
+    <text x="985" y="915" class="tag">3</text>
+    <text x="1006" y="916" class="heading">Order history and Khata</text>
+    <text x="976" y="943" class="body">Newest-first history uses inclusive calendar date filters.</text>
+    <text x="976" y="966" class="body">Validated numeric payments update credit balances.</text>
+  </g>
+</svg>
