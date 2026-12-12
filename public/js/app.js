@@ -48,7 +48,7 @@ function loadDashboardSummary() {
 
     document.getElementById('kpi-revenue').textContent = fmtMoney(s.grossRevenue);
     document.getElementById('kpi-tax').textContent =
-      'GST Billed: ' + fmtMoney(s.totalTaxCollected) + ' · Discounts: ' + fmtMoney(s.totalDiscountGiven);
+      'GST Billed: ' + fmtMoney(s.totalTaxCollected) + ' · Completed discounts: ' + fmtMoney(s.totalDiscountGiven);
 
     document.getElementById('kpi-orders').textContent = s.totalOrders + ' Orders';
     document.getElementById('kpi-orders-sub').textContent =
