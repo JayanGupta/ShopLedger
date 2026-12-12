@@ -1,4 +1,5 @@
 var express = require('express');
+var inventory = require('../lib/inventory');
 var config = require('../config');
 var store = require('../lib/store');
 var reports = require('../lib/reports');
@@ -36,7 +37,10 @@ router.post('/pricing/preview', function (req, res) {
         break;
       }
     }
-    if (p && rawItems[i].qty > 0) {
+    if (!inventory.isValidQuantity(rawItems[i].qty)) {
+      return res.status(400).json({ error: 'Quantity must be a positive whole number' });
+    }
+    if (p) {
       resolved.push({
         id: p.id,
         name: p.name,

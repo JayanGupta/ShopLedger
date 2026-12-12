@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger architecture and order placement</title><desc id="desc">Browser, Express server, routers, library modules, configuration and JSON storage. Purple marks the workshop ticket scope.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker></defs>
+<style>text{font-family:Arial,sans-serif;fill:#14253b;font-size:15px}.title{font-size:32px;font-weight:bold}.head{font-size:19px;font-weight:bold}.small{font-size:13px}.box{fill:#fff;stroke:#8ba4bf;stroke-width:1.5}.ticket{fill:#f3e8ff;stroke:#7e22ce;stroke-width:1.5}.link{fill:none;stroke:#475569;stroke-width:1.7;marker-end:url(#arrow)}</style>
+<rect width="1200" height="800" fill="#f3f7fc"/>
+<text x="40" y="54" class="title">ShopLedger architecture</text>
+<rect class="box" x="40" y="82" width="260" height="58" rx="8"/>
+<text x="52" y="105" class="">public/</text>
+<text x="52" y="125" class="small">Browser UI and checkout</text>
+<rect class="box" x="470" y="82" width="260" height="58" rx="8"/>
+<text x="482" y="105" class="">server.js</text>
+<text x="482" y="125" class="small">Express, static UI, invoice route</text>
+<rect class="box" x="900" y="82" width="260" height="58" rx="8"/>
+<text x="912" y="105" class="">config.js</text>
+<text x="912" y="125" class="small">Shop, coupon, GST and stock settings</text>
+<path class="link" d="M300 111H470"/>
+<text x="313" y="101" class="small">1  POST /api/orders</text>
+<path class="link" d="M900 111H730"/>
+<path class="link" d="M600 140V172"/>
+<text x="40" y="183" class="head">routes/</text>
+<rect class="box" x="40" y="196" width="265" height="56" rx="8"/>
+<text x="52" y="219" class="">products.js</text>
+<text x="52" y="239" class="small">Products and coupons</text>
+<rect class="box" x="325" y="196" width="265" height="56" rx="8"/>
+<text x="337" y="219" class="">orders.js</text>
+<text x="337" y="239" class="small">2  Receive order request</text>
+<rect class="ticket" x="610" y="196" width="265" height="56" rx="8"/>
+<text x="622" y="219" class="">customers.js</text>
+<text x="622" y="239" class="small">Customer accounts and settlements</text>
+<rect class="box" x="895" y="196" width="265" height="56" rx="8"/>
+<text x="907" y="219" class="">reports.js</text>
+<text x="907" y="239" class="small">Preview, dashboard, reconciliation</text>
+<path class="link" d="M600 172H172V196"/>
+<path class="link" d="M600 172H457V196"/>
+<path class="link" d="M600 172H742V196"/>
+<path class="link" d="M600 172H1027V196"/>
+<path class="link" d="M457 252V300"/>
+<text x="472" y="279" class="small">Order route calls Steps 3–8</text>
+<text x="40" y="293" class="head">lib/</text>
+<rect class="box" x="40" y="302" width="265" height="56" rx="8"/>
+<text x="52" y="325" class="">inventory.js</text>
+<text x="52" y="345" class="small">4  find, check  •  7  reserve</text>
+<rect class="box" x="325" y="302" width="265" height="56" rx="8"/>
+<text x="337" y="325" class="">pricing.js</text>
+<text x="337" y="345" class="small">5  subtotal, computeTotals</text>
+<rect class="box" x="610" y="302" width="265" height="56" rx="8"/>
+<text x="622" y="325" class="">coupons.js</text>
+<text x="622" y="345" class="small">5  normalizeCode, validate</text>
+<rect class="box" x="895" y="302" width="265" height="56" rx="8"/>
+<text x="907" y="325" class="">tax.js</text>
+<text x="907" y="345" class="small">5  getRateForItem, splitCgstSgst</text>
+<rect class="ticket" x="40" y="370" width="265" height="56" rx="8"/>
+<text x="52" y="393" class="">ledger.js</text>
+<text x="52" y="413" class="small">6  chargeOrderToKhata</text>
+<rect class="box" x="325" y="370" width="265" height="56" rx="8"/>
+<text x="337" y="393" class="">orders.js</text>
+<text x="337" y="413" class="small">7  add</text>
+<rect class="ticket" x="610" y="370" width="265" height="56" rx="8"/>
+<text x="622" y="393" class="">dates.js</text>
+<text x="622" y="413" class="small">today, normalizeDateKey</text>
+<rect class="box" x="895" y="370" width="265" height="56" rx="8"/>
+<text x="907" y="393" class="">store.js</text>
+<text x="907" y="413" class="small">3  read  •  8  appendAudit, write</text>
+<rect class="box" x="40" y="438" width="265" height="56" rx="8"/>
+<text x="52" y="461" class="">invoice.js</text>
+<text x="52" y="481" class="small">render, computeInvoiceFigures</text>
+<rect class="box" x="325" y="438" width="265" height="56" rx="8"/>
+<text x="337" y="461" class="">reports.js</text>
+<text x="337" y="481" class="small">Dashboard and GST reconciliation</text><rect x="397" y="400" width="92" height="16" rx="3" fill="#f3e8ff" stroke="#7e22ce"/>
+<text x="406" y="413" class="small">list (ticket)</text>
+<path class="link" d="M1027 426V440"/>
+<rect class="box" x="895" y="440" width="265" height="54" rx="8"/>
+<text x="907" y="463" class="">data/db.json</text>
+<text x="907" y="483" class="small">Orders, stock, accounts and audit log</text><rect x="40" y="522" width="1120" height="234" rx="10" fill="#fff" stroke="#8ba4bf"/>
+<text x="56" y="553" class="head">Placing an order</text>
+<text x="56" y="581" class="small">1  Browser submits cart, coupon and payment details.</text>
+<text x="56" y="613" class="small">2  Express dispatches to POST /orders in routes/orders.js.</text>
+<text x="56" y="645" class="small">3  store.read loads the JSON database.</text>
+<text x="56" y="677" class="small">4  inventory.find resolves products and inventory.check checks stock.</text>
+<text x="616" y="581" class="small">5  coupons.validate checks the code and pricing.computeTotals calculates GST and totals.</text>
+<text x="616" y="613" class="small">6  ledger.chargeOrderToKhata updates credit when Khata is selected.</text>
+<text x="616" y="645" class="small">7  inventory.reserve deducts stock and orders.add saves the order in memory.</text>
+<text x="616" y="677" class="small">8  store.appendAudit and store.write persist the changes. The route returns HTTP 201.</text><rect class="ticket" x="56" y="721" width="20" height="15" rx="3"/>
+<text x="84" y="734" class="small">Purple marks the workshop ticket scope. In lib/orders.js, only list is highlighted.</text>
+</svg>
+
