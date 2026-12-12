@@ -32,7 +32,7 @@ app.get('/orders/:id/invoice', function (req, res) {
 // app.get('/api/orders/:id/pdf', function (req, res) { ... });  // never finished
 
 if (require.main === module) {
-  app.listen(config.port, function () {
+  app.listen(config.port, '0.0.0.0', function () {
     console.log('ShopLedger listening on http://localhost:' + config.port);
   });
 }
