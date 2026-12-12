@@ -65,7 +65,7 @@ function loadDashboardSummary() {
 
     if (s.reconciliationMismatchCount > 0) {
       alertBtn.className = 'alert-chip';
-      alertText.textContent = s.reconciliationMismatchCount + ' Invoice GST Mismatches (Δ ' + fmtMoney(s.reconciliationTotalDelta) + ')';
+      alertText.textContent = s.reconciliationMismatchCount + ' Current Pricing Mismatches (Δ ' + fmtMoney(s.reconciliationTotalDelta) + ')';
       badgeAudit.className = 'tab-badge warn';
       badgeAudit.textContent = s.reconciliationMismatchCount;
     } else {
