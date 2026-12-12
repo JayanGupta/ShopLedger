@@ -5,6 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "setup-auth": "node lib/auth.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "Rohit <rohit@shopledger.invalid>",

@@ -5,6 +5,7 @@ var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
 var orders = require('../lib/orders');
 var ledger = require('../lib/ledger');
+var invoice = require('../lib/invoice');
 
 var router = express.Router();
 
@@ -102,7 +103,8 @@ router.post('/orders', function (req, res) {
     subtotal: totals.subtotal,
     discount: totals.discount,
     tax: totals.tax,
-    total: totals.total
+    total: totals.total,
+    invoiceSnapshot: invoice.createSnapshot(items, totals)
   });
 
   store.appendAudit(db, 'ORDER_CREATED', 'Order #' + order.id + ' (' + customerName + ') ₹' + order.total.toFixed(2));
