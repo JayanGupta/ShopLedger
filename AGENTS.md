@@ -24,7 +24,7 @@ Node.js and Express with CommonJS modules, a static browser UI, and a JSON data 
 ## Commands
 
 - Run `npm install` and `npm start` in a disposable project copy for live workshop checks.
-- Run `node --test` in the workshop folder.
+- After installing the existing dependencies, run `node --test` in the workshop folder.
 
 ## Workshop rules
 

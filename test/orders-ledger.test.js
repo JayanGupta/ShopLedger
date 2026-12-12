@@ -1,8 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { once } = require('node:events');
 const dates = require('../lib/dates');
 const ledger = require('../lib/ledger');
 const orders = require('../lib/orders');
+const store = require('../lib/store');
+const app = require('../server');
 
 const orderDb = {
   orders: [
@@ -35,6 +38,35 @@ test('orders are sorted newest first across months and years', () => {
 
 test('a January to March range includes orders on both endpoints', () => {
   assert.deepEqual(orderIds({ from: '2022-01-30', to: '2022-03-15' }), [1008, 1007, 1004]);
+});
+
+test('invalid date bounds return no orders', () => {
+  for (const bound of ['0000', '31/02/2022', '2022-13-01']) {
+    assert.deepEqual(orderIds({ to: bound }), [], bound);
+    assert.deepEqual(orderIds({ from: bound, to: '2022-03-15' }), [], bound);
+  }
+});
+
+test('GET /api/orders honors valid, omitted, and invalid date bounds', async t => {
+  t.mock.method(store, 'read', () => orderDb);
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  await once(server, 'listening');
+  const url = `http://127.0.0.1:${server.address().port}/api/orders`;
+
+  for (const [query, expected] of [
+    ['', [1008, 1007, 1004, 1002, 1001]],
+    ['?to=', [1008, 1007, 1004, 1002, 1001]],
+    ['?to=05%2F01%2F2022', [1002, 1001]],
+    ['?to=0000', []],
+    ['?to=2022-02-31', []],
+    ['?from=0000&to=2022-03-15', []],
+    ['?to=2022-01-05&to=2022-03-15', []]
+  ]) {
+    const response = await fetch(url + query);
+    assert.equal(response.status, 200, query);
+    assert.deepEqual((await response.json()).map(order => order.id), expected, query);
+  }
 });
 
 test('ISO and day-first dates share year-first sort keys', () => {
