@@ -722,6 +722,7 @@ body {
 /* Messages */
 #msg,
 #orders-action-msg,
+#orders-filter-msg,
 #khata-msg {
   margin-top: 12px;
   border-radius: 6px;
