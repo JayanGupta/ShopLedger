@@ -27,8 +27,12 @@ router.get('/orders/:id', function (req, res) {
 });
 
 router.post('/orders', function (req, res) {
-  var db = store.read();
   var body = req.body || {};
+  if (body.status === 'cancelled') {
+    return res.status(400).json({ error: 'Cannot create an order with cancelled status' });
+  }
+
+  var db = store.read();
   var items = [];
 
   if (!body.items || !body.items.length) {
