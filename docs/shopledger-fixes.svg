@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1000" viewBox="0 0 1180 1000" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger fixes at a glance</title>
+  <desc id="desc">Before and after comparisons for order history, customer credit payments, GST invoices, inventory, cancellations, cart validation and automated tests.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #243e3b; font-size: 20px; }
+    .heading { font-size: 42px; font-weight: 700; fill: white; }
+    .sub { font-size: 21px; fill: #cfe9df; }
+    .label { font-size: 16px; font-weight: 700; letter-spacing: 2px; }
+    .topic { font-size: 21px; font-weight: 700; fill: #133c35; }
+    .before { fill: #734436; }
+    .after { fill: #105844; }
+    .tick { fill: none; stroke: #187557; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <rect width="1180" height="1000" fill="#ffffff"/>
+  <rect width="1180" height="148" fill="#103b34"/>
+  <text x="36" y="65" class="heading">ShopLedger fixes at a glance</text>
+  <text x="38" y="108" class="sub">How the changes affect sales, customer balances and stock in the shop</text>
+  <rect y="148" width="1180" height="61" fill="#f2f6f5"/>
+  <rect x="659" y="148" width="521" height="852" fill="#eaf8f1"/>
+  <text x="36" y="186" class="label">AREA</text>
+  <text x="251" y="186" class="label before">BEFORE</text>
+  <text x="715" y="186" class="label after">AFTER</text>
+  <g transform="translate(0 209)">
+    <path d="M0 0H1180" stroke="#cfdfda"/>
+    <text x="36" y="64" class="topic">Order history</text>
+    <text x="251" y="49" class="before">Orders appeared out of sequence.<tspan x="251" dy="29">Date filters missed valid sales.</tspan></text>
+    <path class="tick" d="M680 43l6 6 11-13"/>
+    <text x="715" y="49" class="after">Newest orders appear first. Date ranges<tspan x="715" dy="29">include both the start and end dates.</tspan></text>
+  </g>
+  <g transform="translate(0 322)">
+    <path d="M0 0H1180" stroke="#cfdfda"/>
+    <text x="36" y="64" class="topic">Khata payments</text>
+    <text x="251" y="49" class="before">A payment entered as text could<tspan x="251" dy="29">corrupt a customer’s balance.</tspan></text>
+    <path class="tick" d="M680 43l6 6 11-13"/>
+    <text x="715" y="49" class="after">A ₹500 payment brings ₹1,232.01 down<tspan x="715" dy="29">to ₹732.01. Invalid payments are rejected.</tspan></text>
+  </g>
+  <g transform="translate(0 435)">
+    <path d="M0 0H1180" stroke="#cfdfda"/>
+    <text x="36" y="64" class="topic">GST invoices</text>
+    <text x="251" y="49" class="before">Some items used the wrong tax rate.<tspan x="251" dy="29">SAVE10 could exceed its ₹150 cap.</tspan></text>
+    <path class="tick" d="M680 43l6 6 11-13"/>
+    <text x="715" y="49" class="after">Invoices use checkout’s tax rate per item<tspan x="715" dy="29">and apply the capped discount before tax.</tspan></text>
+  </g>
+  <g transform="translate(0 548)">
+    <path d="M0 0H1180" stroke="#cfdfda"/>
+    <text x="36" y="64" class="topic">Stock limits</text>
+    <text x="251" y="49" class="before">The last unit was blocked. Duplicate<tspan x="251" dy="29">lines could sell more than was available.</tspan></text>
+    <path class="tick" d="M680 43l6 6 11-13"/>
+    <text x="715" y="49" class="after">With 16 available, buying 16 works. Buying<tspan x="715" dy="29">17 fails, even across separate cart lines.</tspan></text>
+  </g>
+  <g transform="translate(0 661)">
+    <path d="M0 0H1180" stroke="#cfdfda"/>
+    <text x="36" y="64" class="topic">Cancellations</text>
+    <text x="251" y="49" class="before">Cancelling a sale left the shop<tspan x="251" dy="29">short of stock.</tspan></text>
+    <path class="tick" d="M680 43l6 6 11-13"/>
+    <text x="715" y="49" class="after">Cancelling returns the items exactly once.<tspan x="715" dy="29">Units held for other customers stay held.</tspan></text>
+  </g>
+  <g transform="translate(0 774)">
+    <path d="M0 0H1180" stroke="#cfdfda"/>
+    <text x="36" y="64" class="topic">Cart quantities</text>
+    <text x="251" y="49" class="before">Checkout could turn zero into a sale.<tspan x="251" dy="29">The preview could skip unknown items.</tspan></text>
+    <path class="tick" d="M680 43l6 6 11-13"/>
+    <text x="715" y="49" class="after">Preview and checkout both require known<tspan x="715" dy="29">items and positive whole quantities.</tspan></text>
+  </g>
+  <g transform="translate(0 887)">
+    <path d="M0 0H1180" stroke="#cfdfda"/>
+    <text x="36" y="64" class="topic">Test command</text>
+    <text x="251" y="49" class="before">Running npm test stopped before<tspan x="251" dy="29">any checks ran.</tspan></text>
+    <path class="tick" d="M680 43l6 6 11-13"/>
+    <text x="715" y="49" class="after">The command now runs the full suite.<tspan x="715" dy="29">All 27 tests passed.</tspan></text>
+  </g>
+</svg>
