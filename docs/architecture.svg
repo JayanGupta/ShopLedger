@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger checkout and invoice calculation architecture</title>
+  <desc id="desc">Checkout and invoice calculations share pricing.computeTotals, which applies coupon rules, HSN GST rates, taxable line amounts, and rounding. Invoice rendering and GST reconciliation consume the shared results.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <style>
+      text{font-family:Arial,sans-serif;fill:#0f172a}.heading{font-size:22px;font-weight:700}.label{font-size:16px;font-weight:700}.small{font-size:13px;fill:#334155}.box{fill:#f8fafc;stroke:#64748b;stroke-width:2;rx:12}.shared{fill:#e0f2fe;stroke:#0284c7;stroke-width:3;rx:12}.output{fill:#ecfdf5;stroke:#16a34a;stroke-width:2;rx:12}.arrow{stroke:#475569;stroke-width:2.5;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <text x="480" y="40" text-anchor="middle" class="heading">ShopLedger billing and GST reconciliation</text>
+  <rect x="60" y="90" width="250" height="94" class="box"/>
+  <text x="185" y="124" text-anchor="middle" class="label">Checkout</text>
+  <text x="185" y="151" text-anchor="middle" class="small">POST /api/orders</text>
+  <rect x="60" y="310" width="250" height="94" class="box"/>
+  <text x="185" y="344" text-anchor="middle" class="label">Invoice / audit</text>
+  <text x="185" y="371" text-anchor="middle" class="small">HTML invoice and GST report</text>
+  <rect x="370" y="180" width="260" height="150" class="shared"/>
+  <text x="500" y="216" text-anchor="middle" class="label">pricing.computeTotals</text>
+  <text x="500" y="247" text-anchor="middle" class="small">Coupon eligibility and caps</text>
+  <text x="500" y="271" text-anchor="middle" class="small">HSN GST rates and taxable lines</text>
+  <text x="500" y="295" text-anchor="middle" class="small">Shared checkout rounding</text>
+  <rect x="700" y="105" width="210" height="100" class="output"/>
+  <text x="805" y="141" text-anchor="middle" class="label">Order ledger</text>
+  <text x="805" y="169" text-anchor="middle" class="small">Stored subtotal, tax, total</text>
+  <rect x="700" y="315" width="210" height="100" class="output"/>
+  <text x="805" y="351" text-anchor="middle" class="label">Invoice and audit</text>
+  <text x="805" y="379" text-anchor="middle" class="small">Same figures; zero drift</text>
+  <path d="M310 137H340Q355 137 355 153V220H370" class="arrow"/>
+  <path d="M310 357H340Q355 357 355 340V290H370" class="arrow"/>
+  <path d="M630 220H665Q680 220 680 205V155H700" class="arrow"/>
+  <path d="M630 290H665Q680 290 680 305V365H700" class="arrow"/>
+  <text x="480" y="475" text-anchor="middle" class="small">One calculation path keeps invoice tax, discounts, and totals aligned with checkout.</text>
+</svg>
