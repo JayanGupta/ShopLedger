@@ -142,3 +142,53 @@ test('order routes persist only the final-unit sale and its first cancellation',
   assert.deepEqual(db, cancelled);
   assert.equal(write.mock.callCount(), 2);
 });
+
+test('a missing product or bad line leaves the whole Khata cancellation untouched', function () {
+  var first = { id: 1, qty: 1 };
+  var cases = [
+    [first, { id: 99, qty: 1 }],
+    [first, null],
+    [first, { id: true, qty: 2 }],
+    [first, { id: 1, qty: Number.MAX_SAFE_INTEGER }],
+    [], null
+  ];
+  [0, -1, 1.5, true, 'bad', undefined].forEach(function (qty) {
+    cases.push([first, { id: 1, qty: qty }]);
+  });
+
+  cases.forEach(function (items) {
+    var db = {
+      products: [{ id: 1, stock: 2, reserved: 1 }],
+      customers: [{ id: 7, totalBilled: 100, balance: 100 }],
+      orders: [{
+        id: 1007, status: 'pending', items: items,
+        paymentMode: 'khata', customerId: 7, total: 100
+      }]
+    };
+    var before = structuredClone(db);
+    var result = orders.cancel(db, 1007);
+    assert.equal(result.ok, false, JSON.stringify(items));
+    assert.ok(result.error);
+    assert.deepEqual(db, before);
+  });
+});
+
+test('100 split sales reject one extra unit and round-trip stock with reservations', function () {
+  for (var i = 0; i < 100; i++) {
+    var reserved = i % 10;
+    var available = 2 + Math.floor(i / 10);
+    var products = [{ id: 1, stock: reserved + available, reserved: reserved }];
+    var before = structuredClone(products);
+    var split = 1 + i % (available - 1);
+    var items = [{ id: 1, qty: split }, { id: 1, qty: available - split }];
+
+    assert.equal(inventory.check(products, items.concat({ id: 1, qty: 1 })).ok, false);
+    assert.deepEqual(products, before);
+    assert.equal(inventory.check(products, items).ok, true);
+    inventory.reserve(products, items);
+    assert.equal(products[0].stock, reserved);
+    assert.equal(inventory.getSellableStock(products[0]), 0);
+    inventory.release(products, items);
+    assert.deepEqual(products, before);
+  }
+});
