@@ -186,3 +186,43 @@ test('customer route returns 400 and does not persist invalid amounts', () => {
   assert.deepEqual(h.effects,[]);
   assert.deepEqual(db,before);
 });
+
+// Deterministic independent references: UTC timestamps for dates and integer paise for money.
+function seeded(seed) {
+  let state = seed >>> 0;
+  return n => { state = (Math.imul(1664525,state) + 1013904223) >>> 0; return state % n; };
+}
+test('100 reproducible date-range cases agree with UTC timestamp reference', () => {
+  const rand = seeded(20261219);
+  const dateAt = day => new Date(Date.UTC(2020,0,1) + day*86400000);
+  const display = (d,i) => {
+    const iso = d.toISOString().slice(0,10);
+    return i%2 === 0 ? iso.split('-').reverse().join('/') : iso;
+  };
+  for(let c=0;c<100;c++){
+    const rows = Array.from({length:25},(_,i)=>({id:i+1,day:rand(1827)}));
+    const db = {orders:rows.map((r,i)=>({id:r.id,date:display(dateAt(r.day),i)}))};
+    const lo = rand(1827), hi = lo+rand(1827-lo);
+    const reference = rows.filter(r=>r.day>=lo&&r.day<=hi).sort((a,b)=>b.day-a.day||b.id-a.id).map(r=>r.id);
+    assert.deepEqual(ids(orders.list(db,{from:display(dateAt(lo),c),to:display(dateAt(hi),c+1)})),reference,'case '+c);
+  }
+});
+test('100 reproducible settlement cases agree with integer-paise reference', () => {
+  const rand = seeded(5002026);
+  for(let c=0;c<100;c++){
+    const opening = rand(100000), billed=rand(500000), prior=rand(300000);
+    const db = {customers:[{id:7,openingBalance:opening/100,totalBilled:billed/100,totalSettled:prior/100}],settlements:[],nextSettlementId:1};
+    let accumulated = prior;
+    for(let j=0;j<5;j++){
+      const paise=1+rand(100000);
+      const payment=j%2===0 ? (paise/100).toFixed(2) : paise/100;
+      const result=ledger.recordSettlement(db,7,payment);
+      accumulated+=paise;
+      assert.equal(result.ok,true,'case '+c);
+      assert.equal(result.settlement.amount,paise/100);
+      assert.equal(result.customer.totalSettled,accumulated/100);
+      assert.equal(result.customer.balance,(opening+billed-accumulated)/100);
+      assert.equal(ledger.listCustomers(db)[0].balance,(opening+billed-accumulated)/100);
+    }
+  }
+});
