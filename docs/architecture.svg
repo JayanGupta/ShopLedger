@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="sans-serif" fill="#14334b">
+<title>ShopLedger architecture and checkout sequence</title>
+<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#397487"/></marker></defs>
+<rect width="1200" height="800" fill="#f3f7fa"/>
+<text x="36" y="47" font-size="32" font-weight="700" fill="#14334b">ShopLedger</text>
+<text x="255" y="45" font-size="20" font-weight="400" fill="#14334b">Architecture and order flow</text>
+<text x="752" y="43" font-size="15" font-weight="700" fill="#006c65">1–8   Checkout sequence</text>
+<rect x="997" y="15" width="167" height="42" rx="10" fill="#ffedcc" stroke="#d98719"/>
+<text x="1013" y="41" font-size="17" font-weight="700" fill="#14334b">Invoice ticket</text>
+<rect x="36" y="79" width="320" height="80" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="52" y="105" font-size="17" font-weight="700" fill="#14334b">public/   ·   Browser UI</text>
+<text x="52" y="128" font-size="14" font-weight="400" fill="#14334b">index.html   /   js/app.js   /   css/style.css</text>
+<path d="M356 119H409" fill="none" stroke="#397487" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="410" y="79" width="390" height="80" rx="10" fill="#daf4ee" stroke="#bfd2df"/>
+<text x="426" y="105" font-size="17" font-weight="700" fill="#14334b">server.js   ·   Express</text>
+<text x="426" y="128" font-size="14" font-weight="400" fill="#14334b">1   POST /api/orders    →    /api router mount</text>
+<rect x="846" y="79" width="318" height="80" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="862" y="105" font-size="17" font-weight="700" fill="#14334b">config.js</text>
+<text x="862" y="128" font-size="14" font-weight="400" fill="#14334b">Port, shop, HSN slabs, coupons, inventory</text>
+<path d="M846 119H801" fill="none" stroke="#397487" stroke-width="2" marker-end="url(#tip)"/>
+<path d="M551 159V192" fill="none" stroke="#397487" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="36" y="193" width="275" height="72" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="52" y="219" font-size="17" font-weight="700" fill="#14334b">routes/products.js</text>
+<text x="52" y="242" font-size="14" font-weight="400" fill="#14334b">Catalog and active coupons</text>
+<rect x="327" y="193" width="274" height="72" rx="10" fill="#daf4ee" stroke="#bfd2df"/>
+<text x="343" y="219" font-size="17" font-weight="700" fill="#14334b">routes/orders.js</text>
+<text x="343" y="242" font-size="14" font-weight="400" fill="#14334b">2   POST /orders   ·   read and validate</text>
+<rect x="617" y="193" width="260" height="72" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="633" y="219" font-size="17" font-weight="700" fill="#14334b">routes/customers.js</text>
+<text x="633" y="242" font-size="14" font-weight="400" fill="#14334b">Khata accounts and settlements</text>
+<rect x="893" y="193" width="271" height="72" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="909" y="219" font-size="17" font-weight="700" fill="#14334b">routes/reports.js</text>
+<text x="909" y="242" font-size="14" font-weight="400" fill="#14334b">Reports, pricing preview and export</text>
+<path d="M174 193V176H1028V193M747 176V193" fill="none" stroke="#397487" stroke-width="2"/>
+<path d="M464 265V318" fill="none" stroke="#397487" stroke-width="2" marker-end="url(#tip)"/>
+<text x="36" y="302" font-size="15" font-weight="700" fill="#006c65">CHECKOUT   /   Calls from routes/orders.js</text>
+<text x="846" y="302" font-size="15" font-weight="700" fill="#14334b">PRINT AND RECONCILIATION</text>
+<rect x="36" y="319" width="374" height="92" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="52" y="345" font-size="17" font-weight="700" fill="#14334b">3   lib/inventory.js</text>
+<text x="52" y="368" font-size="14" font-weight="400" fill="#14334b">find() and check() verify sellable stock</text>
+<text x="52" y="389" font-size="14" font-weight="400" fill="#14334b">reserve() deducts stock after step 6</text>
+<rect x="430" y="319" width="370" height="92" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="446" y="345" font-size="17" font-weight="700" fill="#14334b">4   lib/coupons.js</text>
+<text x="446" y="368" font-size="14" font-weight="400" fill="#14334b">normalizeCode() and validate()</text>
+<text x="446" y="389" font-size="14" font-weight="400" fill="#14334b">calculateDiscount() applies coupon limits</text>
+<rect x="36" y="427" width="374" height="92" rx="10" fill="#daf4ee" stroke="#bfd2df"/>
+<text x="52" y="453" font-size="17" font-weight="700" fill="#14334b">5   lib/pricing.js</text>
+<text x="52" y="476" font-size="14" font-weight="400" fill="#14334b">subtotal() and computeTotals()</text>
+<text x="52" y="497" font-size="14" font-weight="400" fill="#14334b">Allocate discount, then tax each line</text>
+<rect x="430" y="427" width="370" height="92" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="446" y="453" font-size="17" font-weight="700" fill="#14334b">5   lib/tax.js</text>
+<text x="446" y="476" font-size="14" font-weight="400" fill="#14334b">getRateForItem() uses the HSN slab</text>
+<text x="446" y="497" font-size="14" font-weight="400" fill="#14334b">splitCgstSgst() divides the rounded tax</text>
+<path d="M410 473H430" fill="none" stroke="#397487" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="36" y="535" width="374" height="92" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="52" y="561" font-size="17" font-weight="700" fill="#14334b">6   lib/ledger.js</text>
+<text x="52" y="584" font-size="14" font-weight="400" fill="#14334b">findCustomer() resolves the account</text>
+<text x="52" y="605" font-size="14" font-weight="400" fill="#14334b">chargeOrderToKhata() for credit sales</text>
+<rect x="430" y="535" width="370" height="92" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="446" y="561" font-size="17" font-weight="700" fill="#14334b">7   lib/orders.js   →   lib/dates.js</text>
+<text x="446" y="584" font-size="14" font-weight="400" fill="#14334b">After reserve(), add() assigns the order ID</text>
+<text x="446" y="605" font-size="14" font-weight="400" fill="#14334b">today() supplies the order date</text>
+<path d="M430 600H402V639H280V651" fill="none" stroke="#397487" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="36" y="652" width="374" height="105" rx="10" fill="#daf4ee" stroke="#bfd2df"/>
+<text x="52" y="678" font-size="17" font-weight="700" fill="#14334b">lib/store.js</text>
+<text x="52" y="701" font-size="14" font-weight="400" fill="#14334b">2   read() loads the database</text>
+<text x="52" y="722" font-size="14" font-weight="400" fill="#14334b">8   appendAudit() records ORDER_CREATED</text>
+<text x="52" y="743" font-size="14" font-weight="400" fill="#14334b">      write() saves the full database</text>
+<rect x="430" y="652" width="370" height="105" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="446" y="678" font-size="17" font-weight="700" fill="#14334b">data/db.json</text>
+<text x="446" y="701" font-size="14" font-weight="400" fill="#14334b">Products, orders, customers, settlements,</text>
+<text x="446" y="722" font-size="14" font-weight="400" fill="#14334b">audit log and ID counters</text>
+<text x="446" y="743" font-size="14" font-weight="400" fill="#14334b">HTTP 201 returns the saved order via the API</text>
+<path d="M410 704H430" fill="none" stroke="#397487" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="846" y="319" width="318" height="92" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="862" y="345" font-size="17" font-weight="700" fill="#14334b">server.js</text>
+<text x="862" y="368" font-size="14" font-weight="400" fill="#14334b">GET /orders/:id/invoice</text>
+<text x="862" y="389" font-size="14" font-weight="400" fill="#14334b">store.read() → orders.get()</text>
+<path d="M1005 411V442" fill="none" stroke="#397487" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="846" y="443" width="318" height="147" rx="10" fill="#ffedcc" stroke="#d98719"/>
+<text x="862" y="469" font-size="17" font-weight="700" fill="#14334b">lib/invoice.js</text>
+<text x="862" y="492" font-size="14" font-weight="400" fill="#14334b">render() → computeInvoiceFigures()</text>
+<text x="862" y="513" font-size="14" font-weight="400" fill="#14334b">Taxes gross lines, defaults to 18%,</text>
+<text x="862" y="534" font-size="14" font-weight="400" fill="#14334b">then applies the current coupon.</text>
+<text x="862" y="555" font-size="14" font-weight="400" fill="#14334b">The HTML warns if the invoice total</text>
+<text x="862" y="576" font-size="14" font-weight="400" fill="#14334b">differs from the saved total.</text>
+<path d="M1005 625V591" fill="none" stroke="#397487" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="846" y="625" width="318" height="132" rx="10" fill="#fff" stroke="#bfd2df"/>
+<text x="862" y="651" font-size="17" font-weight="700" fill="#14334b">lib/reports.js</text>
+<text x="862" y="674" font-size="14" font-weight="400" fill="#14334b">getDashboardSummary()</text>
+<text x="862" y="695" font-size="14" font-weight="400" fill="#14334b">getGstReconciliation() calls</text>
+<text x="862" y="716" font-size="14" font-weight="400" fill="#14334b">computeInvoiceFigures() to compare</text>
+<text x="862" y="737" font-size="14" font-weight="400" fill="#14334b">tax and total with saved orders.</text>
+</svg>
