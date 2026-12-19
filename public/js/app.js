@@ -105,9 +105,9 @@ function renderCatalogTable() {
     var curQty = cartQuantities[p.id] || 0;
 
     html += '<tr>' +
-      '<td><div><span class="sku-code">' + p.sku + '</span><span class="prod-name">' + p.name + '</span></div>' +
-      '<div class="prod-cat">' + p.category + ' · per ' + (p.unit || 'unit') + '</div></td>' +
-      '<td><span class="hsn-badge">HSN ' + p.hsn + '</span><span class="gst-badge">' + p.gstPercent + '% GST</span></td>' +
+      '<td><div><span class="sku-code">' + escapeHtml(p.sku) + '</span><span class="prod-name">' + escapeHtml(p.name) + '</span></div>' +
+      '<div class="prod-cat">' + escapeHtml(p.category) + ' · per ' + escapeHtml(p.unit || 'unit') + '</div></td>' +
+      '<td><span class="hsn-badge">HSN ' + escapeHtml(p.hsn) + '</span><span class="gst-badge">' + escapeHtml(p.gstPercent) + '% GST</span></td>' +
       '<td class="r"><strong>' + fmtMoney(p.price) + '</strong></td>' +
       '<td class="r">' + stockBadge + reservedNote + '</td>' +
       '<td class="c">' +
@@ -188,7 +188,7 @@ function updateCartPreview() {
   for (var j = 0; j < items.length; j++) {
     var it = items[j];
     miniHtml += '<div class="cart-mini-item">' +
-      '<span>' + it.name + ' &times; ' + it.qty + '</span>' +
+      '<span>' + escapeHtml(it.name) + ' &times; ' + it.qty + '</span>' +
       '<strong>' + fmtMoney(it.price * it.qty) + '</strong>' +
       '</div>';
   }
@@ -239,8 +239,8 @@ function loadCustomersDropdown() {
 
     for (var i = 0; i < customersList.length; i++) {
       var c = customersList[i];
-      posOpts += '<option value="' + c.id + '">' + c.name + ' (' + c.type + ' · Due: ' + fmtMoney(c.balance) + ')</option>';
-      settleOpts += '<option value="' + c.id + '">' + c.name + ' (Due: ' + fmtMoney(c.balance) + ')</option>';
+      posOpts += '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + ' (' + escapeHtml(c.type) + ' · Due: ' + fmtMoney(c.balance) + ')</option>';
+      settleOpts += '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + ' (Due: ' + fmtMoney(c.balance) + ')</option>';
     }
 
     posSelect.innerHTML = posOpts;
@@ -267,7 +267,7 @@ function loadOrders() {
     for (var i = 0; i < data.length; i++) {
       var o = data[i];
       var itemSummary = (o.items || []).map(function (it) {
-        return it.name + ' (' + it.qty + ')';
+        return escapeHtml(it.name) + ' (' + it.qty + ')';
       }).join(', ');
 
       var st = o.status || 'completed';
@@ -277,16 +277,16 @@ function loadOrders() {
 
       html += '<tr>' +
         '<td><strong>#' + o.id + '</strong></td>' +
-        '<td>' + o.date + '</td>' +
-        '<td><strong>' + (o.customer || 'Walk-in') + '</strong></td>' +
+        '<td>' + escapeHtml(o.date) + '</td>' +
+        '<td><strong>' + escapeHtml(o.customer || 'Walk-in') + '</strong></td>' +
         '<td style="max-width:260px;font-size:12px;color:#475569">' + itemSummary + '</td>' +
-        '<td><span class="sku-code">' + (o.paymentMode || 'cash').toUpperCase() + '</span></td>' +
-        '<td>' + (o.coupon ? '<span class="gst-badge">' + o.coupon + '</span>' : '<span style="color:#94a3b8">-</span>') + '</td>' +
+        '<td><span class="sku-code">' + escapeHtml((o.paymentMode || 'cash').toUpperCase()) + '</span></td>' +
+        '<td>' + (o.coupon ? '<span class="gst-badge">' + escapeHtml(o.coupon) + '</span>' : '<span style="color:#94a3b8">-</span>') + '</td>' +
         '<td class="r">' + fmtMoney(o.subtotal) + '</td>' +
         '<td class="r" style="color:#15803d">' + (o.discount ? '-' + fmtMoney(o.discount) : '₹0.00') + '</td>' +
         '<td class="r">' + fmtMoney(o.tax) + '</td>' +
         '<td class="r"><strong>' + fmtMoney(o.total) + '</strong></td>' +
-        '<td><span class="status-pill ' + st + '">' + st + '</span></td>' +
+        '<td><span class="status-pill ' + escapeHtml(st) + '">' + escapeHtml(st) + '</span></td>' +
         '<td class="r" style="white-space:nowrap">' +
         '<a class="btn-link" href="/orders/' + o.id + '/invoice" target="_blank">Invoice &nearr;</a>' +
         cancelBtn +
@@ -325,13 +325,13 @@ function renderKhataTable(customers, settlements) {
     var c = customers[i];
     var balColor = c.balance > 0 ? '#b91c1c' : '#15803d';
     html += '<tr>' +
-      '<td><strong>' + c.name + '</strong><div class="prod-cat">' + c.phone + '</div></td>' +
-      '<td><span class="sku-code">' + c.type + '</span>' +
-      (c.gstin ? '<div class="prod-cat">' + c.gstin + '</div>' : '') + '</td>' +
+      '<td><strong>' + escapeHtml(c.name) + '</strong><div class="prod-cat">' + escapeHtml(c.phone) + '</div></td>' +
+      '<td><span class="sku-code">' + escapeHtml(c.type) + '</span>' +
+      (c.gstin ? '<div class="prod-cat">' + escapeHtml(c.gstin) + '</div>' : '') + '</td>' +
       '<td class="r">' + fmtMoney(c.creditLimit) + '</td>' +
       '<td class="r">' + fmtMoney(c.openingBalance) + '</td>' +
       '<td class="r">' + fmtMoney(c.totalBilled) + '</td>' +
-      '<td class="r">' + String(c.totalSettled) + '</td>' +
+      '<td class="r">' + fmtMoney(c.totalSettled) + '</td>' +
       '<td class="r"><strong style="color:' + balColor + '">' + fmtMoney(c.balance) + '</strong></td>' +
       '<td class="r"><button type="button" class="btn btn-ghost btn-sm" onclick="prefillSettlement(' + c.id + ')">Settle</button></td>' +
       '</tr>';
@@ -342,8 +342,8 @@ function renderKhataTable(customers, settlements) {
   for (var j = 0; j < settlements.length; j++) {
     var s = settlements[j];
     feedHtml += '<div class="settlement-card">' +
-      '<div class="settlement-card-top"><span>' + s.customerName + '</span><span style="color:#15803d">+' + fmtMoney(s.amount) + '</span></div>' +
-      '<div class="settlement-card-sub">' + s.date + ' · ' + String(s.mode).toUpperCase() + ' · ' + (s.note || '') + '</div>' +
+      '<div class="settlement-card-top"><span>' + escapeHtml(s.customerName) + '</span><span style="color:#15803d">+' + fmtMoney(s.amount) + '</span></div>' +
+      '<div class="settlement-card-sub">' + escapeHtml(s.date) + ' · ' + escapeHtml(String(s.mode).toUpperCase()) + ' · ' + escapeHtml(s.note || '') + '</div>' +
       '</div>';
   }
   document.getElementById('settlements-list').innerHTML = feedHtml || '<div class="prod-cat">No settlements logged yet.</div>';
@@ -369,10 +369,10 @@ function renderInventoryAuditTable() {
     }
 
     html += '<tr>' +
-      '<td><span class="sku-code">' + p.sku + '</span></td>' +
-      '<td><strong>' + p.name + '</strong></td>' +
-      '<td>' + p.category + '</td>' +
-      '<td><span class="hsn-badge">' + p.hsn + '</span></td>' +
+      '<td><span class="sku-code">' + escapeHtml(p.sku) + '</span></td>' +
+      '<td><strong>' + escapeHtml(p.name) + '</strong></td>' +
+      '<td>' + escapeHtml(p.category) + '</td>' +
+      '<td><span class="hsn-badge">' + escapeHtml(p.hsn) + '</span></td>' +
       '<td class="r">' + p.gstPercent + '%</td>' +
       '<td class="r">' + fmtMoney(p.price) + '</td>' +
       '<td class="r">' + p.stock + '</td>' +
@@ -408,9 +408,9 @@ function loadGstReconciliation() {
 
       html += '<tr>' +
         '<td><a class="btn-link" href="/orders/' + r.orderId + '/invoice" target="_blank">#' + r.orderId + ' &nearr;</a></td>' +
-        '<td>' + r.date + '</td>' +
-        '<td>' + r.customer + '</td>' +
-        '<td>' + (r.coupon ? '<span class="gst-badge">' + r.coupon + '</span>' : '-') + '</td>' +
+        '<td>' + escapeHtml(r.date) + '</td>' +
+        '<td>' + escapeHtml(r.customer) + '</td>' +
+        '<td>' + (r.coupon ? '<span class="gst-badge">' + escapeHtml(r.coupon) + '</span>' : '-') + '</td>' +
         '<td class="r">' + fmtMoney(r.ledgerSubtotal) + '</td>' +
         '<td class="r">-' + fmtMoney(r.ledgerDiscount) + '</td>' +
         '<td class="r">' + fmtMoney(r.ledgerTax) + '</td>' +
@@ -529,7 +529,7 @@ document.getElementById('place').onclick = function () {
       loadCustomersDropdown();
     } else {
       msg.className = 'err';
-      msg.innerHTML = (res && res.error) ? res.error : 'Order failed';
+      msg.innerHTML = (res && res.error) ? escapeHtml(res.error) : 'Order failed';
     }
   });
 };
