@@ -1,5 +1,17 @@
 # ShopLedger
 
+**[Open the live demo](https://shopledger-demo-hk.vercel.app/)** · [Workshop pull request](https://github.com/JayanGupta/ShopLedger/pull/568)
+
+The Vercel demo runs in your browser with a fictional catalog and an empty ledger. Use sample details. Orders and settlements stay in local storage. **Reset demo** clears the practice ledger in this browser.
+
+Try adding Cloud Rice, applying SAVE10 and checking out. The total should be ₹496.13. Open the invoice from Orders, then cancel the order and check stock in Reports. Press `/` to search, or switch between grid and list views.
+
+## Build the browser demo
+
+Run `node demo/build.cjs` from the repository root with Node 22 or newer. Serve `demo/dist` as the root of a static website. For a local preview, run `python -m http.server 8080 --bind 127.0.0.1 --directory demo/dist` and open http://127.0.0.1:8080.
+
+The demo packages the UI and business logic with a browser adapter. It does not use the server database. The Express version below uses a JSON file instead.
+
 A single-store point of sale with GST invoices, customer credit (Khata), stock tracking and reconciliation. See the [architecture diagram](docs/architecture.svg).
 
 ## Run locally

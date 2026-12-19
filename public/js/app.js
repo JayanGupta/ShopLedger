@@ -38,7 +38,7 @@ async function post(url, data, cb, button) {
     var result = await request(url, data);
     cb(result.status, result.body);
   } finally {
-    if (button) button.disabled = false;
+    if (button) button.disabled = button.id === 'place' && !getSelectedCartItems().length;
   }
 }
 
@@ -56,7 +56,7 @@ function loadDashboardSummary() {
     document.getElementById('kpi-tax').textContent =
       'GST Collected: ' + fmtMoney(s.totalTaxCollected) + ' · Discounts: ' + fmtMoney(s.totalDiscountGiven);
 
-    document.getElementById('kpi-orders').textContent = s.totalOrders + ' Orders';
+    document.getElementById('kpi-orders').textContent = s.totalOrders;
     document.getElementById('kpi-orders-sub').textContent =
       s.activeOrdersCount + ' active · ' + s.pendingCount + ' pending · ' + s.cancelledCount + ' cancelled';
 
@@ -87,69 +87,97 @@ function loadDashboardSummary() {
   });
 }
 
-function renderCatalogTable() {
-  var search = (document.getElementById('pos-search').value || '').toLowerCase().trim();
-  var html = '';
-
-  for (var i = 0; i < allProducts.length; i++) {
-    var p = allProducts[i];
-    if (activeCategory !== 'all' && p.category !== activeCategory) continue;
-    if (search) {
-      var match = p.name.toLowerCase().indexOf(search) !== -1 ||
-        p.sku.toLowerCase().indexOf(search) !== -1 ||
-        String(p.hsn).indexOf(search) !== -1;
-      if (!match) continue;
-    }
-
-    var sellable = p.sellable != null ? p.sellable : p.stock;
-    var stockBadge = '';
-    if (sellable <= 0) {
-      stockBadge = '<span class="stock-pill out">Out of Stock (0)</span>';
-    } else if (sellable <= 2) {
-      stockBadge = '<span class="stock-pill low">' + sellable + ' Left (Low)</span>';
-    } else {
-      stockBadge = '<span class="stock-pill in">' + sellable + ' Available</span>';
-    }
-
-    var reservedNote = p.reserved ? '<div class="prod-cat">Physical: ' + p.stock + ' · Reserved: ' + p.reserved + '</div>' : '';
-    var curQty = cartQuantities[p.id] || 0;
-
-    html += '<tr>' +
-      '<td><div><span class="sku-code">' + escapeHtml(p.sku) + '</span><span class="prod-name">' + escapeHtml(p.name) + '</span></div>' +
-      '<div class="prod-cat">' + escapeHtml(p.category) + ' · per ' + (p.unit || 'unit') + '</div></td>' +
-      '<td><span class="hsn-badge">HSN ' + escapeHtml(p.hsn) + '</span><span class="gst-badge">' + p.gstPercent + '% GST</span></td>' +
-      '<td class="r"><strong>' + fmtMoney(p.price) + '</strong></td>' +
-      '<td class="r">' + stockBadge + reservedNote + '</td>' +
-      '<td class="c">' +
-      '<div class="qty-stepper">' +
-      '<button type="button" class="qty-btn" onclick="stepQty(' + p.id + ', -1)">-</button>' +
-      '<input type="number" min="0" value="' + curQty + '" id="qty-' + p.id + '" onchange="onQtyInput(' + p.id + ', this.value)">' +
-      '<button type="button" class="qty-btn" onclick="stepQty(' + p.id + ', 1)">+</button>' +
-      '</div>' +
-      '</td>' +
-      '</tr>';
-  }
-
-  if (!html) {
-    html = '<tr><td colspan="5" class="c" style="padding:24px;color:#64748b">No products match the current filter.</td></tr>';
-  }
-
-  document.querySelector('#products tbody').innerHTML = html;
+const el = id => document.getElementById(id);
+const paths = {
+  search: 'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',
+  theme: 'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+  layout: 'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5',
+  new: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  orders: 'M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6M9 12h4',
+  khata: 'M4 4h16v16H4a2 2 0 0 1 0-4h16M2 18V6a2 2 0 0 1 2-2M7 8h8',
+  audit: 'M3 20h18M6 16v-5M12 16V4M18 16V8',
+  basket: 'M2 10h20l-3 10H5zM7 10l4-7m6 7-4-7M9 14v2m6-2v2'
+};
+function icon(name) {
+  return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
+}
+function artwork(p) {
+  const [bg, base, ink, label, shape] = ({
+    '1006':['#dceaf6','#fffdf0','#28508a','RICE','bag'],
+    '1512':['#fbebbf','#eda81d','#245238','OIL','bottle'],
+    '0405':['#ffe2ce','#ffcb51','#ab402d','BUTTER','box'],
+    '0901':['#e8dcf5','#48312d','#f9d3ac','COFFEE','bag'],
+    '0713':['#dcebd4','#277056','#fff2bc','LENTILS','bag'],
+    '0904':['#f9d7cd','#cc4735','#ffedbd','SPICE','jar']
+  })[p.hsn] || ['#ece6ce','#fff7d4','#455438','PANTRY','bag'];
+  const shapePath = {
+    bag:'M72 13H148L146 24Q153 76 150 110L154 122H66L70 110Q67 76 74 24Z',
+    box:'M43 45L158 34L180 47V98L62 111L43 97Z',
+    bottle:'M95 22H125V33Q125 40 138 48V117Q138 124 130 124H90Q82 124 82 117V48Q95 40 95 33Z',
+    jar:'M81 39H139Q146 45 146 53V114Q146 123 136 123H84Q74 123 74 114V53Q74 45 81 39Z'
+  }[shape];
+  const trim = {
+    bag:'<path d="M73 19h74M69 116h82" stroke="'+ink+'" stroke-dasharray="2 1"/><path d="M74 24L87 40L70 103Z" fill="#0001"/>',
+    box:'<path d="M43 45l19 13v53L43 97" fill="#0002"/><path d="M43 45l19 13 118-11-22-13" fill="#fff6"/>',
+    bottle:'<rect x="94" y="12" width="32" height="15" rx="3" fill="'+ink+'"/><path d="M86 54h48v52H86" fill="#fff3cc"/><path d="M91 45v69" stroke="#fff7" stroke-width="4"/>',
+    jar:'<rect x="76" y="25" width="68" height="18" rx="5" fill="#492c25"/><path d="M78 33H142" stroke="#fff4" stroke-width="10" stroke-dasharray="1 3"/><path d="M77 55h66v53H77" fill="#0001"/>'
+  }[shape];
+  return `<div class="art" style="background:${bg}"><svg viewBox="0 0 220 140" aria-hidden="true">
+    <ellipse cx="114" cy="123" rx="54" ry="6" fill="#38220c18"/>
+    <g transform="rotate(${shape==='box'?0:-7} 110 70)">
+    <path d="${shapePath}" fill="${base}" stroke="#38220c22"/>
+    ${trim}
+    <g transform="translate(${shape==='box'?'120 81) rotate(-5':'110 '+(shape==='bag'?66:80)})" fill="${ink}" text-anchor="middle">
+    <path d="M0 -10q-14 0-14-10 12 0 14 10m1 0q2-14 13-14 0 11-13 14"/>
+    <text y="6" font-size="${shape==='box'?19:label.length>5?13:16}" font-family="Georgia" font-weight="bold">${label}</text>
+    <path d="M-17 12h34" stroke="${ink}" stroke-width=".8"/>
+    <text y="20" font-size="5" letter-spacing="1.4">MARKET</text></g></g></svg></div>`;
 }
 
-window.stepQty = function (productId, delta) {
-  var current = parseInt(cartQuantities[productId] || 0, 10);
-  var next = Math.max(0, current + delta);
-  cartQuantities[productId] = next;
-  var input = document.getElementById('qty-' + productId);
-  if (input) input.value = next;
-  updateCartPreview();
-};
+function controls(p) {
+  const qty = cartQuantities[p.id] || 0;
+  const name = escapeHtml(p.name);
+  return `<div class="step" data-id="${p.id}">
+    ${qty ? `<button aria-label="Remove one ${name}" onclick="stepQty(${p.id},-1)">−</button><input aria-label="Quantity of ${name}" type="number" min="0" max="${p.sellable}" value="${qty}" onchange="onQtyInput(${p.id},this.value)">` : ''}
+    <button aria-label="Add ${name}" onclick="stepQty(${p.id},1)" ${qty>=p.sellable?'disabled':''}>+</button></div>`;
+}
 
-window.onQtyInput = function (productId, rawVal) {
-  var val = parseInt(rawVal, 10);
-  if (isNaN(val) || val < 0) val = 0;
-  cartQuantities[productId] = val;
+function renderCatalogTable() {
+  const search = el('pos-search').value.trim().toLowerCase();
+  const shown = allProducts.filter(p => (activeCategory==='all'||p.category===activeCategory) &&
+    [p.name,p.sku,p.hsn].some(v=>String(v).toLowerCase().includes(search)));
+  el('products').innerHTML = shown.map((p,i)=>`<article class="product" style="--i:${i}">
+    ${artwork(p)}<span class="stock ${p.sellable<=2?'low':''}">${p.sellable ? p.sellable+' left':'Sold out'}</span>
+    <div class="info"><h3>${escapeHtml(p.name)}</h3><small>${escapeHtml(p.unit)} · ${p.gstPercent}% GST</small></div>
+    <div class="buy"><b>₹${p.price}</b>${controls(p)}</div></article>`).join('') ||
+    '<p class="empty">No matching products. Try another category or search.</p>';
+}
+
+window.stepQty = (id, delta) => {
+  const art = document.querySelector('#products [data-id="'+id+'"]')?.closest('article').querySelector('.art svg');
+  onQtyInput(id, (cartQuantities[id] || 0) + delta);
+  if (!art || delta < 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const from = art.getBoundingClientRect();
+  const to = (el('jump-cart').offsetWidth ? el('jump-cart') : el('cart-count')).getBoundingClientRect();
+  if (to.top > innerHeight || from.bottom < 0 || from.top > innerHeight) return;
+  const floating = art.cloneNode(true);
+  floating.style.cssText = 'position:fixed;pointer-events:none;width:80px;height:60px;z-index:20;';
+  floating.style.left = from.left + from.width / 2 - 40 + 'px';
+  floating.style.top = from.top + from.height / 2 - 30 + 'px';
+  document.body.append(floating);
+  const x = to.left + to.width / 2 - from.left - from.width / 2;
+  const y = to.top + to.height / 2 - from.top - from.height / 2;
+  floating.animate([
+    { transform: 'scale(1.25)' },
+    { transform: 'translate(' + x/2 + 'px,' + (y/2-65) + 'px) rotate(12deg)' },
+    { transform: 'translate(' + x + 'px,' + y + 'px) scale(.25)', opacity: 0 }
+  ], { duration: 480, easing: 'ease-in-out' }).finished.then(() => floating.remove());
+};
+window.onQtyInput = (id, value) => {
+  const p = allProducts.find(p=>p.id===id);
+  cartQuantities[id] = Math.min(p.sellable,Math.max(0,Math.trunc(Number(value)||0)));
+  document.querySelectorAll('#products [data-id="'+id+'"]').forEach(node=>node.outerHTML=controls(p));
+  el('msg').textContent='';
   updateCartPreview();
 };
 
@@ -182,11 +210,15 @@ function updateCartPreview() {
   for (var i = 0; i < items.length; i++) {
     totalUnits += items[i].qty;
   }
-  countEl.textContent = items.length + ' SKUs, ' + totalUnits + ' units';
+  countEl.textContent = totalUnits;
+  el('jump-cart').hidden = !totalUnits;
+  el('jump-cart').textContent = 'View bill · ' + totalUnits + ' items';
+  el('place').disabled = !totalUnits;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) countEl.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:270});
 
   if (!items.length) {
     listEl.className = 'cart-items-empty';
-    listEl.innerHTML = 'No items selected yet. Adjust quantities in the catalog table.';
+    listEl.innerHTML = icon('basket')+'<strong>Your bill is empty</strong><span>Add a product to start a sale</span>';
     document.getElementById('preview-subtotal').textContent = '₹0.00';
     document.getElementById('preview-discount').textContent = '-₹0.00';
     document.getElementById('preview-tax').textContent = '₹0.00';
@@ -199,7 +231,7 @@ function updateCartPreview() {
   for (var j = 0; j < items.length; j++) {
     var it = items[j];
     miniHtml += '<div class="cart-mini-item">' +
-      '<span>' + escapeHtml(it.name) + ' &times; ' + it.qty + '</span>' +
+      '<span>' + escapeHtml(it.name) + '</span>' + controls(allProducts.find(p=>p.id===it.id)) +
       '<strong>' + fmtMoney(it.price * it.qty) + '</strong>' +
       '</div>';
   }
@@ -213,6 +245,7 @@ function updateCartPreview() {
       return;
     }
     var t = res.totals;
+    el('jump-cart').textContent = 'View bill · ' + totalUnits + ' · ' + fmtMoney(t.total);
     document.getElementById('preview-subtotal').textContent = fmtMoney(t.subtotal);
     document.getElementById('preview-discount').textContent = '-' + fmtMoney(t.discount);
     document.getElementById('preview-tax').textContent = fmtMoney(t.tax);
@@ -249,7 +282,7 @@ function loadCustomersDropdown() {
     var posSelect = document.getElementById('customer-select');
     var settleSelect = document.getElementById('settle-customer');
 
-    var posOpts = '<option value="">-- Walk-in / Custom Name --</option>';
+    var posOpts = '<option value="">Walk-in customer</option>';
     var settleOpts = '';
 
     for (var i = 0; i < customersList.length; i++) {
@@ -258,7 +291,10 @@ function loadCustomersDropdown() {
       settleOpts += '<option value="' + c.id + '">' + escapeHtml(c.name) + ' (Due: ' + fmtMoney(c.balance) + ')</option>';
     }
 
+    var previous = posSelect.value;
     posSelect.innerHTML = posOpts;
+    posSelect.value = previous;
+    posSelect.onchange();
     settleSelect.innerHTML = settleOpts;
 
     renderKhataTable(data.customers, data.settlements || []);
@@ -461,7 +497,6 @@ document.getElementById('tab-new').onclick = function () { showTab('new'); retur
 document.getElementById('tab-orders').onclick = function () { showTab('orders'); return false; };
 document.getElementById('tab-khata').onclick = function () { showTab('khata'); return false; };
 document.getElementById('tab-audit').onclick = function () { showTab('audit'); return false; };
-document.getElementById('recon-alert-btn').onclick = function () { showTab('audit'); };
 
 document.getElementById('pos-search').oninput = function () {
   renderCatalogTable();
@@ -535,9 +570,16 @@ document.getElementById('place').onclick = function () {
   post('/api/orders', payload, function (status, res) {
     if (status === 201) {
       cartQuantities = {};
+      el('coupon').value = '';
+      el('customer').value = '';
+      el('customer-select').value = '';
+      el('customer-select').onchange();
+      el('payment-mode').value = 'cash';
+      el('order-status').value = 'completed';
       msg.className = 'ok';
-      msg.innerHTML = '<strong>Order #' + res.id + ' placed!</strong> Ledger Total: ' + fmtMoney(res.total) +
+      msg.innerHTML = '<strong>Order #' + res.id + ' placed</strong> · ' + fmtMoney(res.total) +
         ' &middot; <a href="/orders/' + res.id + '/invoice" target="_blank">Open GST Invoice &nearr;</a>';
+      msg.scrollIntoView({ block: 'nearest' });
       loadProducts();
       updateCartPreview();
       loadDashboardSummary();
@@ -587,6 +629,30 @@ document.getElementById('btn-record-settlement').onclick = function () {
   }, this);
 };
 
+el('day').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+for (const tab of ['new','orders','khata','audit']) el('tab-'+tab).insertAdjacentHTML('afterbegin',icon(tab));
+el('theme').innerHTML = icon('theme');
+el('layout').innerHTML = icon('layout');
+el('pos-search').parentNode.insertAdjacentHTML('afterbegin',icon('search'));
+document.body.classList.toggle('night', localStorage.getItem('shop-theme')==='night');
+el('theme').onclick = () => localStorage.setItem('shop-theme', document.body.classList.toggle('night')?'night':'day');
+el('layout').onclick = () => {
+  const rows = el('products').classList.toggle('rows');
+  el('layout').innerHTML = icon(rows?'new':'layout');
+  el('layout').setAttribute('aria-label', rows?'Show grid':'Show list');
+};
+new IntersectionObserver(([entry]) => entry.target.classList.toggle('in-view',entry.isIntersecting),
+  {threshold:0.25}).observe(document.querySelector('.pos-drawer'));
+el('jump-cart').onclick = () => document.querySelector('.pos-drawer').scrollIntoView({block:'start'});
+document.addEventListener('keydown', event => {
+  if (/INPUT|SELECT|TEXTAREA/.test(event.target.tagName)) return;
+  if (event.key === '/') {
+    event.preventDefault();
+    showTab('new');
+    el('pos-search').focus();
+  }
+});
+updateCartPreview();
 // Initial boot
 loadProducts();
 loadCustomersDropdown();
