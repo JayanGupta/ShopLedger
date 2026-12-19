@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger architecture and order flow</title>
+<desc id="desc">Steps 1 to 7 trace checkout. Orange marks inventory and only the cancellation function in lib/orders.js. A worked example shows the last sellable unit and its return.</desc>
+<defs>
+  <style>
+    text{font-family:Arial,sans-serif;fill:#142f46;font-size:15px}
+    .title{font-size:29px;font-weight:bold;letter-spacing:-.6px}
+    .cap{font-size:12px;font-weight:bold;letter-spacing:1.5px;fill:#47647a}
+    .file{font-family:Consolas,monospace;font-size:17px;font-weight:bold}
+    .code{font-family:Consolas,monospace;font-size:14px}
+    .small{font-size:14px;fill:#415d72}
+    .bold{font-weight:bold}
+    .box{fill:white;stroke:#c3d2dd;stroke-width:1.4}
+    .flow{fill:#edf9f6;stroke:#178575;stroke-width:1.6}
+    .green{fill:#076f64}
+    .line{fill:none;stroke:#7892a6;stroke-width:1.7;stroke-linejoin:round}
+    .path{fill:none;stroke:#087e70;stroke-width:2.5;stroke-linejoin:round}
+    .num{font-size:14px;font-weight:bold;fill:white;text-anchor:middle}
+    .orange{fill:#993d10}
+    .white{fill:white}
+    .muted{fill:#d1e2ef}
+  </style>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path fill="#087e70" d="M0 0L10 5 0 10Z"/></marker>
+  <marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path fill="#7892a6" d="M0 0L10 5 0 10Z"/></marker>
+  <circle id="dot" r="13" fill="#087e70"/>
+</defs>
+<rect width="1200" height="800" fill="#f4f7fa"/>
+<text x="32" y="43" class="title">ShopLedger</text>
+<text x="32" y="68" class="small">Order placement, sellable stock and cancellation</text>
+<use href="#dot" x="689" y="43"/><text x="689" y="48" class="num">1</text>
+<text x="711" y="48" class="small">Order flow</text>
+<rect x="816" y="34" width="18" height="18" rx="4" fill="#fff" stroke="#7892a6"/>
+<text x="844" y="48" class="small">Supporting code</text>
+<rect x="997" y="34" width="18" height="18" rx="4" fill="#ffebd5" stroke="#bc541e" stroke-width="2"/>
+<text x="1025" y="48" class="small">Ticket scope</text>
+<!-- Browser, Express and shared settings -->
+<rect x="32" y="92" width="301" height="96" rx="12" class="flow"/>
+<use href="#dot" x="58" y="118"/><text x="58" y="123" class="num">1</text>
+<text x="80" y="124" class="file">public/</text><text x="169" y="123" class="cap green">BROWSER UI</text>
+<text x="49" y="150" class="code" style="font-size:13px">js/app.js · getSelectedCartItems()</text>
+<text x="49" y="173" class="code green bold">POST /api/orders</text>
+<path d="M333 140H380" class="path" marker-end="url(#arrow)"/>
+<rect x="383" y="92" width="392" height="96" rx="12" class="flow"/>
+<use href="#dot" x="409" y="118"/><text x="409" y="123" class="num">2</text>
+<text x="431" y="124" class="file">server.js</text><text x="646" y="123" class="cap green">EXPRESS</text>
+<text x="401" y="150">Serves public/ · Parses JSON · Mounts /api</text>
+<text x="401" y="173" class="code">GET /orders/:id/invoice → lib/invoice.js</text>
+<path d="M826 140H778" class="line" marker-end="url(#grey)"/>
+<rect x="826" y="92" width="342" height="96" rx="12" class="box"/>
+<text x="844" y="124" class="file">config.js</text><text x="988" y="123" class="cap">SHARED SETTINGS</text>
+<text x="844" y="150" class="small">Port, shop, admin key, inventory defaults</text>
+<text x="844" y="173" class="small">GST slabs, fallback rate and coupon rules</text>
+<!-- Express mounts each router at /api -->
+<path d="M456 211H1034" class="line"/>
+<path d="M456 211V232" class="line" marker-end="url(#grey)"/>
+<path d="M745 211V232" class="line" marker-end="url(#grey)"/>
+<path d="M1034 211V232" class="line" marker-end="url(#grey)"/>
+<path d="M579 188V211H166V232" class="path" marker-end="url(#arrow)"/>
+<rect x="32" y="235" width="268" height="89" rx="10" class="flow"/>
+<text x="48" y="262" class="file green">routes/orders.js</text>
+<text x="48" y="286" class="code">router.post('/orders', …)</text>
+<text x="48" y="308" class="small">POST /api/orders/:id/cancel</text>
+<rect x="321" y="235" width="268" height="89" rx="10" class="box"/>
+<text x="337" y="262" class="file">routes/products.js</text>
+<text x="337" y="286">Catalog and active coupons</text>
+<text x="337" y="308" class="small">Uses inventory, tax and coupons</text>
+<rect x="610" y="235" width="268" height="89" rx="10" class="box"/>
+<text x="626" y="262" class="file">routes/customers.js</text>
+<text x="626" y="286">GET /api/customers</text>
+<text x="626" y="308" class="small">POST /api/customers/:id/settle</text>
+<rect x="899" y="235" width="269" height="89" rx="10" class="box"/>
+<text x="915" y="262" class="file">routes/reports.js</text>
+<text x="915" y="286">lib/reports.js · Dashboard &amp; GST</text>
+<text x="915" y="308" class="small">Cart preview and admin export</text>
+<path d="M166 324V350" class="path" marker-end="url(#arrow)"/>
+<path d="M250 324V338H728V578H740" class="line" marker-end="url(#grey)"/>
+<!-- Order handler calls, in execution order -->
+<rect x="32" y="353" width="684" height="417" rx="13" class="box"/>
+<text x="52" y="380" class="cap green">ORDER CREATION</text>
+<path d="M65 411V673" stroke="#9cd6cc" stroke-width="3"/>
+<use href="#dot" x="65" y="411"/><text x="65" y="416" class="num">3</text>
+<text x="92" y="416" class="file">lib/store.js</text>
+<text x="297" y="416" class="code">read() → load data/db.json</text>
+<text x="92" y="440" class="file orange">lib/inventory.js</text>
+<text x="297" y="440" class="code">find() · check() → check sellable stock</text>
+<path d="M92 455H694M92 549H694M92 594H694M92 654H694" stroke="#dce6ed"/>
+<use href="#dot" x="65" y="477"/><text x="65" y="482" class="num">4</text>
+<text x="92" y="482" class="file">lib/pricing.js</text>
+<text x="297" y="482" class="code">subtotal() · computeTotals()</text>
+<text x="92" y="506" class="file">lib/coupons.js</text>
+<text x="297" y="506" class="code">validate() · calculateDiscount()</text>
+<text x="92" y="530" class="file">lib/tax.js</text>
+<text x="297" y="530" class="code">getRateForItem() · splitCgstSgst()</text>
+<use href="#dot" x="65" y="571"/><text x="65" y="576" class="num">5</text>
+<text x="92" y="576" class="file">lib/ledger.js</text>
+<text x="297" y="576" class="code">chargeOrderToKhata() · credit sales only</text>
+<use href="#dot" x="65" y="614"/><text x="65" y="619" class="num">6</text>
+<text x="92" y="619" class="file orange">lib/inventory.js</text>
+<text x="297" y="619" class="code">reserve() → deduct stock</text>
+<text x="92" y="642" class="file">lib/orders.js</text>
+<text x="297" y="642" class="code">add() → lib/dates.js · today()</text>
+<use href="#dot" x="65" y="676"/><text x="65" y="681" class="num">7</text>
+<text x="92" y="681" class="file">lib/store.js</text>
+<text x="297" y="681" class="code">appendAudit() · write() → HTTP 201</text>
+<path d="M65 689V707" class="path" marker-end="url(#arrow)"/>
+<rect x="48" y="710" width="652" height="46" rx="8" fill="#173950"/>
+<text x="63" y="739" class="file white">data/db.json</text>
+<text x="219" y="738" class="muted" style="font-size:14px">Products · orders · customers · settlements · audit log · IDs</text>
+<rect x="742" y="353" width="426" height="186" rx="13" fill="#fff3e6" stroke="#bc541e" stroke-width="1.6"/>
+<text x="762" y="381" class="cap orange">STOCK   /   EXPECTED LAST UNIT FLOW</text>
+<text x="762" y="409" class="file orange">lib/inventory.js</text>
+<text x="762" y="434" class="code">getSellableStock() → max(0, stock − reserved)</text>
+<g class="bold"><text x="762" y="460">Stage</text><text x="920" y="460">Stock</text><text x="993" y="460">Reserved</text><text x="1081" y="460">Sellable</text></g>
+<path d="M762 467H1148" stroke="#e7bd99"/>
+<g class="small"><text x="762" y="486">Before order</text><text x="936" y="486">4</text><text x="1023" y="486">3</text><text x="1105" y="486">1</text>
+<text x="762" y="507">After reserve()</text><text x="936" y="507">3</text><text x="1023" y="507">3</text><text x="1105" y="507">0</text>
+<text x="762" y="528">After release()</text><text x="936" y="528">4</text><text x="1023" y="528">3</text><text x="1105" y="528">1</text></g>
+<rect x="742" y="551" width="426" height="219" rx="13" fill="#fff3e6" stroke="#bc541e" stroke-width="1.6"/>
+<text x="762" y="580" class="cap orange">CANCELLATION   /   SEPARATE REQUEST</text>
+<text x="762" y="609" class="file orange">lib/orders.js · cancel() only</text>
+<text x="762" y="635" class="small">Reject a missing or already cancelled order.</text>
+<text x="762" y="659" class="small">Set status, cancellation date and reason.</text>
+<text x="762" y="683" class="code orange bold">inventory.release() · item.id (fallback: productId) → product.id</text>
+<text x="762" y="705" class="small">Return qty to stock. Keep wholesale holds intact.</text>
+<text x="762" y="728" class="small">For Khata sales, call ledger.reverseOrderDebit().</text>
+<text x="762" y="751" class="small">The router records ORDER_CANCELLED and saves.</text>
+</svg>
