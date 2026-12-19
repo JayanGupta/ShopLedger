@@ -31,17 +31,28 @@ router.post('/orders', function (req, res) {
   var body = req.body || {};
   var items = [];
 
-  if (!body.items || !body.items.length) {
+  if (!Array.isArray(body.items) || !body.items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
   }
 
   for (var i = 0; i < body.items.length; i++) {
+    if (!body.items[i] || typeof body.items[i] !== 'object') {
+      return res.status(400).json({ error: 'Invalid order item entry' });
+    }
     var p = inventory.find(db.products, body.items[i].id);
     if (!p) {
       return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
     }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
+    var rawQty = body.items[i].qty;
+    var q = NaN;
+    if (typeof rawQty === 'number') {
+      q = rawQty;
+    } else if (typeof rawQty === 'string' && /^\d+$/.test(rawQty.trim())) {
+      q = Number(rawQty.trim());
+    }
+    if (!Number.isSafeInteger(q) || q < 1) {
+      return res.status(400).json({ error: 'Quantity must be a positive integer for ' + p.name });
+    }
 
     // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
     items.push({
@@ -69,8 +80,22 @@ router.post('/orders', function (req, res) {
   }
 
   var totals = pricing.computeTotals(items, rawCoupon);
-  var paymentMode = (body.paymentMode || 'cash').toLowerCase();
-  var customerName = (body.customer || '').trim() || 'Walk-in';
+  var paymentMode = typeof body.paymentMode === 'string' && body.paymentMode.trim()
+    ? body.paymentMode.trim().toLowerCase()
+    : 'cash';
+  if (['cash', 'upi', 'card', 'khata', 'neft', 'bank', 'cheque'].indexOf(paymentMode) === -1) {
+    return res.status(400).json({ error: 'Invalid payment mode' });
+  }
+  var customerName = typeof body.customer === 'string'
+    ? (body.customer.replace(/[\r\n\x00-\x1f\x7f]/g, ' ').trim().slice(0, 120) || 'Walk-in')
+    : 'Walk-in';
+  var orderStatus = 'completed';
+  if (body.status != null && body.status !== '') {
+    if (body.status !== 'completed' && body.status !== 'pending') {
+      return res.status(400).json({ error: 'Invalid initial order status' });
+    }
+    orderStatus = body.status;
+  }
   var customerId = body.customerId ? Number(body.customerId) : null;
 
   if (customerId) {
@@ -96,7 +121,7 @@ router.post('/orders', function (req, res) {
     customer: customerName,
     customerId: customerId,
     paymentMode: paymentMode,
-    status: body.status || 'completed',
+    status: orderStatus,
     items: items,
     coupon: rawCoupon,
     subtotal: totals.subtotal,
@@ -113,7 +138,9 @@ router.post('/orders', function (req, res) {
 
 router.post('/orders/:id/cancel', function (req, res) {
   var db = store.read();
-  var reason = (req.body && req.body.reason) ? req.body.reason : 'Cancelled from order desk';
+  var reason = (req.body && typeof req.body.reason === 'string' && req.body.reason.trim())
+    ? req.body.reason.replace(/[\r\n\x00-\x1f\x7f]/g, ' ').trim().slice(0, 200)
+    : 'Cancelled from order desk';
   var result = orders.cancel(db, req.params.id, reason);
 
   if (!result.ok) {
