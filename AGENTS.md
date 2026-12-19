@@ -21,12 +21,14 @@
 
 ## Current Ticket
 
-**Invoice total and GST breakdown do not match what the customer was billed**
+**Order history sorting and date filter are broken, and Khata settlements corrupt customer balances**
 
 Allowed files for this ticket:
-- `lib/invoice.js`
-- `lib/tax.js` only if truly needed
-- `test/invoice.test.js`
+- `lib/orders.js` (list function only)
+- `lib/dates.js`
+- `lib/ledger.js`
+- `routes/customers.js`
+- `test/orders-ledger.test.js`
 
 Do not change other files for this ticket.
 
