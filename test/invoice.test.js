@@ -141,3 +141,62 @@ test('A real one-paise difference still triggers the reconciliation notice', fun
   assert.match(html, /Accountant Reconciliation Notice/);
   assert.match(html, /₹105\.00.*₹104\.99.*\+₹0\.01/);
 });
+
+test('Printable invoices format numeric strings without modifying the order', function () {
+  var order = {
+    id: 1012, total: 211.05,
+    items: [{ name: 'Rice', hsn: '1006', price: '100.50', qty: '2' }]
+  };
+  var before = structuredClone(order);
+  var text = invoice.render(order).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.ok(text.includes('1006 2 ₹100.50 5% ₹10.05 ₹201.00'));
+  assert.ok(text.includes('Invoice Total ₹211.05'));
+  assert.deepEqual(order, before);
+});
+
+test('SAVE10 includes its minimum and stops growing at the cap', function () {
+  [
+    { price: 499.99, discount: 0 },
+    { price: 500, discount: 50 },
+    { price: 1499.90, discount: 149.99 },
+    { price: 1500, discount: 150 },
+    { price: 1500.10, discount: 150 }
+  ].forEach(function (sale) {
+    checkInvoice({ coupon: 'SAVE10', items: [
+      { name: 'Rice', hsn: '1006', price: sale.price, qty: 1 }
+    ] }, { discount: sale.discount });
+  });
+});
+
+test('100 seeded mixed-slab carts match an independent integer-paise calculation', function () {
+  var seed = 1004;
+  function next(limit) {
+    seed = seed * 16807 % 2147483647;
+    return seed % limit;
+  }
+
+  var rates = { '1006': 5, '0405': 12, '0902': 18 };
+  for (var i = 0; i < 100; i++) {
+    var items = Object.keys(rates).map(function (hsn) {
+      return { hsn: hsn, price: (1 + next(30000)) / 100, qty: 1 + next(4) };
+    });
+    var order = { items: items, coupon: 'SAVE10' };
+    var before = structuredClone(order);
+    var figures = invoice.computeInvoiceFigures(order);
+    assert.deepEqual(order, before);
+
+    var gross = items.map(function (item) { return Math.round(item.price * 100) * item.qty; });
+    var subtotal = gross.reduce(function (sum, line) { return sum + line; }, 0);
+    var discount = subtotal < 50000 ? 0 : Math.min(15000, Math.round(subtotal / 10));
+    var tax = 0;
+    items.forEach(function (item, index) {
+      var taxable = gross[index] - Math.round(gross[index] * discount / subtotal);
+      var lineTax = Math.round(taxable * rates[item.hsn] / 100);
+      assert.equal(figures.rows[index].lineTax, lineTax / 100, 'cart ' + i + ', HSN ' + item.hsn);
+      tax += lineTax;
+    });
+    assert.equal(figures.discount, discount / 100, 'cart ' + i);
+    assert.equal(figures.tax, tax / 100, 'cart ' + i);
+    assert.equal(figures.total, (subtotal - discount + tax) / 100, 'cart ' + i);
+  }
+});
