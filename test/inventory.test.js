@@ -82,3 +82,63 @@ test('Khata cancellation restores stock and reverses the debit only once', funct
   assert.equal(db.customers[0].totalBilled, 400);
   assert.equal(db.customers[0].balance, 350);
 });
+
+// Exercise the mounted router's POST paths without opening a port.
+function post(path, body) {
+  var router = require('../routes/orders');
+  return new Promise(function (resolve, reject) {
+    var response = {
+      statusCode: 200,
+      status: function (code) { this.statusCode = code; return this; },
+      json: function (data) { resolve({ status: this.statusCode, data: data }); }
+    };
+    router({ method: 'POST', url: path, body: body }, response, function (err) {
+      reject(err || new Error('No POST handler for ' + path));
+    });
+  });
+}
+
+test('order routes persist only the final-unit sale and its first cancellation', async function (t) {
+  var store = require('../lib/store');
+  var db = {
+    products: [
+      { id: 1, name: 'Ghee', price: 100, hsn: '0405', stock: 1, reserved: 0 },
+      { id: 2, name: 'Spice', price: 50, hsn: '0904', stock: 4, reserved: 3 }
+    ],
+    customers: [{ id: 7, name: 'Test', totalBilled: 100, totalSettled: 50, balance: 50 }],
+    orders: [],
+    nextOrderId: 1001
+  };
+  var original = structuredClone(db);
+  t.mock.method(store, 'read', function () { return db; });
+  var write = t.mock.method(store, 'write', function () {});
+  t.mock.method(store, 'appendAudit', function () {});
+
+  var cart = {
+    customerId: 7, paymentMode: 'khata', status: 'pending',
+    items: [{ id: 1, qty: 1 }, { id: 2, qty: 1 }]
+  };
+  var sale = await post('/orders', cart);
+  assert.equal(sale.status, 201);
+  assert.equal(db.products[0].stock, 0);
+  assert.equal(db.products[1].stock, 3);
+  assert.equal(db.products[1].reserved, 3);
+  assert.equal(db.customers[0].balance, 218);
+  assert.equal(db.orders.length, 1);
+
+  var sold = structuredClone(db);
+  assert.equal((await post('/orders', cart)).status, 409);
+  assert.deepEqual(db, sold);
+  assert.equal(write.mock.callCount(), 1);
+
+  var cancelPath = '/orders/' + sale.data.id + '/cancel';
+  assert.equal((await post(cancelPath, {})).status, 200);
+  assert.deepEqual(db.products, original.products);
+  assert.deepEqual(db.customers, original.customers);
+  assert.equal(db.orders[0].status, 'cancelled');
+
+  var cancelled = structuredClone(db);
+  assert.equal((await post(cancelPath, {})).status, 400);
+  assert.deepEqual(db, cancelled);
+  assert.equal(write.mock.callCount(), 2);
+});
