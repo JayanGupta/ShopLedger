@@ -47,10 +47,14 @@ test('open-ended and cross-month ranges include their boundaries', function () {
   assert.deepEqual(orderIds({ from: '2022-03-04', to: '2022-01-30' }), []);
 });
 
-test('same-day range includes both orders in their original order', function () {
-  var db = { orders: [{ id: 1, date: '01/04/2022' }, { id: 2, date: '01/04/2022' }] };
+test('same-day orders use descending numeric IDs within the selected range', function () {
+  var db = { orders: [
+    { id: 9, date: '01/04/2022' },
+    { id: 11, date: '01/04/2022' },
+    { id: 10, date: '01/04/2022' }
+  ] };
   var result = orders.list(db, { from: '2022-04-01', to: '2022-04-01' });
-  assert.deepEqual(result.map(function (order) { return order.id; }), [1, 2]);
+  assert.deepEqual(result.map(function (order) { return order.id; }), [11, 10, 9]);
 });
 
 function account() {
@@ -153,7 +157,7 @@ test('100 seeded date ranges agree with chronological day offsets', function () 
     var to = Math.max(a, b);
     var expected = db.orders.filter(function (o) {
       return o.day >= from && o.day <= to;
-    }).sort(function (x, y) { return y.day - x.day; });
+    }).sort(function (x, y) { return y.day - x.day || y.id - x.id; });
     var actual = orders.list(db, { from: iso(from), to: iso(to) });
     assert.deepEqual(actual, expected, iso(from) + ' through ' + iso(to));
   }
