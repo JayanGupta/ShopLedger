@@ -98,3 +98,32 @@ test('invalid types, non-finite and overflowing payments cannot mutate the ledge
     assert.deepEqual(db, account());
   }
 });
+
+test('fractional paise leave the customer, settlement history and next ID unchanged', function () {
+  var db = account();
+  assert.equal(ledger.recordSettlement(db, 7, 500).ok, true);
+  var before = structuredClone(db);
+  for (var amount of [0.001, '0.001', 1.005, '1.005', '500.50000000000000001']) {
+    assert.equal(ledger.recordSettlement(db, 7, amount).ok, false, String(amount));
+    assert.deepEqual(db, before);
+  }
+});
+
+test('whole-paise payments credit the exact amount for numeric and text inputs', function () {
+  for (var [text, settled, due] of [
+    ['0.01', 1200.01, 1232],
+    ['0.29', 1200.29, 1231.72],
+    ['500', 1700, 732.01],
+    ['500.50', 1700.50, 731.51],
+    ['500.500', 1700.50, 731.51]
+  ]) {
+    for (var amount of [text, Number(text)]) {
+      var db = account();
+      assert.equal(ledger.recordSettlement(db, 7, amount).ok, true);
+      assert.equal(db.customers[0].totalSettled, settled);
+      assert.equal(db.customers[0].balance, due);
+      assert.equal(db.settlements.length, 1);
+      assert.equal(db.settlements[0].amount, Number(text));
+    }
+  }
+});
