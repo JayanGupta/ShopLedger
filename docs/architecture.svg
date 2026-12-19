@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<title>ShopLedger checkout and stock cancellation</title>
+<desc>Seven checkout steps. Amber highlights inventory and order cancellation.</desc>
+<style>text{font:15px sans-serif;fill:#203957}.b{font-weight:bold}.h{font:bold 28px sans-serif;fill:white}.k{font:bold 14px sans-serif;fill:#096663;letter-spacing:1px}.w{fill:white;font-weight:bold}.g{font-weight:bold;fill:#803c07}</style>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#52718d"/></marker></defs>
+<rect width="1200" height="800" fill="#eff4f8"/><rect width="1200" height="76" fill="#132e48"/>
+<text x="30" y="48" class="h">ShopLedger   /   Stock and cancellation</text>
+<text x="749" y="45" class="w">1-7   Order placement</text>
+<rect x="965" y="26" width="25" height="24" rx="9" fill="#ffedca" stroke="#dc9135"/>
+<text x="1003" y="45" class="w">Ticket scope</text>
+<rect x="28" y="96" width="270" height="73" rx="9" fill="white" stroke="#c9d7e2"/>
+<text x="44" y="125" class="b">public/   |   Browser UI</text>
+<text x="44" y="150" class="">js/app.js   |   post()</text>
+<rect x="340" y="96" width="434" height="73" rx="9" fill="white" stroke="#c9d7e2"/>
+<text x="356" y="125" class="b">server.js   |   Express</text>
+<text x="356" y="150" class="">Serves public/ and mounts four routers under /api</text>
+<rect x="816" y="96" width="356" height="73" rx="9" fill="white" stroke="#c9d7e2"/>
+<text x="832" y="125" class="b">config.js   |   Shared settings</text>
+<text x="832" y="150" class="">Port, shop, GST, coupons and inventory</text>
+<path d="M298 132H339" fill="none" stroke="#52718d" stroke-width="2" marker-end="url(#a)"/>
+<path d="M816 132H775" fill="none" stroke="#52718d" stroke-width="2" marker-end="url(#a)"/>
+<path d="M456 169V193" fill="none" stroke="#52718d" stroke-width="2" marker-end="url(#a)"/>
+<path d="M677 169V181H938V193" fill="none" stroke="#52718d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="28" y="194" width="660" height="502" rx="9" fill="white" stroke="#c9d7e2"/>
+<text x="49" y="225" class="k">POST /api/orders    |    routes/orders.js</text>
+<path d="M65 265V654" stroke="#94cac7" stroke-width="3"/>
+<circle cx="65" cy="264" r="17" fill="#08726e"/><text x="60" y="269" class="w">1</text>
+<text x="105" y="260" class="b">lib/store.js</text>
+<text x="105" y="281" class="">read() loads data/db.json for the order request.</text>
+<circle cx="65" cy="329" r="17" fill="#08726e"/><text x="60" y="334" class="w">2</text>
+<rect x="94" y="303" width="573" height="55" rx="9" fill="#ffedca" stroke="#dc9135"/>
+<text x="105" y="325" class="g">lib/inventory.js   /   find()</text>
+<text x="105" y="346" class="">Match item.id to product.id. Copy price and HSN from the product.</text>
+<circle cx="65" cy="394" r="17" fill="#08726e"/><text x="60" y="399" class="w">3</text>
+<rect x="94" y="368" width="573" height="55" rx="9" fill="#ffedca" stroke="#dc9135"/>
+<text x="105" y="390" class="g">lib/inventory.js   /   check() and getSellableStock()</text>
+<text x="105" y="411" class="">Reject each line if qty is at least max(0, stock - reserved).</text>
+<circle cx="65" cy="459" r="17" fill="#08726e"/><text x="60" y="464" class="w">4</text>
+<text x="105" y="455" class="b">lib/coupons.js   /   lib/pricing.js   /   lib/tax.js</text>
+<text x="105" y="476" class="">validate() checks the coupon. computeTotals() uses getRateForItem().</text>
+<circle cx="65" cy="524" r="17" fill="#08726e"/><text x="60" y="529" class="w">5</text>
+<text x="105" y="520" class="b">lib/ledger.js</text>
+<text x="105" y="541" class="">For credit sales, chargeOrderToKhata() checks and updates the account.</text>
+<circle cx="65" cy="589" r="17" fill="#08726e"/><text x="60" y="594" class="w">6</text>
+<rect x="94" y="563" width="376" height="55" rx="9" fill="#ffedca" stroke="#dc9135"/>
+<text x="105" y="585" class="g">lib/inventory.js   /   reserve()</text>
+<text x="105" y="606" class="">Subtract qty from stock. Leave reserved unchanged.</text>
+<circle cx="65" cy="654" r="17" fill="#08726e"/><text x="60" y="659" class="w">7</text>
+<text x="105" y="650" class="b">lib/store.js</text>
+<text x="105" y="671" class="">appendAudit() and write() persist the sale before HTTP 201.</text>
+<text x="483" y="571" class="b">lib/orders.js   /   add()</text>
+<text x="483" y="590" class="">lib/dates.js   /   today()</text>
+<rect x="710" y="194" width="462" height="285" rx="9" fill="white" stroke="#c9d7e2"/>
+<text x="728" y="224" class="k">POST /api/orders/:id/cancel</text>
+<text x="728" y="249" class="b">routes/orders.js</text>
+<rect x="725" y="263" width="432" height="132" rx="9" fill="#ffedca" stroke="#dc9135"/>
+<text x="736" y="285" class="g">lib/orders.js   /   cancel() only</text>
+<text x="736" y="309" class="">Reject repeat cancellations. Set status, date and reason.</text>
+<text x="736" y="333" class="g">lib/inventory.js   /   release()</text>
+<text x="736" y="357" class="">Looks for item.productId, but lines store item.id.</text>
+<text x="736" y="381" class="">Even a match reduces reserved without restoring stock.</text>
+<text x="728" y="422" class="b">lib/ledger.js   /   reverseOrderDebit() for Khata</text>
+<text x="728" y="451" class="">lib/store.js logs and saves the cancellation.</text>
+<rect x="710" y="493" width="462" height="203" rx="9" fill="white" stroke="#c9d7e2"/>
+<text x="728" y="521" class="k">OTHER REQUESTS</text>
+<text x="728" y="549" class="b">routes/products.js   /   Catalogue and coupons</text>
+<text x="728" y="574" class="b">routes/customers.js   /   lib/ledger.js</text>
+<text x="728" y="599" class="b">routes/reports.js   /   lib/reports.js</text>
+<text x="728" y="624" class="">Dashboard, GST checks and pricing preview</text>
+<text x="728" y="649" class="b">server.js   /   GET /orders/:id/invoice</text>
+<text x="728" y="674" class="">lib/invoice.js   /   render() uses checkout pricing</text>
+<path d="M65 671V719" fill="none" stroke="#52718d" stroke-width="2" marker-end="url(#a)"/><path d="M1172 451H1186V748H1173" fill="none" stroke="#52718d" stroke-width="2" marker-end="url(#a)"/><rect x="28" y="720" width="1144" height="58" rx="9" fill="white" stroke="#c9d7e2"/>
+<text x="49" y="755" class="b">data/db.json</text>
+<text x="210" y="755" class="">Products   /   Orders   /   Customers   /   Settlements   /   ID counters   /   Audit log</text>
+</svg>
