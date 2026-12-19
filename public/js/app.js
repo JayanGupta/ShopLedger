@@ -137,8 +137,14 @@ window.stepQty = function (productId, delta) {
 };
 
 window.onQtyInput = function (productId, rawVal) {
-  var val = parseInt(rawVal, 10);
-  if (isNaN(val) || val < 0) val = 0;
+  var val = Number(rawVal);
+  if (!Number.isSafeInteger(val) || val < 0) {
+    val = 0;
+    document.getElementById('qty-' + productId).value = 0;
+    var msg = document.getElementById('msg');
+    msg.className = 'err';
+    msg.textContent = 'Enter a whole number of units. Use zero to remove an item.';
+  }
   cartQuantities[productId] = val;
   updateCartPreview();
 };
