@@ -21,14 +21,12 @@
 
 ## Current Ticket
 
-**Order history sorting and date filter are broken, and Khata settlements corrupt customer balances**
+**Cannot sell the last sellable unit in stock, and cancelling an order never restores stock**
 
 Allowed files for this ticket:
-- `lib/orders.js` (list function only)
-- `lib/dates.js`
-- `lib/ledger.js`
-- `routes/customers.js`
-- `test/orders-ledger.test.js`
+- `lib/inventory.js`
+- `lib/orders.js` (cancel function only)
+- `test/inventory.test.js`
 
 Do not change other files for this ticket.
 
