@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<title>ShopLedger architecture - Ticket 1 (Invoice and GST breakdown)</title>
+<desc>Source map and order placement flow. Purple marks Ticket 1 focus: lib/invoice.js.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#48647b"/></marker>
+</defs>
+<style>
+  text { font-family: sans-serif; fill: #183047; font-size: 15px }
+  .title { font-size: 30px; font-weight: bold }
+  .heading { font-size: 19px; font-weight: bold }
+  .name { font-size: 16px; font-weight: bold }
+  .note { font-size: 13px; fill: #405b70 }
+  .card { fill: #fff; stroke: #a5b8c9; stroke-width: 1.5 }
+  .focus { fill: #f0e5ff; stroke: #7941b5; stroke-width: 2 }
+  .panel { fill: #e7eff5; stroke: #c1d1dd }
+  .arrow { fill: none; stroke: #48647b; stroke-width: 2; marker-end: url(#arrow) }
+  .line { fill: none; stroke: #71899c; stroke-width: 1.5 }
+  .dash { fill: none; stroke: #71899c; stroke-width: 1.5; stroke-dasharray: 5 5 }
+  .num { fill: #255b7a }
+  .numtext { fill: white; font-size: 14px; font-weight: bold; text-anchor: middle }
+  .purple { fill: #653398; font-size: 13px; font-weight: bold }
+</style>
+<rect width="1200" height="800" fill="#f5f8fb"/>
+<text x="30" y="43" class="title">ShopLedger architecture</text>
+<text x="30" y="68" class="note">Ticket 1 focus: lib/invoice.js (invoice totals and GST slab breakdown)</text>
+<rect x="30" y="96" width="250" height="98" rx="9" class="card"/>
+<text x="45" y="122" class="heading">Browser · public/</text>
+<text x="45" y="146" class="note">index.html · css/style.css</text>
+<text x="45" y="169" class="note">js/app.js · cart and requests</text>
+<path d="M280 145 H319" class="arrow"/>
+<rect x="320" y="96" width="280" height="98" rx="9" class="card"/>
+<text x="336" y="123" class="heading">server.js</text>
+<text x="336" y="148" class="note">Express · static files · /api</text>
+<text x="336" y="170" class="note">GET /orders/:id/invoice</text>
+<rect x="910" y="96" width="260" height="98" rx="9" class="card"/>
+<text x="926" y="123" class="heading">config.js</text>
+<text x="926" y="148" class="note">Shop details · tax.hsnSlabs</text>
+<text x="926" y="170" class="note">coupons · inventory defaults</text>
+<path d="M910 145 H600" class="dash"/>
+<text x="30" y="231" class="heading">routes/</text>
+<text x="320" y="231" class="heading">lib/</text>
+<text x="910" y="231" class="heading">Place an order</text>
+<path d="M460 194 V208 H155 V244" class="arrow"/>
+<rect x="30" y="246" width="250" height="65" rx="7" class="card"/>
+<text x="45" y="270" class="name">orders.js</text>
+<text x="45" y="293" class="note">Place · list · get · cancel</text>
+<rect x="30" y="325" width="250" height="65" rx="7" class="card"/>
+<text x="45" y="349" class="name">products.js</text>
+<text x="45" y="372" class="note">Catalog · coupons</text>
+<rect x="30" y="404" width="250" height="65" rx="7" class="card"/>
+<text x="45" y="428" class="name">customers.js</text>
+<text x="45" y="451" class="note">Khata accounts · settlements</text>
+<rect x="30" y="483" width="250" height="65" rx="7" class="card"/>
+<text x="45" y="507" class="name">reports.js</text>
+<text x="45" y="530" class="note">Dashboard · GST · price preview</text>
+<path d="M280 279 H300 M280 358 H300 M280 437 H300 M280 516 H300 M300 279 V516" class="line"/>
+<path d="M300 275 H320" class="arrow"/>
+<rect x="320" y="246" width="272" height="58" rx="7" class="card"/>
+<text x="332" y="269" class="name">inventory.js</text><text x="332" y="290" class="note">check · reserve · release</text>
+<rect x="606" y="246" width="272" height="58" rx="7" class="card"/>
+<text x="618" y="269" class="name">pricing.js</text><text x="618" y="290" class="note">subtotal · discount · computeTotals</text>
+<rect x="320" y="316" width="272" height="58" rx="7" class="card"/>
+<text x="332" y="339" class="name">coupons.js</text><text x="332" y="360" class="note">validate · calculateDiscount</text>
+<rect x="606" y="316" width="272" height="58" rx="7" class="card"/>
+<text x="618" y="339" class="name">tax.js</text><text x="618" y="360" class="note">getRateForItem · splitCgstSgst</text>
+<rect x="320" y="386" width="272" height="58" rx="7" class="card"/>
+<text x="332" y="409" class="name">ledger.js</text><text x="332" y="430" class="note">Khata charges · recordSettlement</text>
+<rect x="606" y="386" width="272" height="58" rx="7" class="card"/>
+<text x="618" y="409" class="name">orders.js</text><text x="618" y="430" class="note">add · get · list · cancel</text>
+<rect x="320" y="456" width="272" height="58" rx="7" class="focus"/>
+<text x="332" y="479" class="name">invoice.js</text><text x="332" y="500" class="purple">computeInvoiceFigures · render</text>
+<rect x="606" y="456" width="272" height="58" rx="7" class="card"/>
+<text x="618" y="479" class="name">reports.js</text><text x="618" y="500" class="note">getDashboardSummary · reconciliation</text>
+<rect x="320" y="526" width="272" height="58" rx="7" class="card"/>
+<text x="332" y="549" class="name">dates.js</text><text x="332" y="570" class="note">today · normalizeDateKey · fiscal</text>
+<rect x="606" y="526" width="272" height="58" rx="7" class="card"/>
+<text x="618" y="549" class="name">store.js</text><text x="618" y="570" class="note">read · write · appendAudit</text>
+<path d="M742 584 V625" class="arrow"/>
+<rect x="606" y="626" width="272" height="60" rx="7" class="card"/>
+<text x="618" y="651" class="name">data/db.json</text><text x="618" y="673" class="note">Orders · products · customers · audit</text>
+<text x="320" y="617" class="note">Ticket 1 invoice path:</text>
+<text x="320" y="638" class="note">server.js calls invoice.render().</text>
+<text x="320" y="659" class="note">computeInvoiceFigures() delegates</text>
+<text x="320" y="680" class="note">to pricing.computeTotals().</text>
+<rect x="910" y="246" width="260" height="440" rx="9" class="panel"/>
+<g>
+  <circle cx="932" cy="273" r="13" class="num"/><text x="932" y="278" class="numtext">1</text>
+  <text x="953" y="271" class="name">Submit cart</text><text x="953" y="291" class="note">POST /api/orders</text>
+  <circle cx="932" cy="333" r="13" class="num"/><text x="932" y="338" class="numtext">2</text>
+  <text x="953" y="331" class="name">Resolve products</text><text x="953" y="351" class="note">store.read · inventory.find</text>
+  <circle cx="932" cy="393" r="13" class="num"/><text x="932" y="398" class="numtext">3</text>
+  <text x="953" y="391" class="name">Check stock</text><text x="953" y="411" class="note">inventory.check</text>
+  <circle cx="932" cy="453" r="13" class="num"/><text x="932" y="458" class="numtext">4</text>
+  <text x="953" y="451" class="name">Price the cart</text><text x="953" y="471" class="note">coupons.validate</text><text x="953" y="489" class="note">pricing.computeTotals</text>
+  <circle cx="932" cy="526" r="13" class="num"/><text x="932" y="531" class="numtext">5</text>
+  <text x="953" y="524" class="name">Update in memory</text><text x="953" y="544" class="note">ledger.chargeOrderToKhata</text>
+  <text x="953" y="562" class="note">if credit; inventory.reserve</text><text x="953" y="580" class="note">orders.add · dates.today</text>
+  <circle cx="932" cy="619" r="13" class="num"/><text x="932" y="624" class="numtext">6</text>
+  <text x="953" y="617" class="name">Save and respond</text><text x="953" y="637" class="note">store.appendAudit</text><text x="953" y="655" class="note">store.write · HTTP 201</text>
+</g>
+<rect x="30" y="720" width="1140" height="55" rx="8" class="panel"/>
+<rect x="45" y="736" width="24" height="22" rx="4" class="focus"/><text x="80" y="752" class="note">Ticket 1 focus</text>
+<rect x="220" y="736" width="24" height="22" rx="4" class="card"/><text x="255" y="752" class="note">Source module</text>
+<path d="M410 747 H454" class="arrow"/><text x="466" y="752" class="note">Request / grouped access</text>
+<path d="M723 747 H767" class="dash"/><text x="779" y="752" class="note">Configuration reference</text>
+</svg>
