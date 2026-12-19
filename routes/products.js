@@ -7,6 +7,9 @@ var coupons = require('../lib/coupons');
 var router = express.Router();
 
 router.get('/products', function (req, res) {
+  if (Object.values(req.query).some(value => typeof value !== 'string')) {
+    return res.status(400).json({ error: 'Use a single value for each filter' });
+  }
   var db = store.read();
   var category = req.query.category;
   var search = (req.query.search || '').toLowerCase().trim();

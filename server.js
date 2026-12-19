@@ -1,5 +1,4 @@
 var express = require('express');
-var bodyParser = require('body-parser');
 var path = require('path');
 
 var config = require('./config');
@@ -13,7 +12,8 @@ var customerRoutes = require('./routes/customers');
 var reportRoutes = require('./routes/reports');
 
 var app = express();
-app.use(bodyParser.json());
+app.disable('x-powered-by');
+app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/api', productRoutes);
@@ -29,10 +29,15 @@ app.get('/orders/:id/invoice', function (req, res) {
   res.send(invoice.render(o));
 });
 
-// app.get('/api/orders/:id/pdf', function (req, res) { ... });  // never finished
+app.use(function (err, req, res, next) {
+  if (res.headersSent) return next(err);
+  var status = err.status || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ error: status >= 500 ? 'Unable to process request' : 'Invalid request body' });
+});
 
 if (require.main === module) {
-  app.listen(config.port, function () {
+  app.listen(config.port, process.env.HOST || '127.0.0.1', function () {
     console.log('ShopLedger listening on http://localhost:' + config.port);
   });
 }
