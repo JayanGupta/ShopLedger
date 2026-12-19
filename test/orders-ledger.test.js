@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const orders = require('../lib/orders');
+const orderRoute = require('../routes/orders');
 const dates = require('../lib/dates');
 const ledger = require('../lib/ledger');
 
@@ -94,4 +95,22 @@ test('FIX: settlement amounts are numeric and invalid values are rejected', () =
     assert.equal(ledger.recordSettlement(db, 7, amount).ok, false);
     assert.equal(db.settlements.length, 0);
   }
+});
+
+test('FIX: order route accepts only supported statuses', () => {
+  assert.equal(orderRoute.normalizeOrderStatus(undefined), 'completed');
+  assert.equal(orderRoute.normalizeOrderStatus(null), 'completed');
+  assert.equal(orderRoute.normalizeOrderStatus('pending'), 'pending');
+  for (const invalid of ['cancelled', 'unknown', 1]) {
+    assert.equal(orderRoute.normalizeOrderStatus(invalid), null);
+  }
+});
+
+test('FIX: settlement totals are rounded to cents', () => {
+  const db = customerDb();
+  db.customers[0].totalSettled = 1200.01;
+  const result = ledger.recordSettlement(db, 7, 0.1);
+  assert.equal(result.ok, true);
+  assert.equal(result.customer.totalSettled, 1200.11);
+  assert.equal(result.customer.balance, 1231.9);
 });

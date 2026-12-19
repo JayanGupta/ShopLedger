@@ -8,6 +8,12 @@ var ledger = require('../lib/ledger');
 
 var router = express.Router();
 
+function normalizeOrderStatus(value) {
+  if (value == null || value === '') return 'completed';
+  if (value === 'completed' || value === 'pending') return value;
+  return null;
+}
+
 router.get('/orders', function (req, res) {
   var db = store.read();
   var filters = {
@@ -30,6 +36,11 @@ router.post('/orders', function (req, res) {
   var db = store.read();
   var body = req.body || {};
   var items = [];
+  var orderStatus = normalizeOrderStatus(body.status);
+
+  if (!orderStatus) {
+    return res.status(400).json({ error: 'Order status must be completed or pending' });
+  }
 
   if (!body.items || !body.items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
@@ -96,7 +107,7 @@ router.post('/orders', function (req, res) {
     customer: customerName,
     customerId: customerId,
     paymentMode: paymentMode,
-    status: body.status || 'completed',
+    status: orderStatus,
     items: items,
     coupon: rawCoupon,
     subtotal: totals.subtotal,
@@ -127,3 +138,4 @@ router.post('/orders/:id/cancel', function (req, res) {
 });
 
 module.exports = router;
+module.exports.normalizeOrderStatus = normalizeOrderStatus;
