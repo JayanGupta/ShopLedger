@@ -1,0 +1,16 @@
+✔ CURRENT BEHAVIOUR: one requested unit is accepted when one is sellable (0.648708ms)
+✔ CURRENT BEHAVIOUR: two requested units are rejected when one is sellable (0.059125ms)
+✔ CURRENT BEHAVIOUR: a zero-quantity line passes when one is sellable (0.043917ms)
+✔ CURRENT BEHAVIOUR: stock four with three reserved allows only one sellable unit (0.324333ms)
+✔ CURRENT BEHAVIOUR: cancelling a pending order restores physical stock and preserves reservations (0.645792ms)
+✔ REGRESSION: checkout accepts the last sellable unit with or without wholesale holds (0.06925ms)
+✔ REGRESSION: checkout compares cumulative quantities for repeated product lines (0.049042ms)
+✔ REGRESSION: cancelling a pending order restores each line and reverses Khata once (0.107459ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.931459

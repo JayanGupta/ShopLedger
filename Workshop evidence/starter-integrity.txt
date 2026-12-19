@@ -1,0 +1,3 @@
+5eb8a81a552ca87e4d0a1a5c78ae0312af93e45cb70f490470a761460c141b09  data/db.json
+725c9676b80722bf59306a3379da07bf5b342162f7448ab88fd2eea0d6ed18a7  ShopLedger-main.zip
+package-lock.json: absent in starter

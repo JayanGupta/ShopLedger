@@ -1,0 +1,12 @@
+✔ CURRENT BEHAVIOUR: a numeric settlement reduces the outstanding balance (0.837667ms)
+✔ CURRENT BEHAVIOUR: a numeric string is concatenated to the settled total (0.059667ms)
+✔ CURRENT BEHAVIOUR: nonnumeric strings pass validation and corrupt the ledger (0.0535ms)
+✔ CURRENT BEHAVIOUR: zero and negative payments leave the account unchanged (0.302542ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.94025

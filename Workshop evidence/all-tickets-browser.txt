@@ -1,0 +1,6 @@
+Integrated ShopLedger browser verification on a fresh disposable copy
+
+GST Audit showed All 8 Active Invoices Balanced. Its #1002 row displayed a ₹102.00 discount, ₹45.90 GST, ₹963.90 total, and a zero difference. The printable #1002 invoice displayed the same values.
+Order History initially showed 1008, 1007, 1006, 1005, 1004, 1003, 1002, 1001. Applying Jan 30 through Mar 15, 2022 showed 1008, 1007, 1006, 1005, 1004. Reset restored the December row.
+Entering 500 for Meera in Customer Khata displayed an updated balance of ₹732.01.
+Checking out the last DRY-001 and SPC-001 created order #1009, then both catalog rows showed zero sellable. Another SPC-001 purchase was rejected. Cancelling #1009 and #1007 restored inventory. OIL-001 displayed 24 physical and 4 reserved.

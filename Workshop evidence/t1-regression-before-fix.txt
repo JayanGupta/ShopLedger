@@ -1,0 +1,183 @@
+✖ invoice charges GST after the proportional SAVE10 discount for the #1002 cart (0.893542ms)
+✖ invoice observes the ₹150 SAVE10 cap for the #1004 cart (0.117916ms)
+✖ invoice uses each HSN GST rate for the #1001 and #1007 carts without coupons (0.100833ms)
+✔ invoice preserves the already matching #1008 cart (0.385625ms)
+✖ invoice applies an eligible flat discount before tax and ignores ineligible coupons (0.130458ms)
+✖ invoice uses checkout line rounding and splits an odd GST cent between CGST and SGST (0.11575ms)
+✖ rendered invoice shows the line and payable totals and still warns about a ledger discrepancy (0.260834ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35.929583
+
+✖ failing tests:
+
+test at test/invoice.test.js:22:1
+✖ invoice charges GST after the proportional SAVE10 discount for the #1002 cart (0.893542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      1020,
+  +   120.36,
+  +   183.6,
+  +   1083.24
+  -   102,
+  -   45.9,
+  -   963.9
+    ]
+
+      at TestContext.<anonymous> (test/invoice.test.js:25:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.start (node:internal/test_runner/test:1191:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1020, 120.36, 183.6, 1083.24 ],
+    expected: [ 1020, 102, 45.9, 963.9 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/invoice.test.js:32:1
+✖ invoice observes the ₹150 SAVE10 cap for the #1004 cart (0.117916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      2240,
+  +   0,
+  +   403.2,
+  +   2643.2
+  -   150,
+  -   104.5,
+  -   2194.5
+    ]
+
+      at TestContext.<anonymous> (test/invoice.test.js:38:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 2240, 0, 403.2, 2643.2 ],
+    expected: [ 2240, 150, 104.5, 2194.5 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/invoice.test.js:41:1
+✖ invoice uses each HSN GST rate for the #1001 and #1007 carts without coupons (0.100833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      610,
+      0,
+  +   109.8,
+  +   719.8
+  -   66.9,
+  -   676.9
+    ]
+
+      at TestContext.<anonymous> (test/invoice.test.js:49:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 610, 0, 109.8, 719.8 ],
+    expected: [ 610, 0, 66.9, 676.9 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/invoice.test.js:63:1
+✖ invoice applies an eligible flat discount before tax and ignores ineligible coupons (0.130458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      400,
+      50,
+  +   72,
+  +   422
+  -   17.5,
+  -   367.5
+    ]
+
+      at TestContext.<anonymous> (test/invoice.test.js:66:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 400, 50, 72, 422 ],
+    expected: [ 400, 50, 17.5, 367.5 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/invoice.test.js:71:1
+✖ invoice uses checkout line rounding and splits an odd GST cent between CGST and SGST (0.11575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      10.13,
+      0,
+  +   1.82,
+  +   11.95
+  -   0.51,
+  -   10.64
+    ]
+
+      at TestContext.<anonymous> (test/invoice.test.js:79:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 10.13, 0, 1.82, 11.95 ],
+    expected: [ 10.13, 0, 0.51, 10.64 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/invoice.test.js:85:1
+✖ rendered invoice shows the line and payable totals and still warns about a ledger discrepancy (0.260834ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /<td class="r">₹28\.80<\/td>/. Input:
+
+  '<!doctype html><html><head><meta charset="utf-8"><title>Tax Invoice #1002 - Corner Shop Kirana &amp; Wholesale</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:32px 16px}.sheet{max-width:780px;margin:0 auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:32px;box-shadow:0 4px 12px rgba(15,23,42,0.06)}.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:18px;margin-bottom:20px}.shop-title{font-size:22px;font-weight:700;margin:0 0 4px 0;color:#0f172a}.meta{font-size:13px;color:#475569;line-height:1.5}.badge{display:inline-block;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;text-transform:uppercase;background:#e2e8f0;color:#1e293b}.info-grid{display:flex;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:14px 18px;margin-bottom:20px;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px}th{background:#f1f5f9;color:#334155;font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:0.03em;padding:10px 8px;border-bottom:2px solid #cbd5e1;text-align:left}td{padding:10px 8px;border-bottom:1px solid #e2e8f0;vertical-align:top}.r{text-align:right}.totals-wrap{display:flex;justify-content:flex-end}.totals-table{width:320px;font-size:13px}.totals-table td{padding:6px 8px;border-bottom:1px solid #f1f5f9}.totals-table tr.grand td{font-size:16px;font-weight:700;border-top:2px solid #0f172a;border-bottom:none;padding-top:10px}.warn-box{margin-top:20px;padding:12px 16px;background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;color:#991b1b;font-size:13px;border-radius:4px}.actions{margin-top:24px;padding-top:16px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#64748b}.btn-print{background:#0f172a;color:#fff;border:none;padding:8px 16px;border-radius:5px;cursor:pointer;font-size:13px;font-weight:600}@media print{body{background:#fff;padding:0}.sheet{border:none;box-shadow:none;padding:0}.btn-print{display:none}}</style></head><body><div class="sheet"><div class="hdr"><div><h1 class="shop-title">Corner Shop Kirana &amp; Wholesale</h1><div class="meta">14 Market Road, Sadashiv Peth, Pune 411030<br>Phone: +91 20 2447 8910<br><strong>GSTIN: 27AAAAA0000A1Z5</strong> &middot; State: 27 (Maharashtra)</div></div><div style="text-align:right"><span class="badge">Tax Invoice</span><h2 style="margin:8px 0 2px 0;font-size:18px">INV-1002</h2><div class="meta">Date: <br>Status: COMPLETED</div></div></div><div class="info-grid"><div><strong>Billed To:</strong><br>Walk-in Customer</div><div><strong>Payment Mode:</strong><br>CASH</div><div><strong>Promo Applied:</strong><br>SAVE10</div></div><table><thead><tr><th>#</th><th>Item Description</th><th>HSN</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">GST %</th><th class="r">GST Amt</th><th class="r">Line Gross</th></tr></thead><tbody><tr><td>1</td><td><strong>Rice</strong><div style="font-size:11px;color:#64748b">SKU: -</div></td><td>1006</td><td class="r">1</td><td class="r">₹640.00</td><td class="r">18%</td><td class="r">₹115.20</td><td class="r"><strong>₹640.00</strong></td></tr><tr><td>2</td><td><strong>Oil</strong><div style="font-size:11px;color:#64748b">SKU: -</div></td><td>1512</td><td class="r">2</td><td class="r">₹190.00</td><td class="r">18%</td><td class="r">₹68.40</td><td class="r"><strong>₹380.00</strong></td></tr></tbody></table><div class="totals-wrap"><table class="totals-table"><tr><td>Gross Subtotal</td><td class="r">₹1020.00</td></tr><tr><td>CGST + SGST (Total GST)</td><td class="r">₹183.60</td></tr><tr><td>Coupon Discount (SAVE10)</td><td class="r" style="color:#16a34a">-₹120.36</td></tr><tr class="grand"><td>Invoice Total</td><td class="r">₹1083.24</td></tr></table></div><div class="warn-box"><strong>Accountant Reconciliation Notice:</strong> Invoice computed total (₹1083.24) differs from Order Ledger recorded total (₹963.90) by +₹119.34.</div><div class="actions"><span>Computer generated tax invoice &middot; Subject to Pune Jurisdiction</span><button class="btn-print" onclick="window.print()">Print Invoice</button></div></div></body></html>'
+
+      at TestContext.<anonymous> (test/invoice.test.js:90:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<!doctype html><html><head><meta charset="utf-8"><title>Tax Invoice #1002 - Corner Shop Kirana &amp; Wholesale</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:32px 16px}.sheet{max-width:780px;margin:0 auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:32px;box-shadow:0 4px 12px rgba(15,23,42,0.06)}.hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:18px;margin-bottom:20px}.shop-title{font-size:22px;font-weight:700;margin:0 0 4px 0;color:#0f172a}.meta{font-size:13px;color:#475569;line-height:1.5}.badge{display:inline-block;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;text-transform:uppercase;background:#e2e8f0;color:#1e293b}.info-grid{display:flex;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:14px 18px;margin-bottom:20px;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px}th{background:#f1f5f9;color:#334155;font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:0.03em;padding:10px 8px;border-bottom:2px solid #cbd5e1;text-align:left}td{padding:10px 8px;border-bottom:1px solid #e2e8f0;vertical-align:top}.r{text-align:right}.totals-wrap{display:flex;justify-content:flex-end}.totals-table{width:320px;font-size:13px}.totals-table td{padding:6px 8px;border-bottom:1px solid #f1f5f9}.totals-table tr.grand td{font-size:16px;font-weight:700;border-top:2px solid #0f172a;border-bottom:none;padding-top:10px}.warn-box{margin-top:20px;padding:12px 16px;background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;color:#991b1b;font-size:13px;border-radius:4px}.actions{margin-top:24px;padding-top:16px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#64748b}.btn-print{background:#0f172a;color:#fff;border:none;padding:8px 16px;border-radius:5px;cursor:pointer;font-size:13px;font-weight:600}@media print{body{background:#fff;padding:0}.sheet{border:none;box-shadow:none;padding:0}.btn-print{display:none}}</style></head><body><div class="sheet"><div class="hdr"><div><h1 class="shop-title">Corner Shop Kirana &amp; Wholesale</h1><div class="meta">14 Market Road, Sadashiv Peth, Pune 411030<br>Phone: +91 20 2447 8910<br><strong>GSTIN: 27AAAAA0000A1Z5</strong> &middot; State: 27 (Maharashtra)</div></div><div style="text-align:right"><span class="badge">Tax Invoice</span><h2 style="margin:8px 0 2px 0;font-size:18px">INV-1002</h2><div class="meta">Date: <br>Status: COMPLETED</div></div></div><div class="info-grid"><div><strong>Billed To:</strong><br>Walk-in Customer</div><div><strong>Payment Mode:</strong><br>CASH</div><div><strong>Promo Applied:</strong><br>SAVE10</div></div><table><thead><tr><th>#</th><th>Item Description</th><th>HSN</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">GST %</th><th class="r">GST Amt</th><th class="r">Line Gross</th></tr></thead><tbody><tr><td>1</td><td><strong>Rice</strong><div style="font-size:11px;color:#64748b">SKU: -</div></td><td>1006</td><td class="r">1</td><td class="r">₹640.00</td><td class="r">18%</td><td class="r">₹115.20</td><td class="r"><strong>₹640.00</strong></td></tr><tr><td>2</td><td><strong>Oil</strong><div style="font-size:11px;color:#64748b">SKU: -</div></td><td>1512</td><td class="r">2</td><td class="r">₹190.00</td><td class="r">18%</td><td class="r">₹68.40</td><td class="r"><strong>₹380.00</strong></td></tr></tbody></table><div class="totals-wrap"><table class="totals-table"><tr><td>Gross Subtotal</td><td class="r">₹1020.00</td></tr><tr><td>CGST + SGST (Total GST)</td><td class="r">₹183.60</td></tr><tr><td>Coupon Discount (SAVE10)</td><td class="r" style="color:#16a34a">-₹120.36</td></tr><tr class="grand"><td>Invoice Total</td><td class="r">₹1083.24</td></tr></table></div><div class="warn-box"><strong>Accountant Reconciliation Notice:</strong> Invoice computed total (₹1083.24) differs from Order Ledger recorded total (₹963.90) by +₹119.34.</div><div class="actions"><span>Computer generated tax invoice &middot; Subject to Pune Jurisdiction</span><button class="btn-print" onclick="window.print()">Print Invoice</button></div></div></body></html>',
+    expected: /<td class="r">₹28\.80<\/td>/,
+    operator: 'match',
+    diff: 'simple'
+  }

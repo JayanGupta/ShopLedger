@@ -1,0 +1,91 @@
+✔ CURRENT BEHAVIOUR: one requested unit is rejected when one is sellable (0.614125ms)
+✔ CURRENT BEHAVIOUR: two requested units are rejected when one is sellable (0.254791ms)
+✔ CURRENT BEHAVIOUR: a zero-quantity line passes when one is sellable (0.104334ms)
+✔ CURRENT BEHAVIOUR: stock four with three reserved rejects the last sellable unit (0.804708ms)
+✔ CURRENT BEHAVIOUR: cancelling a pending order leaves sold physical stock deducted (0.607167ms)
+✖ REGRESSION: checkout accepts the last sellable unit with or without wholesale holds (0.498208ms)
+✖ REGRESSION: checkout compares cumulative quantities for repeated product lines (0.093167ms)
+✖ REGRESSION: cancelling a pending order restores each line and reverses Khata once (0.163041ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 5
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45.98675
+
+✖ failing tests:
+
+test at test/inventory.test.js:63:1
+✖ REGRESSION: checkout accepts the last sellable unit with or without wholesale holds (0.498208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   msg: 'Ghee is out of stock (1 sellable available)',
+  +   ok: false
+  -   ok: true
+    }
+
+      at TestContext.<anonymous> (test/inventory.test.js:68:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, msg: 'Ghee is out of stock (1 sellable available)' },
+    expected: { ok: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/inventory.test.js:76:1
+✖ REGRESSION: checkout compares cumulative quantities for repeated product lines (0.093167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (test/inventory.test.js:78:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/inventory.test.js:83:1
+✖ REGRESSION: cancelling a pending order restores each line and reverses Khata once (0.163041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      reserved: 1,
+  +   stock: 2
+  -   stock: 4
+    }
+
+      at TestContext.<anonymous> (test/inventory.test.js:104:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { stock: 2, reserved: 1 },
+    expected: { stock: 4, reserved: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

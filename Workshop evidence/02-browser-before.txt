@@ -1,0 +1,6 @@
+Baseline browser · bundled fixture · isolated Express copy
+
+DRY-001 displayed 1 Left (Low). Qty 1 was rejected: A2 Gir Cow Ghee 500ml is out of stock (1 sellable available).
+SPC-001 displayed 1 Left (Low), physical 4 and reserved 3. Qty 1 was rejected: Byadgi Kashmiri Chilli Powder 500g is out of stock (1 sellable available).
+Seeded order #1007 started PENDING and changed to CANCELLED through Order History.
+The UI said inventory release was triggered. Returning to the catalog showed that DRY-001 still had 1 sellable unit and OIL-001 still displayed physical 22 / reserved 4 (18 sellable). The sold quantities were not restored.

@@ -1,0 +1,123 @@
+✖ order history sorts both supported date formats newest first (0.877916ms)
+✖ date ranges include both calendar bounds and support one-sided filters (0.126958ms)
+✖ higher order IDs come first on the same day and undated records sort last (0.09825ms)
+✔ status and customer, coupon, or order ID search combine with date filters (0.105583ms)
+✖ date keys are timezone-independent sortable calendar dates (0.130084ms)
+✔ fiscal year still changes on April 1 and keeps its missing-date fallback (0.05ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.020625
+
+✖ failing tests:
+
+test at test/history.test.js:20:1
+✖ order history sorts both supported date formats newest first (0.877916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  -   1008,
+  -   1007,
+      1004,
+      1001,
+  +   1007,
+  +   1008
+    ]
+
+      at TestContext.<anonymous> (test/history.test.js:22:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.start (node:internal/test_runner/test:1191:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1004, 1001, 1007, 1008 ],
+    expected: [ 1008, 1007, 1004, 1001 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/history.test.js:26:1
+✖ date ranges include both calendar bounds and support one-sided filters (0.126958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   1008,
+  -   1007,
+  -   1004
+  - ]
+
+      at TestContext.<anonymous> (test/history.test.js:28:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 1008, 1007, 1004 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/history.test.js:34:1
+✖ higher order IDs come first on the same day and undated records sort last (0.09825ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   1002,
+  -   1008,
+      1005,
+      1004,
+  +   1008,
+      1009,
+  -   1002
+    ]
+
+      at TestContext.<anonymous> (test/history.test.js:42:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1002, 1005, 1004, 1008, 1009 ],
+    expected: [ 1008, 1005, 1004, 1009, 1002 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/history.test.js:55:1
+✖ date keys are timezone-independent sortable calendar dates (0.130084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '28/12/2021'
+  - '2021-12-28'
+
+      at TestContext.<anonymous> (test/history.test.js:56:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '28/12/2021',
+    expected: '2021-12-28',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
