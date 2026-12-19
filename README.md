@@ -6,7 +6,7 @@
 
 <p>
   <a href="package.json"><img alt="ShopLedger version 0.8.4" src="https://img.shields.io/badge/ShopLedger-v0.8.4-0F766E?style=for-the-badge&amp;labelColor=132E48"></a>
-  <a href="#run-the-tests"><img alt="24 tests passed in the last local run" src="https://img.shields.io/badge/local_tests-24_passed-15803D?style=for-the-badge&amp;labelColor=132E48"></a>
+  <a href="#run-the-tests"><img alt="36 tests passed in the last local run" src="https://img.shields.io/badge/local_tests-36_passed-15803D?style=for-the-badge&amp;labelColor=132E48"></a>
   <a href="#run-the-tests"><img alt="Tested with Node.js 26.15.1" src="https://img.shields.io/badge/Node.js-26.15.1-357A38?style=for-the-badge&amp;logo=nodedotjs&amp;logoColor=white&amp;labelColor=132E48"></a>
 </p>
 
@@ -26,6 +26,7 @@ Cashiers can sell from the catalogue, print a GST invoice or charge a sale to a 
 
 | Workflow | Before | Verified result |
 | :--- | :--- | :--- |
+| **Order quantity** | Invalid input silently became one unit | **HTTP 400** for the whole cart, with no stock, order or Khata changes |
 | **Stock** · 18 units, 2 reserved | Checkout rejected a sale of 16 | **16 sold**, 2 reserved units untouched |
 | **Cancellation** · starting stock of 18 | Stock stayed at 3 after cancellation | **18 in stock** after cancellation, even if retried |
 | **GST** · invoice #1004 | Printed ₹2,378.88 | **₹2,194.50**, matching checkout |
@@ -33,20 +34,21 @@ Cashiers can sell from the catalogue, print a GST invoice or charge a sale to a 
 | **Khata** · ₹500 repayment | String addition corrupted the balance | **₹732.01 due**, down from ₹1,232.01 |
 
 > [!TIP]
-> **Want to check the fixes in under a minute?** Run `node --test` from the project root. The tests use in-memory fixtures and require no running server. The badges above are a snapshot of the local run.
+> **Check the fixes locally.** After installing dependencies, run `node --test` from the project root. The tests use in-memory fixtures and require no running server. The badges above are a snapshot of the local run.
 
 ## Run the tests
 
-Use the built-in Node.js test runner. The current tests need no dependency installation.
+Use the built-in Node.js test runner. The HTTP tests use the existing Express and body-parser dependencies. Install them once in a working copy with npm install.
 
 ```powershell
 node --test
 ```
 
-Expected result for this revision: **24 passed, 0 failed**. Use `node --test` directly because the `npm test` script still exits with an error.
+Expected result for this revision: **36 passed, 0 failed**. Use `node --test` directly because the `npm test` script still exits with an error.
 
 | Focus | Run just this suite | What it checks |
 | --- | --- | --- |
+| Order quantities | `node --test test/quantity.test.js` | Reject invalid lines before stock, Khata or order changes |
 | Inventory | `node --test test/inventory.test.js` | Last unit, duplicate lines, reservations and cancellation exactly once |
 | Billing | `node --test test/invoice.test.js` | GST slabs, coupon caps and agreement between checkout and print |
 | History and Khata | `node --test test/orders-ledger.test.js` | Date ranges, fiscal years, numeric payments and invalid amounts |
@@ -149,6 +151,5 @@ The amber annotations in this [architecture diagram](docs/architecture.svg) show
 
 ## Remaining limitations
 
-- The order route still converts zero or negative quantities to one before inventory validation. Direct inventory checks reject those values.
 - The JSON store has no multi-process transaction protection. Keep the demo isolated and avoid concurrent writers.
 - Historical invoices use current pricing configuration. The fixes do not repair previously corrupted stock or customer balances.
