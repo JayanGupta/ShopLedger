@@ -99,10 +99,7 @@ router.post('/orders', function (req, res) {
     status: body.status || 'completed',
     items: items,
     coupon: rawCoupon,
-    subtotal: totals.subtotal,
-    discount: totals.discount,
-    tax: totals.tax,
-    total: totals.total
+    pricingTotals: totals
   });
 
   store.appendAudit(db, 'ORDER_CREATED', 'Order #' + order.id + ' (' + customerName + ') ₹' + order.total.toFixed(2));
