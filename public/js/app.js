@@ -385,6 +385,9 @@ function renderInventoryAuditTable() {
 }
 
 function loadGstReconciliation() {
+  function amount(value, prefix) {
+    return value == null ? 'Unavailable' : (prefix || '') + fmtMoney(value);
+  }
   get('/api/reports/gst-reconciliation', function (data) {
     if (!data || !data.rows) return;
     var pill = document.getElementById('recon-summary-pill');
@@ -403,7 +406,7 @@ function loadGstReconciliation() {
         ? '<span class="status-pill completed">Matched</span>'
         : '<span class="status-pill cancelled">Mismatch</span>';
 
-      var deltaStr = (r.delta > 0 ? '+' : '') + fmtMoney(r.delta);
+      var deltaStr = amount(r.delta, r.delta > 0 ? '+' : '');
       var deltaStyle = r.matched ? 'color:#15803d' : 'color:#b91c1c;font-weight:700';
 
       html += '<tr>' +
@@ -411,13 +414,13 @@ function loadGstReconciliation() {
         '<td>' + r.date + '</td>' +
         '<td>' + r.customer + '</td>' +
         '<td>' + (r.coupon ? '<span class="gst-badge">' + r.coupon + '</span>' : '-') + '</td>' +
-        '<td class="r">' + fmtMoney(r.ledgerSubtotal) + '</td>' +
-        '<td class="r">-' + fmtMoney(r.ledgerDiscount) + '</td>' +
-        '<td class="r">' + fmtMoney(r.ledgerTax) + '</td>' +
-        '<td class="r"><strong>' + fmtMoney(r.ledgerTotal) + '</strong></td>' +
-        '<td class="r">-' + fmtMoney(r.invoiceDiscount) + '</td>' +
-        '<td class="r">' + fmtMoney(r.invoiceTax) + '</td>' +
-        '<td class="r"><strong>' + fmtMoney(r.invoiceTotal) + '</strong></td>' +
+        '<td class="r">' + amount(r.ledgerSubtotal) + '</td>' +
+        '<td class="r">' + amount(r.ledgerDiscount, '-') + '</td>' +
+        '<td class="r">' + amount(r.ledgerTax) + '</td>' +
+        '<td class="r"><strong>' + amount(r.ledgerTotal) + '</strong></td>' +
+        '<td class="r">' + amount(r.invoiceDiscount, '-') + '</td>' +
+        '<td class="r">' + amount(r.invoiceTax) + '</td>' +
+        '<td class="r"><strong>' + amount(r.invoiceTotal) + '</strong></td>' +
         '<td class="r" style="' + deltaStyle + '">' + deltaStr + '</td>' +
         '<td>' + badge + '</td>' +
         '</tr>';
