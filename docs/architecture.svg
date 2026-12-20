@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<rect width="1200" height="800" fill="#f7f8fc"/><style>text{font-family:Arial,sans-serif;fill:#182235}.title{font-size:22px;font-weight:bold}.head{font-size:15px;font-weight:bold}.t{font-size:12px}.small{font-size:12px}.box{fill:#fff;stroke:#71809a;stroke-width:1.5}.ticket{fill:#e8f5ed;stroke:#36845c;stroke-width:2}.line{stroke:#63738e;stroke-width:1.7;fill:none;marker-end:url(#a)}.flow{stroke:#235dc3;stroke-width:2.5;fill:none;marker-end:url(#b)}.num{fill:#235dc3}</style>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8z" fill="#63738e"/></marker><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8z" fill="#235dc3"/></marker></defs>
+<text x="30" y="38" class="title">ShopLedger | Application architecture</text>
+<!-- browser --> <rect x="30" y="65" width="250" height="105" rx="10" class="box"/><text x="48" y="89" class="head">Browser UI · public/</text><text x="48" y="111" class="t">index.html · css/style.css</text><text x="48" y="132" class="t">js/app.js · POST /api/orders</text>
+<rect x="350" y="65" width="250" height="105" rx="10" class="box"/><text x="368" y="89" class="head">server.js</text><text x="368" y="111" class="t">Express · static public/ · JSON body</text><text x="368" y="132" class="t">mounts routers at /api</text>
+<path d="M280 117H350" class="line"/><text x="291" y="105" class="t">HTTP</text>
+<rect x="680" y="65" width="240" height="90" rx="10" class="box"/><text x="698" y="89" class="head">config.js</text><text x="698" y="111" class="t">port · shop · tax · inventory</text>
+<path d="M600 100H680" class="line"/>
+<!-- routes -->
+<text x="30" y="211" class="head">routes/</text>
+<rect x="30" y="225" width="245" height="112" rx="9" class="box"/><text x="46" y="249" class="head">orders.js</text><text x="46" y="271" class="t">GET /orders · GET /orders/:id</text><text x="46" y="291" class="t">POST /orders · cancel</text>
+<rect x="300" y="225" width="245" height="112" rx="9" class="ticket"/><text x="316" y="249" class="head">customers.js ★</text><text x="316" y="271" class="t">GET /customers</text><text x="316" y="291" class="t">POST /customers/:id/settle</text>
+<rect x="570" y="225" width="245" height="112" rx="9" class="box"/><text x="586" y="249" class="head">products.js</text><text x="586" y="271" class="t">GET /products · /coupons</text>
+<rect x="840" y="225" width="245" height="112" rx="9" class="box"/><text x="856" y="249" class="head">reports.js</text><text x="856" y="271" class="t">dashboard · GST · pricing</text>
+<path d="M475 170V198H152V225M475 198H422V225M475 198H692V225M475 198H962V225" class="line"/>
+<!-- modules -->
+<text x="30" y="374" class="head">lib/</text>
+<rect x="30" y="389" width="210" height="128" rx="9" class="ticket"/><text x="46" y="414" class="head">orders.js ★ (list)</text><text x="46" y="437" class="t">exports.list(db, filters)</text>
+<rect x="260" y="389" width="210" height="128" rx="9" class="ticket"/><text x="276" y="414" class="head">dates.js ★</text><text x="276" y="437" class="t">today · normalizeDateKey</text><text x="276" y="457" class="t">getFiscalYear</text>
+<rect x="490" y="389" width="210" height="128" rx="9" class="ticket"/><text x="506" y="414" class="head">ledger.js ★</text><text x="506" y="437" class="t">listCustomers · chargeOrderToKhata</text><text x="506" y="457" class="t">reverseOrderDebit · recordSettlement</text>
+<rect x="720" y="389" width="210" height="128" rx="9" class="box"/><text x="736" y="414" class="head">store.js</text><text x="736" y="437" class="t">read · write · appendAudit</text>
+<rect x="950" y="389" width="230" height="128" rx="9" class="box"/><text x="966" y="414" class="head">Other lib/ modules</text><text x="966" y="437" class="t">inventory.js · pricing.js · coupons.js</text><text x="966" y="457" class="t">tax.js · reports.js · invoice.js</text>
+<path d="M152 337V389M422 337V365H595V389M152 365H365V389M422 365H825V389M692 337V365H595V389M962 337V365H1065V389" class="line"/>
+<rect x="720" y="555" width="210" height="72" rx="9" class="box"/><text x="738" y="581" class="head">data/db.json</text><text x="738" y="603" class="t">JSON persistent store</text><path d="M825 517V555" class="line"/>
+<!-- numbered flow -->
+<text x="30" y="674" class="head">Order placement · numbered request flow</text>
+<g><circle cx="50" cy="714" r="14" class="num"/><text x="46" y="719" fill="white" class="t">1</text><text x="72" y="719" class="t">app.js POST /api/orders</text>
+<circle cx="286" cy="714" r="14" class="num"/><text x="282" y="719" fill="white" class="t">2</text><text x="308" y="719" class="t">server.js → routes/orders.js</text>
+<circle cx="554" cy="714" r="14" class="num"/><text x="550" y="719" fill="white" class="t">3</text><text x="576" y="719" class="t">inventory · pricing · coupons</text>
+<circle cx="820" cy="714" r="14" class="num"/><text x="816" y="719" fill="white" class="t">4</text><text x="842" y="719" class="t">orders.add → ledger → store</text>
+<circle cx="50" cy="761" r="14" class="num"/><text x="46" y="766" fill="white" class="t">5</text><text x="72" y="766" class="t">db.json written; 201 response to browser</text></g>
+<path d="M270 714H272M538 714H540M804 714H806M1035 727V761H68" class="flow"/>
+<rect x="965" y="65" width="215" height="90" rx="9" class="ticket"/><text x="980" y="91" class="head">Legend</text><text x="980" y="115" class="t">Green = ticket modules</text><text x="980" y="137" class="t">Blue numbered path = order flow</text>
+</svg>
