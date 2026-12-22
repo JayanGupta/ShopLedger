@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<title>ShopLedger 下单与打印发票</title><desc>I am sure · 依据源码核对。编号为订单操作顺序，右侧为独立的发票与对账路径。</desc>
+<style>text{font-family:"Microsoft YaHei","PingFang SC",sans-serif;fill:#17314a;font-size:15px}.h{font-size:18px;font-weight:700}.k{font-size:14px;fill:#456078}.n{fill:white;font-weight:bold;text-anchor:middle}.t{font-size:29px;font-weight:bold}.a{fill:#006d68;font-weight:bold}.o{fill:#9d3d12;font-weight:bold}</style>
+<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#087d78"/></marker></defs>
+<rect width="1200" height="800" fill="#f3f7fa"/>
+<text x="32" y="44" class="t">ShopLedger   /   从收银到发票</text>
+<text x="33" y="72" class="k">I am sure   ·   依据源码核对   /   编号表示下单顺序，右侧为独立的打印与对账流程</text><circle cx="865" cy="43" r="14" fill="#087d78"/>
+<text x="865" y="48" class="n">1</text>
+<text x="888" y="48" class="a">下单步骤</text>
+<rect x="1005" y="32" width="24" height="22" rx="10" fill="#fff0de" stroke="#dd722c"/>
+<text x="1040" y="49" class="o">本次工单</text>
+<rect x="32" y="96" width="280" height="74" rx="10" fill="#fff" stroke="#ccdae4"/><circle cx="58" cy="121" r="14" fill="#087d78"/>
+<text x="58" y="126" class="n">1</text>
+<text x="82" y="127" class="h">public/  ·  浏览器</text>
+<text x="48" y="153" class="k">js/app.js   ·   post() 提交购物车</text>
+<rect x="350" y="96" width="418" height="74" rx="10" fill="#fff" stroke="#ccdae4"/>
+<text x="366" y="127" class="h">server.js   /   Express</text>
+<text x="366" y="153" class="k">提供静态页面，解析 JSON，挂载 /api 路由</text>
+<rect x="810" y="96" width="358" height="74" rx="10" fill="#fff" stroke="#ccdae4"/>
+<text x="826" y="127" class="h">GET /orders/:id/invoice</text>
+<text x="826" y="153" class="k">server.js   ·   store.read() → orders.get()</text>
+<path d="M312 133H348" stroke="#087d78" stroke-width="2" fill="none" marker-end="url(#tip)"/>
+<path d="M768 133H808" stroke="#087d78" stroke-width="2" fill="none" marker-end="url(#tip)"/>
+<path d="M550 170V205" stroke="#087d78" stroke-width="2" fill="none" marker-end="url(#tip)"/>
+<path d="M990 170V205" stroke="#087d78" stroke-width="2" fill="none" marker-end="url(#tip)"/>
+<text x="32" y="205" class="a">其他 API 路由</text>
+<rect x="32" y="220" width="280" height="74" rx="10" fill="#fff" stroke="#ccdae4"/>
+<text x="48" y="251" class="h">routes/products.js</text>
+<text x="48" y="277" class="k">商品、可售库存、税率与优惠券</text>
+<rect x="32" y="308" width="280" height="74" rx="10" fill="#fff" stroke="#ccdae4"/>
+<text x="48" y="339" class="h">routes/customers.js</text>
+<text x="48" y="365" class="k">顾客欠款与还款登记</text>
+<rect x="32" y="396" width="280" height="74" rx="10" fill="#fff" stroke="#ccdae4"/>
+<text x="48" y="427" class="h">routes/reports.js</text>
+<text x="48" y="453" class="k">仪表盘、价格预览、对账与导出</text>
+<rect x="32" y="494" width="280" height="154" rx="10" fill="#e7eef6" stroke="#ccdae4"/>
+<text x="48" y="526" class="h">config.js</text>
+<text x="48" y="554" class="k">店铺资料、端口、库存与导出配置</text>
+<text x="48" y="585" class="k">HSN 税率表 → lib/tax.js</text>
+<text x="48" y="609" class="k">优惠规则 → lib/coupons.js</text>
+<text x="48" y="633" class="k">默认税率与优惠规则 → 发票</text>
+<rect x="350" y="207" width="418" height="441" rx="10" fill="#fff" stroke="#86beb9"/><circle cx="376" cy="235" r="14" fill="#087d78"/>
+<text x="376" y="240" class="n">2</text>
+<text x="401" y="241" class="h">routes/orders.js</text>
+<text x="371" y="266" class="k">POST /api/orders   ·   lib/store.js  →  read()</text><path d="M366 280H752" stroke="#dce8ed"/><circle cx="376" cy="309" r="14" fill="#087d78"/>
+<text x="376" y="314" class="n">3</text>
+<text x="401" y="304" class="a">lib/inventory.js</text>
+<text x="401" y="327" class="k">find()、check() 核对商品与库存</text><path d="M366 341H752" stroke="#dce8ed"/><circle cx="376" cy="370" r="14" fill="#087d78"/>
+<text x="376" y="375" class="n">4</text>
+<text x="401" y="365" class="a">lib/coupons.js   +   lib/pricing.js</text>
+<text x="401" y="388" class="k">subtotal() → validate() → computeTotals()</text><path d="M366 402H752" stroke="#dce8ed"/><circle cx="376" cy="431" r="14" fill="#087d78"/>
+<text x="376" y="436" class="n">5</text>
+<text x="401" y="426" class="a">lib/tax.js</text>
+<text x="401" y="449" class="k">getRateForItem() 取税率，splitCgstSgst() 拆税</text><path d="M366 463H752" stroke="#dce8ed"/><circle cx="376" cy="492" r="14" fill="#087d78"/>
+<text x="376" y="497" class="n">6</text>
+<text x="401" y="487" class="a">lib/ledger.js</text>
+<text x="401" y="510" class="k">赊账时调用 chargeOrderToKhata()</text><path d="M366 524H752" stroke="#dce8ed"/><circle cx="376" cy="553" r="14" fill="#087d78"/>
+<text x="376" y="558" class="n">7</text>
+<text x="401" y="548" class="a">lib/inventory.js   +   lib/orders.js</text>
+<text x="401" y="571" class="k">reserve() 扣库存，add() 调用 lib/dates.js 的 today()</text><path d="M366 585H752" stroke="#dce8ed"/><circle cx="376" cy="614" r="14" fill="#087d78"/>
+<text x="376" y="619" class="n">8</text>
+<text x="401" y="609" class="a">lib/store.js</text>
+<text x="401" y="632" class="k">appendAudit() 追加记录，write() 写回整个账本</text>
+<rect x="810" y="207" width="358" height="184" rx="10" fill="#fff0de" stroke="#dd722c"/>
+<text x="828" y="237" class="h">lib/invoice.js</text>
+<text x="828" y="265" class="o">render() → computeInvoiceFigures()</text>
+<text x="828" y="294" class="k">对原价计税，缺少 gstRate 时用 18%</text>
+<text x="828" y="319" class="k">百分比券按含税金额计算，忽略封顶</text>
+<text x="828" y="344" class="k">不调用 lib/pricing.js 或 lib/tax.js</text>
+<text x="828" y="369" class="o">总额差至少 0.01 卢比时显示提示</text>
+<path d="M990 423V393" stroke="#087d78" stroke-width="2" fill="none" marker-end="url(#tip)"/>
+<rect x="810" y="423" width="358" height="102" rx="10" fill="#fff" stroke="#ccdae4"/>
+<text x="828" y="452" class="h">lib/reports.js</text>
+<text x="828" y="478" class="k">getGstReconciliation() 调用上方发票算法</text>
+<text x="828" y="503" class="k">跳过已取消订单，核对总额和税额</text>
+<rect x="810" y="547" width="358" height="101" rx="10" fill="#e7eef6" stroke="#ccdae4"/>
+<text x="828" y="575" class="h">订单 #1002   /   按源码手算</text>
+<text x="828" y="602" class="k">账本 963.90   →   打印 1,083.24</text>
+<text x="828" y="628" class="o">发票高出 119.34 卢比</text>
+<path d="M554 648V683" stroke="#087d78" stroke-width="2" fill="none" marker-end="url(#tip)"/>
+<rect x="32" y="685" width="1136" height="88" rx="10" fill="#dff3ef" stroke="#88c6bc"/>
+<text x="52" y="721" class="h">data/db.json</text>
+<text x="52" y="749" class="a">lib/store.js   ·   read() / write()</text>
+<text x="350" y="720" class="h">商品库存、订单明细与汇总金额、顾客余额、还款记录、审计记录、编号计数器</text>
+<text x="350" y="749" class="k">写入成功后返回 HTTP 201 和订单数据。订单保留 HSN，未保存逐行税额和折扣分摊。</text>
+</svg>
