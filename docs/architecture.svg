@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger • Order placement and invoice printing</title>
+<desc id="desc">Follow the numbered checkout sequence from browser to JSON. A separate GET request reads a saved order and recalculates the invoice.</desc>
+<defs>
+<style>
+text{font:15px sans-serif;fill:#253b52}.head{font:bold 19px sans-serif}.label{font:bold 13px sans-serif;letter-spacing:1.4px;fill:#326475}.name{font:bold 16px monospace}.card{fill:white;stroke:#c3d4de}.step{fill:#006d68}.num{fill:white;font:bold 15px sans-serif;text-anchor:middle}.arrow{fill:none;stroke:#006d68;stroke-width:2;marker-end:url(#a)}.print{fill:none;stroke:#ad4918;stroke-width:2;stroke-dasharray:6 4;marker-end:url(#p)}
+</style>
+<marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#006d68"/></marker>
+<marker id="p" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#ad4918"/></marker>
+</defs>
+<rect width="1200" height="800" fill="#f3f7fa"/>
+<text x="36" y="48" style="font:bold 30px sans-serif">ShopLedger</text>
+<text x="236" y="46" class="head">Checkout and invoice printing</text>
+<circle cx="751" cy="40" r="13" class="step"/><text x="751" y="45" class="num">1</text><text x="773" y="45">Order sequence</text>
+<path class="print" d="M903 40h36"/><text x="949" y="45">Print</text><rect x="1010" y="29" width="22" height="22" rx="4" fill="#ffecda" stroke="#ad4918"/><text x="1043" y="45">Ticket module</text>
+<rect class="card" x="36" y="82" width="310" height="98" rx="10"/>
+<circle class="step" cx="63" cy="111" r="16"/><text class="num" x="63" y="116">1</text>
+<text class="head" x="90" y="117">Browser • public/</text>
+<text x="56" y="143">index.html · js/app.js · css/style.css</text><text x="56" y="165">POST /api/orders</text>
+<path class="arrow" d="M346 131H399"/>
+<rect class="card" x="402" y="82" width="383" height="98" rx="10"/>
+<circle class="step" cx="430" cy="111" r="16"/><text class="num" x="430" y="116">2</text>
+<text class="head" x="457" y="117">server.js • Express</text><text x="422" y="143">Serve public/ · parse JSON · mount /api</text><text x="422" y="165">GET /orders/:id/invoice</text>
+<rect x="831" y="82" width="333" height="98" rx="10" fill="#e4edf6"/>
+<text class="name" x="851" y="112">config.js</text><text x="851" y="140">Port · shop details · inventory settings</text><text x="851" y="163">HSN slabs · default rate · coupons</text>
+<path class="arrow" d="M540 180V233"/>
+<text class="label" x="36" y="219">ROUTERS  /  routes/</text>
+<g class="card"><rect x="36" y="236" width="258" height="78" rx="9"/><rect x="310" y="236" width="307" height="78" rx="9" style="stroke:#006d68;fill:#e1f5f1"/><rect x="633" y="236" width="234" height="78" rx="9"/><rect x="883" y="236" width="281" height="78" rx="9"/></g>
+<text class="name" x="54" y="265">products.js</text><text x="54" y="291">Catalog and active coupons</text>
+<circle class="step" cx="338" cy="262" r="16"/><text class="num" x="338" y="267">3</text>
+<text class="name" x="365" y="268">orders.js</text><text x="329" y="292">POST /orders · coordinate steps 4–8</text>
+<text class="name" x="650" y="265">customers.js</text><text x="650" y="291">Accounts and settlements</text>
+<text class="name" x="901" y="265">reports.js</text><text x="901" y="291">Dashboard · preview · export</text>
+<path class="arrow" d="M462 314V366"/>
+<text class="label" x="36" y="351">ORDER SEQUENCE  /  lib/</text>
+<rect class="card" x="36" y="369" width="716" height="343" rx="12"/>
+<path d="M73 400V674" stroke="#9acac5" stroke-width="3"/>
+<g class="step"><circle cx="73" cy="401" r="17"/><circle cx="73" cy="464" r="17"/><circle cx="73" cy="545" r="17"/><circle cx="73" cy="609" r="17"/><circle cx="73" cy="675" r="17"/></g>
+<g class="num"><text class="num" x="73" y="406">4</text><text class="num" x="73" y="469">5</text><text class="num" x="73" y="550">6</text><text class="num" x="73" y="614">7</text><text class="num" x="73" y="680">8</text></g>
+<text class="name" x="109" y="398">store.js · inventory.js</text><text x="109" y="420">read() loads the database. find() resolves products and check() verifies stock.</text>
+<text class="name" x="109" y="459">pricing.js · coupons.js · tax.js</text><text x="109" y="482">subtotal() → normalizeCode() → validate() → computeTotals()</text><text x="109" y="504">Allocate the discount, then apply getRateForItem() to each discounted line.</text>
+<text class="name" x="109" y="542">ledger.js</text><text x="109" y="565">Khata only · chargeOrderToKhata() checks credit and updates the balance.</text>
+<text class="name" x="109" y="607">inventory.js · orders.js · dates.js</text><text x="109" y="630">reserve() deducts stock. add() assigns an ID and uses today() for the date.</text>
+<text class="name" x="109" y="672">store.js</text><text x="109" y="695">appendAudit() → write() → HTTP 201 with the saved order</text>
+<path class="arrow" d="M394 712V731"/>
+<rect x="36" y="734" width="716" height="48" rx="8" fill="#153850"/>
+<text class="name" x="57" y="764" style="fill:white">data/db.json</text><text x="202" y="764" style="fill:white">Products · orders · customers · settlements · audit log · counters</text>
+<path class="print" d="M766 180V213H875V332H971V366"/>
+<rect class="card" x="790" y="369" width="374" height="95" rx="10"/>
+<text class="label" x="810" y="396">PRINT REQUEST  /  server.js</text>
+<text x="810" y="424">lib/store.js → read() loads data/db.json</text><text x="810" y="447">lib/orders.js → get() finds the saved order</text>
+<path class="print" d="M971 464V490"/>
+<rect x="790" y="493" width="374" height="146" rx="10" fill="#ffecda" stroke="#ad4918" stroke-width="2"/>
+<text class="head" x="810" y="524" style="fill:#903708">lib/invoice.js</text>
+<text class="name" x="810" y="551">render() → computeInvoiceFigures()</text>
+<text x="810" y="573">Apply the saved order discount before tax.</text>
+<text x="810" y="590">Use checkout coupon rules if none was saved.</text>
+<text x="810" y="607">Get each item's GST rate from lib/tax.js.</text>
+<text x="810" y="624">Return printable HTML to the browser.</text>
+<path d="M971 684V641" fill="none" stroke="#547186" stroke-width="2"/><path d="M965 650L971 641 977 650" stroke="#547186" stroke-width="2" fill="none"/>
+<rect class="card" x="790" y="684" width="374" height="98" rx="10"/>
+<text class="name" x="810" y="711">lib/reports.js</text><text x="810" y="738">getGstReconciliation() compares invoice</text><text x="810" y="761">tax and total against saved amounts.</text>
+</svg>
