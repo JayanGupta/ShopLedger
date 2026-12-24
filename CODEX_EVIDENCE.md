@@ -24,5 +24,7 @@ npm start
 By default, the app listens at `http://localhost:3000`. To run the regression tests:
 
 ```sh
-node --test
+npm test
 ```
+
+This runs Node's built-in `node --test` runner.
