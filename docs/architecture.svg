@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger architecture and order placement flow</title>
+  <desc id="desc">Architecture map of the ShopLedger browser UI, Express server, routers, library modules, configuration and JSON datastore, with a numbered order placement sequence.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#516273"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #172b3a; }
+      .title { font-size: 24px; font-weight: 700; }
+      .subtitle { font-size: 13px; fill: #526576; }
+      .section { font-size: 16px; font-weight: 700; }
+      .head { font-size: 14px; font-weight: 700; }
+      .body { font-size: 12px; }
+      .tiny { font-size: 12px; }
+      .box { fill: #f7fafc; stroke: #7890a3; stroke-width: 1.4; rx: 9; }
+      .panel { fill: #f4f7fa; stroke: #b4c1cc; stroke-width: 1.2; rx: 12; }
+      .ticket { fill: #fff2d9; stroke: #c68118; stroke-width: 1.8; rx: 8; }
+      .flow { fill: #eef5fb; stroke: #6083a0; stroke-width: 1.3; rx: 8; }
+      .edge { fill: none; stroke: #516273; stroke-width: 1.8; marker-end: url(#arrow); }
+      .softedge { fill: none; stroke: #8193a2; stroke-width: 1.4; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="800" fill="#ffffff"/>
+  <text x="28" y="34" class="title">ShopLedger | application map</text>
+  <text x="28" y="55" class="subtitle">Node / Express POS, GST invoicing and Khata ledger · highlighted boxes are the current order-history and settlement ticket</text>
+
+  <!-- Runtime and persistence layer -->
+  <rect x="25" y="72" width="220" height="142" class="box"/>
+  <text x="42" y="98" class="head">Browser UI · public/</text>
+  <text x="42" y="121" class="body">index.html</text>
+  <text x="42" y="141" class="body">js/app.js · css/style.css</text>
+  <text x="42" y="170" class="body">Fetches /api routes</text>
+  <text x="42" y="190" class="body">Order desk · Khata · reports</text>
+
+  <rect x="300" y="72" width="245" height="142" class="box"/>
+  <text x="317" y="98" class="head">server.js</text>
+  <text x="317" y="121" class="body">Express + body-parser</text>
+  <text x="317" y="141" class="body">Serves public/; mounts routers at /api</text>
+  <text x="317" y="161" class="body">GET /orders/:id/invoice</text>
+  <text x="317" y="190" class="body">PORT environment variable</text>
+
+  <rect x="600" y="72" width="220" height="142" class="box"/>
+  <text x="617" y="98" class="head">config.js</text>
+  <text x="617" y="121" class="body">Shop and business settings</text>
+  <text x="617" y="141" class="body">Tax defaults and HSN slabs</text>
+  <text x="617" y="161" class="body">Coupons and discount limits</text>
+  <text x="617" y="190" class="body">Read by lib modules and reports</text>
+
+  <rect x="875" y="72" width="285" height="142" class="box"/>
+  <text x="892" y="98" class="head">data/db.json</text>
+  <text x="892" y="121" class="body">JSON datastore via lib/store.js</text>
+  <text x="892" y="141" class="body">products · customers · orders</text>
+  <text x="892" y="161" class="body">settlements · auditLog · counters</text>
+  <text x="892" y="190" class="body">Whole file read and written</text>
+
+  <path d="M245 143 H292" class="edge"/>
+  <path d="M600 143 H553" class="softedge"/>
+  <path d="M820 143 H867" class="softedge"/>
+
+  <!-- Routes and library modules -->
+  <rect x="25" y="250" width="350" height="306" class="panel"/>
+  <text x="43" y="277" class="section">HTTP routers · routes/</text>
+  <rect x="43" y="292" width="314" height="54" class="box"/>
+  <text x="57" y="314" class="head">products.js</text>
+  <text x="57" y="335" class="body">GET /products · GET /coupons</text>
+  <rect x="43" y="355" width="314" height="60" class="box"/>
+  <text x="57" y="378" class="head">orders.js</text>
+  <text x="57" y="399" class="body">GET/POST /orders · POST /orders/:id/cancel</text>
+  <rect x="43" y="424" width="314" height="60" class="ticket"/>
+  <text x="57" y="447" class="head">customers.js · TICKET</text>
+  <text x="57" y="468" class="body">GET /customers · POST /customers/:id/settle</text>
+  <rect x="43" y="493" width="314" height="48" class="box"/>
+  <text x="57" y="514" class="head">reports.js</text>
+  <text x="57" y="533" class="body">Dashboard · GST reconciliation · export</text>
+
+  <rect x="405" y="250" width="755" height="306" class="panel"/>
+  <text x="423" y="277" class="section">Business and data modules · lib/</text>
+
+  <rect x="423" y="292" width="350" height="45" class="box"/>
+  <text x="438" y="311" class="head">coupons.js</text>
+  <text x="438" y="329" class="body">normalizeCode · validate · calculateDiscount</text>
+  <rect x="423" y="344" width="350" height="45" class="ticket"/>
+  <text x="438" y="363" class="head">dates.js · TICKET</text>
+  <text x="438" y="381" class="body">today · normalizeDateKey · getFiscalYear</text>
+  <rect x="423" y="396" width="350" height="45" class="box"/>
+  <text x="438" y="415" class="head">inventory.js</text>
+  <text x="438" y="433" class="body">check · reserve · release · summarize</text>
+  <rect x="423" y="448" width="350" height="45" class="box"/>
+  <text x="438" y="467" class="head">invoice.js</text>
+  <text x="438" y="485" class="body">computeInvoiceFigures · render</text>
+  <rect x="423" y="500" width="350" height="45" class="ticket"/>
+  <text x="438" y="519" class="head">ledger.js · TICKET</text>
+  <text x="438" y="537" class="body">listCustomers · chargeOrderToKhata · recordSettlement</text>
+
+  <rect x="790" y="292" width="352" height="45" class="ticket"/>
+  <text x="805" y="311" class="head">orders.js · TICKET (list only)</text>
+  <text x="805" y="329" class="body">add · get · cancel · list</text>
+  <rect x="790" y="344" width="352" height="45" class="box"/>
+  <text x="805" y="363" class="head">pricing.js</text>
+  <text x="805" y="381" class="body">subtotal · discount · computeTotals</text>
+  <rect x="790" y="396" width="352" height="45" class="box"/>
+  <text x="805" y="415" class="head">reports.js</text>
+  <text x="805" y="433" class="body">getDashboardSummary · getGstReconciliation</text>
+  <rect x="790" y="448" width="352" height="45" class="box"/>
+  <text x="805" y="467" class="head">store.js</text>
+  <text x="805" y="485" class="body">read · appendAudit · write</text>
+  <rect x="790" y="500" width="352" height="45" class="box"/>
+  <text x="805" y="519" class="head">tax.js</text>
+  <text x="805" y="537" class="body">getRateForItem · getSlabPercent · splitCgstSgst</text>
+
+  <path d="M423 222 V238 H200 V244" class="softedge"/>
+  <path d="M375 402 H397" class="edge"/>
+  <path d="M1160 475 H1175 V224 H1050" class="softedge"/>
+  <text x="1012" y="237" class="tiny" fill="#526576">read/write</text>
+
+  <!-- Numbered order placement flow -->
+  <rect x="25" y="580" width="1135" height="190" class="panel"/>
+  <text x="43" y="607" class="section">Order placement · numbered request and save flow</text>
+
+  <rect x="43" y="624" width="174" height="126" class="flow"/>
+  <circle cx="62" cy="646" r="13" fill="#245d82"/><text x="58" y="651" font-size="13" fill="#ffffff" font-weight="700">1</text>
+  <text x="82" y="650" class="head">Request</text>
+  <text x="57" y="678" class="body">POST /api/orders</text>
+  <text x="57" y="697" class="body">routes/orders.js</text>
+  <text x="57" y="724" class="body">Check items present</text>
+
+  <rect x="230" y="624" width="174" height="126" class="flow"/>
+  <circle cx="249" cy="646" r="13" fill="#245d82"/><text x="245" y="651" font-size="13" fill="#ffffff" font-weight="700">2</text>
+  <text x="269" y="650" class="head">Load and resolve</text>
+  <text x="244" y="678" class="body">store.read(db)</text>
+  <text x="244" y="697" class="body">inventory.find()</text>
+  <text x="244" y="724" class="body">Build item lines</text>
+
+  <rect x="417" y="624" width="174" height="126" class="flow"/>
+  <circle cx="436" cy="646" r="13" fill="#245d82"/><text x="432" y="651" font-size="13" fill="#ffffff" font-weight="700">3</text>
+  <text x="456" y="650" class="head">Validate sale</text>
+  <text x="431" y="678" class="body">inventory.check()</text>
+  <text x="431" y="697" class="body">subtotal + coupon</text>
+  <text x="431" y="724" class="body">validate coupon</text>
+
+  <rect x="604" y="624" width="174" height="126" class="flow"/>
+  <circle cx="623" cy="646" r="13" fill="#245d82"/><text x="619" y="651" font-size="13" fill="#ffffff" font-weight="700">4</text>
+  <text x="643" y="650" class="head">Price and tax</text>
+  <text x="618" y="678" class="body">pricing.computeTotals()</text>
+  <text x="618" y="697" class="body">tax.getRateForItem()</text>
+  <text x="618" y="724" class="body">subtotal · tax · total</text>
+
+  <rect x="791" y="624" width="174" height="126" class="flow"/>
+  <circle cx="810" cy="646" r="13" fill="#245d82"/><text x="806" y="651" font-size="13" fill="#ffffff" font-weight="700">5</text>
+  <text x="830" y="650" class="head">Khata if selected</text>
+  <text x="805" y="678" class="body">ledger.chargeOrderToKhata()</text>
+  <text x="805" y="697" class="body">Check customer limit</text>
+  <text x="805" y="724" class="body">Skip for cash/UPI</text>
+
+  <rect x="978" y="624" width="164" height="126" class="flow"/>
+  <circle cx="997" cy="646" r="13" fill="#245d82"/><text x="993" y="651" font-size="13" fill="#ffffff" font-weight="700">6</text>
+  <text x="1017" y="650" class="head">Save and reply</text>
+  <text x="992" y="678" class="body">reserve · orders.add()</text>
+  <text x="992" y="697" class="body">appendAudit · write(db)</text>
+  <text x="992" y="724" class="body">201 order JSON</text>
+
+  <path d="M217 687 H224" class="edge"/>
+  <path d="M404 687 H411" class="edge"/>
+  <path d="M591 687 H598" class="edge"/>
+  <path d="M778 687 H785" class="edge"/>
+  <path d="M965 687 H972" class="edge"/>
+
+  <rect x="924" y="18" width="236" height="34" fill="#fff2d9" stroke="#c68118" stroke-width="1.4" rx="7"/>
+  <rect x="939" y="28" width="18" height="14" fill="#fff2d9" stroke="#c68118" stroke-width="1.6" rx="3"/>
+  <text x="966" y="41" class="tiny">Ticket modules</text>
+</svg>
