@@ -103,7 +103,7 @@ test('settlement string amounts add numerically and invalid amounts do not save'
   assert.equal(response.status, 201);
   assert.equal(response.data.customer.totalSettled, 1700);
   assert.equal(response.data.customer.balance, 732.01);
-  for (var amount of ['abc', 'Infinity', Infinity, 0, -1, null]) {
+  for (var amount of ['abc', 'Infinity', Infinity, 0, -1, null, true, {}]) {
     resetDb();
     var before = fs.readFileSync(testDb, 'utf8');
     var invalidResponse = await request('POST', '/api/customers/1/settle', { amount: amount });
