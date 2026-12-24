@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger architecture and order flow</title>
+  <desc id="desc">Architecture diagram of ShopLedger Node and Express point of sale, its routes and library modules, JSON data store, and numbered checkout flow.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#526579"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#172b3a;font-size:14px}
+      .title{font-size:25px;font-weight:700}.subtitle{font-size:14px;fill:#506477}
+      .box{fill:#f4f7fa;stroke:#7890a3;stroke-width:1.5;rx:10}
+      .focus{fill:#fff0d6;stroke:#c47711;stroke-width:2}
+      .head{font-size:16px;font-weight:700}.small{font-size:12px;fill:#40566a}
+      .arrow{fill:none;stroke:#526579;stroke-width:1.7;marker-end:url(#arrow)}
+      .flow{fill:none;stroke:#287b71;stroke-width:2.2;marker-end:url(#arrow)}
+      .num{fill:#287b71;stroke:#fff;stroke-width:1.5}.numtext{fill:#fff;font-weight:700;font-size:13px;text-anchor:middle}
+    </style>
+  </defs>
+  <rect width="1200" height="800" fill="#ffffff"/>
+  <text x="34" y="42" class="title">ShopLedger · architecture and order flow</text>
+  <text x="34" y="66" class="subtitle">Node / Express POS · Khata credit ledger · GST invoicing</text>
+
+  <!-- Browser -->
+  <rect class="box" x="35" y="104" width="220" height="126"/>
+  <text x="54" y="130" class="head">Browser UI · public/</text>
+  <text x="54" y="154">index.html · css/style.css</text>
+  <text x="54" y="176">js/app.js: updateCartPreview()</text>
+  <text x="54" y="197">Place order → POST /api/orders</text>
+  <text x="54" y="216" class="small">also loads products, Khata, reports</text>
+
+  <!-- Server and routes -->
+  <rect class="box" x="315" y="104" width="232" height="126"/>
+  <text x="334" y="130" class="head">server.js · Express</text>
+  <text x="334" y="154">static public/ · JSON body parser</text>
+  <text x="334" y="176">mounts routers at /api</text>
+  <text x="334" y="197">GET /orders/:id/invoice</text>
+  <text x="334" y="216" class="small">invoice.render(order)</text>
+  <path class="arrow" d="M255 165 H315"/>
+
+  <rect class="box" x="600" y="92" width="250" height="72"/>
+  <text x="620" y="118" class="head">routes/products.js</text>
+  <text x="620" y="143">GET products, coupons</text>
+  <rect class="box" x="600" y="176" width="250" height="72"/>
+  <text x="620" y="202" class="head">routes/orders.js</text>
+  <text x="620" y="227">GET/list · POST/create · cancel</text>
+  <rect class="box" x="600" y="260" width="250" height="72"/>
+  <text x="620" y="286" class="head">routes/customers.js</text>
+  <text x="620" y="311">GET customers · POST settle</text>
+  <rect class="box" x="600" y="344" width="250" height="72"/>
+  <text x="620" y="370" class="head">routes/reports.js</text>
+  <text x="620" y="395">dashboard · GST · pricing preview</text>
+  <path class="arrow" d="M547 150 H576 V128 H600"/>
+  <path class="arrow" d="M547 165 H600"/>
+  <path class="arrow" d="M547 180 H576 V296 H600"/>
+  <path class="arrow" d="M547 195 H576 V380 H600"/>
+
+  <!-- Library modules -->
+  <rect class="box" x="895" y="92" width="260" height="58"/>
+  <text x="914" y="117" class="head">lib/store.js</text><text x="914" y="139">read · write · appendAudit</text>
+  <rect class="box" x="895" y="162" width="260" height="58"/>
+  <text x="914" y="187" class="head">lib/orders.js</text><text x="914" y="209">add · get · cancel · list</text>
+  <rect class="box" x="895" y="232" width="260" height="58"/>
+  <text x="914" y="257" class="head">lib/inventory.js</text><text x="914" y="279">find · check · reserve · release</text>
+  <rect class="box" x="895" y="302" width="260" height="58"/>
+  <text x="914" y="327" class="head">lib/pricing.js</text><text x="914" y="349">subtotal · discount · computeTotals</text>
+  <rect class="box" x="895" y="372" width="260" height="58"/>
+  <text x="914" y="397" class="head">lib/coupons.js</text><text x="914" y="419">normalizeCode · validate · calculateDiscount</text>
+  <rect class="box" x="895" y="442" width="260" height="58"/>
+  <text x="914" y="467" class="head">lib/ledger.js</text><text x="914" y="489">findCustomer · chargeOrderToKhata</text>
+  <rect class="box" x="895" y="512" width="260" height="58"/>
+  <text x="914" y="537" class="head">lib/tax.js</text><text x="914" y="559">getRateForItem · splitCgstSgst</text>
+  <rect class="box" x="895" y="582" width="260" height="58"/>
+  <text x="914" y="607" class="head">lib/reports.js</text><text x="914" y="629">dashboard summary · GST reconciliation</text>
+  <rect class="box focus" x="895" y="652" width="260" height="58"/>
+  <text x="914" y="677" class="head">lib/invoice.js</text><text x="914" y="699">computeInvoiceFigures · render</text>
+  <rect class="box" x="600" y="430" width="250" height="58"/>
+  <text x="620" y="455" class="head">lib/dates.js</text><text x="620" y="477">today · normalizeDateKey</text>
+  <path class="arrow" d="M850 129 H895"/><path class="arrow" d="M850 212 H895"/><path class="arrow" d="M850 212 H875 V261 H895"/>
+  <path class="arrow" d="M850 212 H870 V331 H895"/><path class="arrow" d="M850 212 H865 V401 H895"/>
+  <path class="arrow" d="M850 212 H860 V471 H895"/><path class="arrow" d="M850 212 H855 V541 H895"/>
+  <path class="arrow" d="M850 380 H875 V611 H895"/>
+  <path class="arrow" d="M547 204 H570 V681 H895"/>
+
+  <!-- Data and config -->
+  <rect class="box" x="35" y="280" width="220" height="96"/>
+  <text x="54" y="307" class="head">config.js</text>
+  <text x="54" y="331">port · shop · tax HSN slabs</text>
+  <text x="54" y="354">inventory settings · coupons</text>
+  <rect class="box" x="315" y="280" width="232" height="96"/>
+  <text x="334" y="307" class="head">data/db.json</text>
+  <text x="334" y="331">products · orders · customers</text>
+  <text x="334" y="354">settlements · auditLog · IDs</text>
+  <path class="arrow" d="M895 121 H872 V741 H430 V376"/>
+  <path class="arrow" d="M430 280 V230"/>
+  <path class="arrow" d="M255 327 H285 V450 H895"/>
+  <text x="45" y="420" class="small">Store uses synchronous JSON file reads/writes;</text>
+  <text x="45" y="438" class="small">order writes include stock, ledger, audit, order.</text>
+
+  <!-- Numbered flow -->
+  <rect x="35" y="470" width="815" height="240" rx="12" fill="#f6faf9" stroke="#8bb5ad" stroke-width="1.5"/>
+  <text x="55" y="498" class="head">Order placement · checkout flow</text>
+  <circle class="num" cx="70" cy="533" r="13"/><text class="numtext" x="70" y="538">1</text>
+  <text x="92" y="538">public/js/app.js sends cart, coupon, customer, payment mode</text>
+  <circle class="num" cx="70" cy="568" r="13"/><text class="numtext" x="70" y="573">2</text>
+  <text x="92" y="573">routes/orders.js reads DB, resolves IDs and quantity, checks stock</text>
+  <circle class="num" cx="70" cy="603" r="13"/><text class="numtext" x="70" y="608">3</text>
+  <text x="92" y="608">pricing.subtotal → coupons.validate → pricing.computeTotals</text>
+  <circle class="num" cx="70" cy="638" r="13"/><text class="numtext" x="70" y="643">4</text>
+  <text x="92" y="643">Optional ledger.chargeOrderToKhata; inventory.reserve</text>
+  <circle class="num" cx="70" cy="673" r="13"/><text class="numtext" x="70" y="678">5</text>
+  <text x="92" y="678">orders.add + store.appendAudit + store.write → order JSON response</text>
+  <text x="55" y="700" class="small">Checkout: coupon discounts pre-tax subtotal, apportioned by line; HSN slab tax on discounted taxable value.</text>
+
+  <!-- Legend -->
+  <rect x="600" y="724" width="20" height="16" class="focus"/>
+  <text x="630" y="738" class="small">Highlighted ticket module: lib/invoice.js</text>
+  <line x1="600" y1="758" x2="625" y2="758" class="flow"/>
+  <text x="635" y="763" class="small">Numbered checkout path · invoice independently recalculates figures</text>
+  <text x="600" y="786" class="small">Invoice fallback: config.tax.defaultRate; percent coupon uses subtotal + tax.</text>
+</svg>
