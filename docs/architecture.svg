@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger architecture and ticket 2 order flow</title>
+<desc id="desc">Architecture of ShopLedger with ticket 2 modules highlighted and a numbered order placement flow.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#334155"/></marker></defs>
+<style>
+text{font-family:Arial,sans-serif;fill:#142033}.title{font-size:23px;font-weight:700}.head{font-size:15px;font-weight:700}.body{font-size:13px}.small{font-size:12px}.box{fill:#f8fafc;stroke:#64748b;stroke-width:1.4}.ticket{fill:#fff2d8;stroke:#c2410c;stroke-width:2.2}.arrow{stroke:#334155;stroke-width:1.5;fill:none;marker-end:url(#arrow)}
+</style>
+<text x="24" y="34" class="title">ShopLedger architecture · ticket 2 highlighted</text>
+<!-- entry points -->
+<rect x="24" y="53" width="235" height="120" rx="8" class="box"/>
+<text x="42" y="78" class="head">Browser UI · public/</text><text x="42" y="101" class="body">index.html · css/style.css</text><text x="42" y="122" class="body">js/app.js</text><text x="42" y="146" class="small">loadOrders() · settle form</text>
+<rect x="284" y="53" width="220" height="120" rx="8" class="box"/>
+<text x="302" y="78" class="head">server.js</text><text x="302" y="101" class="body">Express · bodyParser.json()</text><text x="302" y="122" class="body">static public/ · mounts routers</text><text x="302" y="146" class="small">GET invoice → invoice.render()</text>
+<path d="M259 112H284" class="arrow"/>
+<rect x="530" y="53" width="300" height="57" rx="8" class="box"/><text x="548" y="77" class="head">routes/orders.js</text><text x="548" y="98" class="body">GET/POST orders · cancel</text>
+<rect x="850" y="53" width="326" height="57" rx="8" class="box"/><text x="868" y="77" class="head">routes/products.js</text><text x="868" y="98" class="body">GET products · coupons</text>
+<rect x="530" y="119" width="300" height="57" rx="8" class="ticket"/><text x="548" y="143" class="head">routes/customers.js · TICKET 2</text><text x="548" y="164" class="body">GET customers · POST settle</text>
+<rect x="850" y="119" width="326" height="57" rx="8" class="box"/><text x="868" y="143" class="head">routes/reports.js</text><text x="868" y="164" class="body">dashboard · GST recon · pricing preview · export</text>
+<path d="M504 93H530" class="arrow"/><path d="M504 145H530" class="arrow"/>
+<!-- modules -->
+<text x="24" y="205" class="head">lib/ business modules</text>
+<rect x="24" y="218" width="365" height="62" rx="7" class="box"/><text x="40" y="241" class="head">coupons.js</text><text x="40" y="263" class="body">normalizeCode · validate · calculateDiscount · listActive</text>
+<rect x="417" y="218" width="365" height="62" rx="7" class="ticket"/><text x="433" y="241" class="head">dates.js · TICKET 2</text><text x="433" y="263" class="body">today · normalizeDateKey · getFiscalYear</text>
+<rect x="810" y="218" width="366" height="62" rx="7" class="box"/><text x="826" y="241" class="head">inventory.js</text><text x="826" y="263" class="body">find · check · reserve · release · summarize</text>
+<rect x="24" y="291" width="365" height="62" rx="7" class="box"/><text x="40" y="314" class="head">invoice.js</text><text x="40" y="336" class="body">computeInvoiceFigures · render</text>
+<rect x="417" y="291" width="365" height="62" rx="7" class="ticket"/><text x="433" y="314" class="head">ledger.js · TICKET 2</text><text x="433" y="336" class="body">listCustomers · chargeOrderToKhata · recordSettlement · reverseOrderDebit</text>
+<rect x="810" y="291" width="366" height="62" rx="7" class="ticket"/><text x="826" y="314" class="head">orders.js · TICKET 2 (list only)</text><text x="826" y="336" class="body">add · get · cancel · list</text>
+<rect x="24" y="364" width="365" height="62" rx="7" class="box"/><text x="40" y="387" class="head">pricing.js</text><text x="40" y="409" class="body">subtotal · discount · computeTotals</text>
+<rect x="417" y="364" width="365" height="62" rx="7" class="box"/><text x="433" y="387" class="head">reports.js</text><text x="433" y="409" class="body">getDashboardSummary · getGstReconciliation</text>
+<rect x="810" y="364" width="366" height="62" rx="7" class="box"/><text x="826" y="387" class="head">store.js</text><text x="826" y="409" class="body">read · write · appendAudit</text>
+<rect x="24" y="437" width="365" height="62" rx="7" class="box"/><text x="40" y="460" class="head">tax.js</text><text x="40" y="482" class="body">getRateForItem · getSlabPercent · splitCgstSgst</text>
+<rect x="417" y="437" width="365" height="62" rx="7" class="box"/><text x="433" y="460" class="head">config.js</text><text x="433" y="482" class="body">port · shop · tax · inventory · coupons</text>
+<rect x="810" y="437" width="366" height="62" rx="7" class="box"/><text x="826" y="460" class="head">data/db.json</text><text x="826" y="482" class="body">products · orders · customers · settlements · auditLog</text>
+<path d="M680 176V218" class="arrow"/><path d="M680 176V291" class="arrow"/><path d="M980 110V291" class="arrow"/><path d="M680 176V364" class="arrow"/>
+<!-- ticket note -->
+<rect x="24" y="514" width="1152" height="47" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.4"/>
+<text x="42" y="535" class="head">Ticket 2 focus</text><text x="170" y="535" class="body">orders.list() compares DD/MM/YYYY strings for sorting and date filters; settlement receives the amount as a UI string.</text><text x="42" y="553" class="small">Highlighted modules: routes/customers.js · lib/orders.js list() · lib/dates.js · lib/ledger.js</text>
+<!-- order flow -->
+<rect x="24" y="576" width="1152" height="198" rx="9" fill="#eef2f7" stroke="#94a3b8" stroke-width="1.3"/>
+<text x="42" y="603" class="head">Numbered order placement flow</text>
+<text x="42" y="630" class="body">1 · public/js/app.js sends POST /api/orders with items, customer, paymentMode, and coupon.</text>
+<text x="42" y="654" class="body">2 · routes/orders.js calls store.read(), inventory.find(), and inventory.check() to resolve items and stock.</text>
+<text x="42" y="678" class="body">3 · pricing.subtotal(), coupons.normalizeCode()/validate(), then pricing.computeTotals() calculate discount and HSN GST.</text>
+<text x="42" y="702" class="body">4 · For Khata, ledger.findCustomer()/chargeOrderToKhata() validate and update the customer balance.</text>
+<text x="42" y="726" class="body">5 · inventory.reserve() updates stock; orders.add() appends the order and assigns its ID/date.</text>
+<text x="42" y="750" class="body">6 · store.appendAudit() and store.write() save order, inventory, ledger, and audit changes to data/db.json; response is 201.</text>
+<rect x="980" y="584" width="178" height="27" rx="6" fill="#fff2d8" stroke="#c2410c" stroke-width="1.5"/><text x="992" y="603" class="small">Orange = ticket 2 scope</text>
+</svg>
