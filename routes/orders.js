@@ -31,8 +31,45 @@ router.post('/orders', function (req, res) {
   var body = req.body || {};
   var items = [];
 
-  if (!body.items || !body.items.length) {
+  if (!Array.isArray(body.items) || !body.items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
+  }
+  if (body.paymentMode != null && typeof body.paymentMode !== 'string') {
+    return res.status(400).json({ error: 'Payment mode must be cash, upi, or khata' });
+  }
+  if (body.status != null && typeof body.status !== 'string') {
+    return res.status(400).json({ error: 'Status must be completed or pending' });
+  }
+  if (body.customer != null && typeof body.customer !== 'string') {
+    return res.status(400).json({ error: 'Customer name must be text' });
+  }
+  if (body.coupon != null && typeof body.coupon !== 'string') {
+    return res.status(400).json({ error: 'Coupon code must be text' });
+  }
+
+  var paymentMode = body.paymentMode == null ? 'cash' : body.paymentMode.toLowerCase();
+  var status = body.status == null ? 'completed' : body.status.toLowerCase();
+  if (['cash', 'upi', 'khata'].indexOf(paymentMode) === -1) {
+    return res.status(400).json({ error: 'Payment mode must be cash, upi, or khata' });
+  }
+  if (['completed', 'pending'].indexOf(status) === -1) {
+    return res.status(400).json({ error: 'Status must be completed or pending' });
+  }
+  if (body.customerId != null && (!Number.isInteger(body.customerId) || body.customerId <= 0)) {
+    return res.status(400).json({ error: 'Customer ID must be a valid customer number' });
+  }
+  var customerId = body.customerId == null ? null : body.customerId;
+  var knownCustomer = customerId ? ledger.findCustomer(db, customerId) : null;
+  if (customerId && !knownCustomer) {
+    return res.status(400).json({ error: 'Customer account not found' });
+  }
+
+  for (var checkIndex = 0; checkIndex < body.items.length; checkIndex++) {
+    var requestedItem = body.items[checkIndex];
+    if (!requestedItem || typeof requestedItem !== 'object' ||
+        typeof requestedItem.qty !== 'number' || !Number.isInteger(requestedItem.qty) || requestedItem.qty <= 0) {
+      return res.status(400).json({ error: 'Each quantity must be a positive whole number' });
+    }
   }
 
   for (var i = 0; i < body.items.length; i++) {
@@ -40,8 +77,7 @@ router.post('/orders', function (req, res) {
     if (!p) {
       return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
     }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
+    var q = body.items[i].qty;
 
     // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
     items.push({
@@ -69,15 +105,10 @@ router.post('/orders', function (req, res) {
   }
 
   var totals = pricing.computeTotals(items, rawCoupon);
-  var paymentMode = (body.paymentMode || 'cash').toLowerCase();
   var customerName = (body.customer || '').trim() || 'Walk-in';
-  var customerId = body.customerId ? Number(body.customerId) : null;
 
-  if (customerId) {
-    var custObj = ledger.findCustomer(db, customerId);
-    if (custObj) {
-      customerName = custObj.name;
-    }
+  if (knownCustomer) {
+    customerName = knownCustomer.name;
   }
 
   if (paymentMode === 'khata') {
@@ -96,7 +127,7 @@ router.post('/orders', function (req, res) {
     customer: customerName,
     customerId: customerId,
     paymentMode: paymentMode,
-    status: body.status || 'completed',
+    status: status,
     items: items,
     coupon: rawCoupon,
     subtotal: totals.subtotal,
