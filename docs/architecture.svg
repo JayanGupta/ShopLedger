@@ -1,0 +1,65 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<title>ShopLedger architecture and order placement</title>
+<style>text{font:15px sans-serif;fill:#19364c}.file{font:bold 16px monospace}.title{font:bold 30px sans-serif}.num{font:bold 15px sans-serif;fill:white;text-anchor:middle}.label{font:bold 13px sans-serif;letter-spacing:2px}</style>
+<rect width="1200" height="800" fill="#f0f5f9"/>
+<text x="32" y="44" class="title">ShopLedger / From cart to ledger</text>
+<circle cx="796" cy="36" r="13" fill="#08766b"/><text x="796" y="41" class="num">1</text><text x="819" y="41">Order sequence</text>
+<rect x="974" y="25" width="22" height="22" rx="4" fill="#ffead4" stroke="#ba5815"/><text x="1006" y="41">Invoice ticket</text>
+<text class="label" x="32" y="82">CHECKOUT</text><text class="label" x="750" y="82">OTHER ROUTERS AND PRINTING</text>
+<path d="M63 120V726M710 200H730V590M730 132H750M730 210H750M730 290H750M730 590H750M956 385V510" stroke="#638998" stroke-width="2" fill="none"/>
+<rect x="32" y="96" width="678" height="64" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="94" y="122" class="file">public/ · Browser UI</text>
+<text x="94" y="145" class="body">js/app.js sends POST /api/orders with items, customer, payment and coupon.</text><circle cx="63" cy="128" r="16" fill="#08766b"/><text class="num" x="63" y="133">1</text>
+<rect x="32" y="171" width="678" height="64" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="94" y="197" class="file">server.js</text>
+<text x="94" y="220" class="body">Express serves public/, parses JSON and mounts four routers at /api.</text><circle cx="63" cy="203" r="16" fill="#08766b"/><text class="num" x="63" y="208">2</text>
+<rect x="32" y="246" width="678" height="64" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="94" y="272" class="file">routes/orders.js</text>
+<text x="94" y="295" class="body">lib/store.js → read() loads data/db.json before validation.</text><circle cx="63" cy="278" r="16" fill="#08766b"/><text class="num" x="63" y="283">3</text>
+<rect x="32" y="321" width="678" height="64" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="94" y="347" class="file">lib/inventory.js</text>
+<text x="94" y="370" class="body">find() resolves catalog prices and HSN codes. check() tests sellable stock.</text><circle cx="63" cy="353" r="16" fill="#08766b"/><text class="num" x="63" y="358">4</text>
+<rect x="32" y="396" width="678" height="87" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="94" y="422" class="file">lib/pricing.js + lib/coupons.js + lib/tax.js</text>
+<text x="94" y="445" class="body">subtotal() → normalizeCode() → validate() if supplied → computeTotals()</text>
+<text x="94" y="468" class="body">calculateDiscount() → allocate by line → getRateForItem() → splitCgstSgst()</text><circle cx="63" cy="428" r="16" fill="#08766b"/><text class="num" x="63" y="433">5</text>
+<rect x="32" y="494" width="678" height="64" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="94" y="520" class="file">lib/ledger.js</text>
+<text x="94" y="543" class="body">findCustomer() for an ID · chargeOrderToKhata() checks credit for Khata.</text><circle cx="63" cy="526" r="16" fill="#08766b"/><text class="num" x="63" y="531">6</text>
+<rect x="32" y="569" width="678" height="64" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="94" y="595" class="file">lib/inventory.js + lib/orders.js + lib/dates.js</text>
+<text x="94" y="618" class="body">reserve() deducts stock. add() assigns an ID and dates the order with today().</text><circle cx="63" cy="601" r="16" fill="#08766b"/><text class="num" x="63" y="606">7</text>
+<rect x="32" y="644" width="678" height="64" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="94" y="670" class="file">lib/store.js</text>
+<text x="94" y="693" class="body">appendAudit() records ORDER_CREATED. write() saves before HTTP 201.</text><circle cx="63" cy="676" r="16" fill="#08766b"/><text class="num" x="63" y="681">8</text>
+<rect x="32" y="721" width="678" height="66" rx="10" fill="#d9f3ec" stroke="#c7d6e0"/>
+<text x="52" y="747" class="file">data/db.json</text>
+<text x="52" y="770" class="body">Products, orders, customers, settlements, ID counters and up to 100 audit entries</text>
+<rect x="750" y="96" width="420" height="68" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="770" y="122" class="file">routes/products.js</text>
+<text x="770" y="145" class="body">Catalog, available stock, GST and active coupons</text>
+<rect x="750" y="176" width="420" height="68" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="770" y="202" class="file">routes/customers.js</text>
+<text x="770" y="225" class="body">Balances and settlements via lib/ledger.js</text>
+<rect x="750" y="256" width="420" height="94" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="770" y="282" class="file">routes/reports.js</text>
+<text x="770" y="305" class="body">Pricing preview via lib/pricing.js and lib/coupons.js</text>
+<text x="770" y="328" class="body">Admin export, dashboard and GST reconciliation</text>
+<rect x="750" y="367" width="420" height="100" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="770" y="393" class="file">lib/reports.js</text>
+<text x="770" y="416" class="body">getDashboardSummary() → getGstReconciliation()</text>
+<text x="770" y="439" class="body">Compares saved tax and total with invoice figures.</text>
+<path d="M948 485L956 496L964 485Z" fill="#638998"/>
+<rect x="750" y="498" width="420" height="161" rx="10" fill="#ffead4" stroke="#ba5815"/>
+<text x="770" y="524" class="file">lib/invoice.js</text>
+<text x="770" y="547" class="body">GET /orders/:id/invoice in server.js</text>
+<text x="770" y="570" class="body">store.read() → orders.get() → invoice.render()</text>
+<text x="770" y="593" class="body">computeInvoiceFigures() taxes gross amounts</text>
+<text x="770" y="616" class="body">using gstRate or the default, then applies coupons.</text>
+<text x="770" y="639" class="body">render() flags a difference in the grand total.</text>
+<rect x="750" y="678" width="420" height="109" rx="10" fill="white" stroke="#c7d6e0"/>
+<text x="770" y="704" class="file">config.js</text>
+<text x="770" y="727" class="body">Shared settings for server, shop and inventory</text>
+<text x="770" y="750" class="body">HSN slabs, default GST rate and coupon rules</text>
+<text x="770" y="773" class="body">Admin export key</text>
+</svg>
