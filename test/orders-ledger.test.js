@@ -135,3 +135,27 @@ test('recordSettlement totals 0.1 and 0.2 as exactly 0.3', () => {
   assert.equal(ledger.recordSettlement(db, customer.id, 0.2).ok, true);
   assert.equal(customer.totalSettled, 0.3);
 });
+
+test('same-day orders sort by descending numeric ID', () => {
+  const db = { orders: [9, 100, 20].map(id => ({ id, date: '15/03/2022' })) };
+
+  assert.deepEqual(orders.list(db).map(order => order.id), [100, 20, 9]);
+});
+
+for (const amount of [0.004, '1.005', '1.230']) {
+  test('rejects ' + JSON.stringify(amount) + ' without changing the ledger', () => {
+    const db = customerDb();
+
+    assert.equal(ledger.recordSettlement(db, 1, amount).ok, false);
+    assert.deepEqual(db, customerDb());
+  });
+}
+
+test('accepts one or two decimal places as numbers and strings', () => {
+  for (const amount of [0.1, '0.1', 0.29, '0.29', 1234.56, '1234.56']) {
+    const result = ledger.recordSettlement(customerDb(), 1, amount);
+
+    assert.equal(result.ok, true);
+    assert.equal(result.settlement.amount, Number(amount));
+  }
+});
