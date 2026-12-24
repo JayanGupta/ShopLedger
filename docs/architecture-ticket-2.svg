@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<title>ShopLedger architecture and order flow</title>
+<desc>Browser, Express server, four routers, ten library modules, configuration, JSON storage and order placement steps. Orange marks ticket scope.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect width="1200" height="800" fill="#f8fafc"/>
+<g font-family="Arial, sans-serif" font-size="14" fill="#172033">
+<text x="35" y="42" font-size="26" font-weight="bold">ShopLedger architecture</text>
+<text x="35" y="65" fill="#475569">Selected request and data paths; numbered steps show order placement.</text>
+<g fill="#fff" stroke="#94a3b8" stroke-width="1.5">
+<rect x="35" y="105" width="180" height="86" rx="8"/><rect x="265" y="105" width="200" height="86" rx="8"/>
+<rect x="510" y="96" width="205" height="158" rx="8"/><rect x="760" y="96" width="190" height="158" rx="8"/><rect x="995" y="105" width="170" height="86" rx="8"/>
+<rect x="35" y="310" width="1130" height="275" rx="8"/><rect x="35" y="620" width="1130" height="137" rx="8"/>
+</g>
+<text x="50" y="133" font-weight="bold">Browser UI</text><text x="50" y="157">public/index.html</text><text x="50" y="178">public/js/app.js</text>
+<text x="280" y="133" font-weight="bold">server.js</text><text x="280" y="157">Static UI + /api routers</text><text x="280" y="178">GET /orders/:id/invoice</text>
+<rect x="519" y="180" width="180" height="24" rx="4" fill="#fff1d6" stroke="#d97706"/>
+<text x="525" y="122" font-weight="bold">routes/</text><text x="525" y="147">products.js</text><text x="525" y="172">orders.js • POST /orders</text><text x="525" y="197">customers.js</text><text x="525" y="222">reports.js</text>
+<text x="775" y="122" font-weight="bold">Shared settings</text><text x="775" y="149">config.js</text><text x="775" y="174">shop, GST, coupons,</text><text x="775" y="195">inventory, admin key</text>
+<text x="1010" y="133" font-weight="bold">data/db.json</text><text x="1010" y="157">Orders, products,</text><text x="1010" y="178">customers, audit</text>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arrow)"><path d="M215 148H265"/><path d="M465 148H510"/><path d="M610 254V310"/><path d="M1080 310V191"/><path d="M365 191V278H1030V310"/></g>
+<text x="50" y="337" font-weight="bold" font-size="17">lib/ • application logic</text>
+<g fill="#eff6ff" stroke="#93c5fd"><rect x="55" y="358" width="195" height="75" rx="6"/><rect x="270" y="358" width="195" height="75" rx="6"/><rect x="485" y="358" width="195" height="75" rx="6"/><rect x="700" y="358" width="195" height="75" rx="6"/><rect x="915" y="358" width="225" height="75" rx="6"/><rect x="270" y="460" width="195" height="75" rx="6"/><rect x="700" y="460" width="195" height="75" rx="6"/><rect x="915" y="460" width="225" height="75" rx="6"/></g>
+<g fill="#fff1d6" stroke="#d97706" stroke-width="2"><rect x="55" y="460" width="195" height="75" rx="6"/><rect x="485" y="460" width="195" height="75" rx="6"/><rect x="367" y="493" width="30" height="25" rx="4"/></g>
+<text x="68" y="384" font-weight="bold">inventory.js</text><text x="68" y="409">find, check, reserve</text>
+<text x="283" y="384" font-weight="bold">pricing.js</text><text x="283" y="409">subtotal, computeTotals</text>
+<text x="498" y="384" font-weight="bold">coupons.js</text><text x="498" y="409">validate, calculateDiscount</text>
+<text x="713" y="384" font-weight="bold">tax.js</text><text x="713" y="409">getRateForItem</text>
+<text x="928" y="384" font-weight="bold">store.js</text><text x="928" y="409">read, write, appendAudit</text>
+<text x="68" y="486" font-weight="bold">ledger.js</text><text x="68" y="511">recordSettlement</text>
+<text x="283" y="486" font-weight="bold">orders.js</text><text x="283" y="511">add, get,</text><text x="372" y="511">list</text><text x="405" y="511">cancel</text>
+<text x="498" y="486" font-weight="bold">dates.js</text><text x="498" y="511">today, normalizeDateKey</text>
+<text x="713" y="486" font-weight="bold">reports.js</text><text x="713" y="511">getDashboardSummary</text>
+<text x="928" y="486" font-weight="bold">invoice.js</text><text x="928" y="511">computeInvoiceFigures, render</text>
+<text x="55" y="650" font-weight="bold" font-size="17">Order placement</text>
+<text x="55" y="677">1  UI posts cart to /api/orders</text><text x="410" y="677">2  Read DB; resolve items and check stock</text><text x="835" y="677">3  Validate coupon; compute totals</text>
+<text x="55" y="706">4  Charge Khata if selected</text><text x="410" y="706">5  Deduct stock; add order and audit entry</text><text x="835" y="706">6  Write DB; return order (201)</text>
+<rect x="55" y="725" width="15" height="15" fill="#fff1d6" stroke="#d97706"/><text x="78" y="738">Ticket scope (only list in orders.js)</text><rect x="370" y="725" width="15" height="15" fill="#eff6ff" stroke="#93c5fd"/><text x="393" y="738">Other library module</text><text x="700" y="738" fill="#475569">Invoice is a separate GET.</text>
+</g></svg>
