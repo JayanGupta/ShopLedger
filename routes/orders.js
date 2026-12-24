@@ -31,17 +31,20 @@ router.post('/orders', function (req, res) {
   var body = req.body || {};
   var items = [];
 
-  if (!body.items || !body.items.length) {
+  if (!Array.isArray(body.items) || !body.items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
   }
 
   for (var i = 0; i < body.items.length; i++) {
-    var p = inventory.find(db.products, body.items[i].id);
+    var line = body.items[i];
+    if (!line || !Number.isSafeInteger(line.qty) || line.qty < 1) {
+      return res.status(400).json({ error: 'Each item quantity must be a positive integer' });
+    }
+    var p = inventory.find(db.products, line.id);
     if (!p) {
       return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
     }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
+    var q = line.qty;
 
     // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
     items.push({
