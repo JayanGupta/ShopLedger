@@ -113,3 +113,25 @@ test('capped mixed-slab invoice matches checkout per line and in the printed tot
   assert.match(html, /₹2275\.49/);
   assert.doesNotMatch(html, /Accountant Reconciliation Notice/);
 });
+
+
+test('reprints keep the saved discount after the coupon expires', () => {
+  const items = [
+    { id: 1, name: 'Rice', price: 500, qty: 2, hsn: '1006' }
+  ];
+  const order = { id: 1011, items, coupon: 'DIWALI20', discount: 200, total: 840 };
+
+  const checkout = pricing.computeTotals(items, order.coupon);
+  assert.equal(checkout.discount, 0);
+  assert.equal(checkout.total, 1050);
+
+  const figures = invoice.computeInvoiceFigures(order);
+  assert.equal(figures.discount, order.discount);
+  assert.equal(figures.tax, 40);
+  assert.equal(figures.total, order.total);
+
+  const html = invoice.render(order);
+  assert.match(html, /-₹200\.00/);
+  assert.match(html, /₹840\.00/);
+  assert.doesNotMatch(html, /Accountant Reconciliation Notice/);
+});
