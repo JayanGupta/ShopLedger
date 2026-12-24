@@ -41,7 +41,7 @@
   </g>
   <g aria-label="Library modules, configuration and storage">
     <text x="36" y="321" class="heading">Business logic and storage</text>
-    <rect x="36" y="335" width="230" height="59" rx="8" class="focus"/><text x="48" y="358" class="focus-title">lib/inventory.js</text><text x="48" y="378" class="detail">Sellable stock, deductions, release</text>
+    <rect x="36" y="335" width="230" height="59" rx="8" class="focus"/><text x="48" y="358" class="focus-title">lib/inventory.js</text><text x="48" y="378" class="detail">Sellable stock, deductions, returns</text>
     <rect x="284" y="335" width="230" height="59" rx="8" class="card"/><text x="296" y="358" class="name">lib/pricing.js</text><text x="296" y="378" class="detail">Checkout totals and line GST</text>
     <rect x="532" y="335" width="230" height="59" rx="8" class="card"/><text x="544" y="358" class="name">lib/coupons.js</text><text x="544" y="378" class="detail">Coupon validation and discounts</text>
     <rect x="284" y="406" width="230" height="59" rx="8" class="card"/><text x="296" y="429" class="name">lib/dates.js</text><text x="296" y="449" class="detail">Order dates and date conversion</text>
@@ -56,11 +56,11 @@
     <text x="48" y="429" class="name">lib/orders.js</text>
     <text x="48" y="447" class="detail">Order creation, lookup and listing</text>
     <rect x="45" y="451" width="212" height="18" rx="4" class="focus"/>
-    <text x="51" y="465" class="detail">cancel() · calls inventory.release()</text>
+    <text x="51" y="465" class="detail">cancel() → inventory.restoreStock()</text>
     <path class="wire" d="M647 541V550" marker-end="url(#arrow)"/>
   </g>
   <g aria-label="Cancellation and stock fields">
-    <rect x="36" y="630" width="726" height="93" rx="8" class="focus"/><text x="48" y="653" class="focus-title">Cancellation and stock</text><text x="48" y="673" class="detail">POST /api/orders/:id/cancel → orders.cancel() → inventory.release()</text><text x="48" y="690" class="detail">release() looks for productId and reduces reserved. Stored order lines carry id.</text><text x="48" y="707" class="detail">Checkout deducted stock. Cancellation does not add it back.</text>
+    <rect x="36" y="630" width="726" height="93" rx="8" class="focus"/><text x="48" y="653" class="focus-title">Cancellation and stock</text><text x="48" y="673" class="detail">POST /api/orders/:id/cancel → orders.cancel() → inventory.restoreStock()</text><text x="48" y="690" class="detail">Each line matches a product by id. Its qty is added back to stock.</text><text x="48" y="707" class="detail">Cancellation restores physical stock once. Reserved units stay unchanged.</text>
   </g>
   <g aria-label="Numbered order placement flow">
     <rect x="791" y="100" width="373" height="623" rx="11" fill="#eaf2fb" stroke="#b8cce0"/>
