@@ -55,10 +55,11 @@ npm start
 Open `http://localhost:3000`. Set `PORT` to use another port. Set `DB_FILE` to use a different JSON database file. For example:
 
 ```sh
+cp data/db.json /tmp/shopledger-test-db.json
 PORT=3100 DB_FILE=/tmp/shopledger-test-db.json npm start
 ```
 
-`ADMIN_KEY` controls `GET /api/admin/export`. When it is unset, that endpoint is disabled and returns 403. Set a private value in the process environment to enable it; do not put a real key in source control.
+`DB_FILE` must point to an existing writable JSON database file. `ADMIN_KEY` controls `GET /api/admin/export`. When it is unset, that endpoint is disabled and returns 403. Set a private value in the process environment to enable it; do not put a real key in source control.
 
 Run the automated tests with:
 
