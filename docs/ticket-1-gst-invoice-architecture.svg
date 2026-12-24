@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+<title id="title">Ticket 1 Architecture: GST and Coupon Invoice Reconciliation</title>
+<desc id="desc">Comparison of broken pre-fix invoice calculation versus unified pricing.computeTotals flow in lib/invoice.js.</desc>
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker>
+  <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#dc2626"/></marker>
+  <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#15803d"/></marker>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;fill:#0f172a}
+    .title{font-size:24px;font-weight:700}
+    .sub{font-size:13px;fill:#475569}
+    .sec{font-size:15px;font-weight:700}
+    .head{font-size:14px;font-weight:700}
+    .label{font-size:12px;fill:#334155}
+    .mono{font-family:Consolas,Menlo,monospace;font-size:11.5px;fill:#1e293b}
+    .panel-bad{fill:#fef2f2;stroke:#fca5a5;stroke-width:1.5}
+    .panel-good{fill:#f0fdf4;stroke:#86efac;stroke-width:1.5}
+    .box{fill:#ffffff;stroke:#94a3b8;stroke-width:1.5}
+    .box-good{fill:#ffffff;stroke:#16a34a;stroke-width:2}
+    .box-bad{fill:#ffffff;stroke:#dc2626;stroke-width:1.8}
+    .pill-bad{fill:#fee2e2;stroke:#f87171;stroke-width:1}
+    .pill-good{fill:#dcfce7;stroke:#4ade80;stroke-width:1}
+    .edge{fill:none;stroke:#475569;stroke-width:1.6;marker-end:url(#arrow)}
+    .edge-bad{fill:none;stroke:#dc2626;stroke-width:1.6;marker-end:url(#arrow-red)}
+    .edge-good{fill:none;stroke:#15803d;stroke-width:1.8;marker-end:url(#arrow-green)}
+  </style>
+</defs>
+
+<rect width="1200" height="720" fill="#f1f5f9"/>
+<text x="28" y="40" class="title">ShopLedger · Ticket 1 Architecture (GST &amp; Coupon Reconciliation)</text>
+<text x="28" y="62" class="sub">Unifying lib/invoice.js with lib/pricing.js so Accountant Invoices match Order Ledger totals (8/8 matched, Δ ₹0.00)</text>
+
+<!-- BEFORE SECTION -->
+<rect x="24" y="84" width="1152" height="196" rx="12" class="panel-bad"/>
+<text x="44" y="112" class="sec" fill="#991b1b">BEFORE FIX · Divergent Calculation Paths (7 / 8 Orders Mismatched, Δ ₹612.01)</text>
+
+<rect x="44" y="132" width="230" height="122" rx="8" class="box"/>
+<text x="58" y="156" class="head">Stored Order (db.json)</text>
+<text x="58" y="178" class="label">Items store hsn (not gstRate)</text>
+<text x="58" y="198" class="mono">#1002 SAVE10: ₹963.90 (₹45.90 GST)</text>
+<text x="58" y="216" class="mono">#1004 SAVE10: ₹2,194.50 (cap ₹150)</text>
+<text x="58" y="234" class="mono">#1001/#1007: 5% &amp; 12% HSN slabs</text>
+
+<rect x="330" y="132" width="370" height="122" rx="8" class="box-bad"/>
+<text x="346" y="156" class="head">lib/invoice.js · Old computeInvoiceFigures()</text>
+<text x="346" y="178" class="label">1. Ignored item.hsn → fell back to 18% defaultRate</text>
+<text x="346" y="198" class="label">2. Taxed gross items before coupon discount</text>
+<text x="346" y="218" class="label">3. Applied % coupon on (subtotal + tax)</text>
+<text x="346" y="238" class="label">4. Ignored coupon maxDiscount / minOrder / active</text>
+
+<rect x="760" y="132" width="396" height="122" rx="8" class="box-bad"/>
+<text x="776" y="156" class="head">lib/reports.js · getGstReconciliation()</text>
+<text x="776" y="178" class="mono">#1002 Invoice: ₹1,083.24 (₹183.60 GST) → Δ +₹119.34</text>
+<text x="776" y="198" class="mono">#1004 Discount: ₹264.32 (ignored ₹150 cap) → Δ +₹184.38</text>
+<text x="776" y="218" class="mono">#1001 &amp; #1007 taxed at 18% → Δ +₹42.90 / +₹103.40</text>
+<rect x="776" y="226" width="230" height="20" rx="4" class="pill-bad"/>
+<text x="784" y="240" class="mono" fill="#991b1b">7 Mismatches · Only #1008 matched</text>
+
+<path d="M274 193 H330" class="edge-bad"/>
+<path d="M700 193 H760" class="edge-bad"/>
+
+<!-- AFTER SECTION -->
+<rect x="24" y="302" width="1152" height="394" rx="12" class="panel-good"/>
+<text x="44" y="330" class="sec" fill="#166534">AFTER FIX · Single Source of Truth via lib/pricing.js (8 / 8 Orders Balanced, Δ ₹0.00)</text>
+
+<!-- Callers -->
+<rect x="44" y="356" width="240" height="90" rx="8" class="box"/>
+<text x="60" y="382" class="head">routes/orders.js</text>
+<text x="60" y="402" class="mono">POST /api/orders</text>
+<text x="60" y="422" class="label">Persists ledger subtotal, discount,</text>
+<text x="60" y="437" class="label">tax, total into data/db.json</text>
+
+<rect x="44" y="470" width="240" height="96" rx="8" class="box-good"/>
+<text x="60" y="496" class="head">lib/invoice.js (Updated)</text>
+<text x="60" y="516" class="mono">computeInvoiceFigures(order)</text>
+<text x="60" y="536" class="label">Delegates to pricing.computeTotals()</text>
+<text x="60" y="553" class="label">Maps sku, qty, price, HSN &amp; GST amt</text>
+
+<rect x="44" y="588" width="240" height="84" rx="8" class="box"/>
+<text x="60" y="614" class="head">routes/reports.js</text>
+<text x="60" y="634" class="mono">POST /api/pricing/preview</text>
+<text x="60" y="654" class="label">Live POS cart preview calculation</text>
+
+<!-- Shared Pricing Engine -->
+<rect x="356" y="410" width="320" height="196" rx="10" class="box-good"/>
+<text x="374" y="438" class="head">lib/pricing.js · computeTotals(items, code)</text>
+<text x="374" y="462" class="label">1. Computes gross subtotal</text>
+<text x="374" y="484" class="label">2. Validates &amp; caps coupon discount</text>
+<text x="374" y="506" class="label">3. Apportions discount proportionally</text>
+<text x="374" y="524" class="label">   across lines → post-discount taxable</text>
+<text x="374" y="546" class="label">4. Applies HSN GST slab per line item</text>
+<text x="374" y="568" class="label">5. Splits total GST into CGST + SGST</text>
+<text x="374" y="590" class="mono">Returns: subtotal, discount, taxable, tax, total</text>
+
+<!-- Dependencies of pricing.js -->
+<rect x="356" y="346" width="152" height="48" rx="7" class="box"/>
+<text x="370" y="368" class="head">lib/coupons.js</text>
+<text x="370" y="384" class="mono">minOrder · maxDiscount</text>
+
+<rect x="524" y="346" width="152" height="48" rx="7" class="box"/>
+<text x="538" y="368" class="head">lib/tax.js</text>
+<text x="538" y="384" class="mono">HSN 5% / 12% / 18%</text>
+
+<!-- Outputs & Reconciliation -->
+<rect x="752" y="356" width="404" height="90" rx="8" class="box"/>
+<text x="768" y="382" class="head">server.js · GET /orders/:id/invoice</text>
+<text x="768" y="402" class="mono">invoice.render(order)</text>
+<text x="768" y="422" class="label">Displays Gross Subtotal → Coupon Discount →</text>
+<text x="768" y="437" class="label">Taxable Value → CGST + SGST → Invoice Total</text>
+
+<rect x="752" y="472" width="404" height="196" rx="8" class="box-good"/>
+<text x="768" y="498" class="head">lib/reports.js · getGstReconciliation(db)</text>
+<text x="768" y="520" class="label">Compares stored Order Ledger vs. Invoice Figures:</text>
+<text x="768" y="544" class="mono">#1001: ₹676.90 (₹66.90 GST)   · Matched (Δ ₹0.00)</text>
+<text x="768" y="564" class="mono">#1002: ₹963.90 (₹45.90 GST)   · Matched (Δ ₹0.00)</text>
+<text x="768" y="584" class="mono">#1004: ₹2,194.50 (₹150 cap)   · Matched (Δ ₹0.00)</text>
+<text x="768" y="604" class="mono">#1007: ₹1,407.00 (₹127.00 GST)· Matched (Δ ₹0.00)</text>
+<rect x="768" y="622" width="320" height="28" rx="5" class="pill-good"/>
+<text x="780" y="640" class="mono" fill="#166534">8 / 8 Active Orders Balanced · Total Δ ₹0.00</text>
+
+<!-- Edges in AFTER section -->
+<path d="M284 401 H320 V475 H356" class="edge"/>
+<path d="M284 518 H356" class="edge-good"/>
+<path d="M284 630 H320 V565 H356" class="edge"/>
+<path d="M432 394 V410" class="edge"/>
+<path d="M600 394 V410" class="edge"/>
+<path d="M676 468 H714 V401 H752" class="edge-good"/>
+<path d="M676 530 H752" class="edge-good"/>
+</svg>
