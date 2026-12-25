@@ -1,0 +1,237 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="800" fill="#f8fafc"/>
+
+  <!-- Title -->
+  <text x="32" y="38" font-size="22" font-weight="700" fill="#0f172a">ShopLedger Architecture &amp; Order Placement Flow</text>
+  <text x="32" y="60" font-size="13" fill="#475569">Node / Express POS, Khata Credit Ledger &amp; GST Invoicing (verified against codebase)</text>
+
+  <!-- Legend -->
+  <g transform="translate(760, 18)">
+    <rect width="410" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="14" y="14" width="18" height="14" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="38" y="25" font-size="12" fill="#1e293b">Standard Module</text>
+
+    <rect x="155" y="14" width="18" height="14" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="179" y="25" font-size="12" font-weight="600" fill="#92400e">Ticket Focus Module</text>
+
+    <line x1="14" y1="41" x2="44" y2="41" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+    <text x="52" y="45" font-size="12" font-weight="600" fill="#1d4ed8">Numbered Order Placement Flow (POST /api/orders)</text>
+  </g>
+
+  <!-- Layer 1: Browser UI (public/) -->
+  <g transform="translate(32, 95)">
+    <rect width="190" height="150" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+    <text x="16" y="28" font-size="15" font-weight="700" fill="#0c4a6e">Browser UI (public/)</text>
+    <text x="16" y="52" font-size="12" fill="#0369a1">• index.html</text>
+    <text x="16" y="72" font-size="12" fill="#0369a1">• js/app.js</text>
+    <text x="16" y="92" font-size="12" fill="#0369a1">• css/style.css</text>
+    <text x="16" y="122" font-size="12" fill="#334155">POS, Orders, Khata,</text>
+    <text x="16" y="138" font-size="12" fill="#334155">Reports &amp; Invoice link</text>
+  </g>
+
+  <!-- Layer 2: server.js -->
+  <g transform="translate(265, 95)">
+    <rect width="200" height="150" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+    <text x="16" y="28" font-size="15" font-weight="700" fill="#0f172a">server.js</text>
+    <text x="16" y="52" font-size="12" fill="#334155">Express app + static</text>
+    <text x="16" y="72" font-size="12" fill="#334155">Mounts /api/* routers</text>
+    <text x="16" y="96" font-size="12" font-weight="600" fill="#0f172a">GET /orders/:id/invoice</text>
+    <text x="16" y="114" font-size="12" fill="#475569">→ orders.get()</text>
+    <text x="16" y="132" font-size="12" fill="#475569">→ invoice.render()</text>
+  </g>
+
+  <!-- Arrow: public/ -> server.js -->
+  <line x1="222" y1="150" x2="262" y2="150" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+  <circle cx="242" cy="133" r="11" fill="#2563eb"/>
+  <text x="242" y="137" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+
+  <!-- Layer 3: routes/ -->
+  <rect x="32" y="285" width="433" height="315" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="48" y="310" font-size="14" font-weight="700" fill="#334155">routes/ (Express Routers under /api)</text>
+
+  <!-- routes/products.js -->
+  <g transform="translate(48, 326)">
+    <rect width="190" height="115" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="12" y="24" font-size="14" font-weight="700" fill="#0f172a">routes/products.js</text>
+    <text x="12" y="46" font-size="12" fill="#334155">GET /products</text>
+    <text x="12" y="64" font-size="12" fill="#334155">GET /coupons</text>
+  </g>
+
+  <!-- routes/orders.js -->
+  <g transform="translate(256, 326)">
+    <rect width="193" height="115" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <text x="12" y="24" font-size="14" font-weight="700" fill="#0f172a">routes/orders.js</text>
+    <text x="12" y="46" font-size="12" fill="#334155">GET /orders, /orders/:id</text>
+    <text x="12" y="64" font-size="12" font-weight="600" fill="#1d4ed8">POST /orders</text>
+    <text x="12" y="82" font-size="12" fill="#334155">POST /orders/:id/cancel</text>
+  </g>
+
+  <!-- routes/customers.js (HIGHLIGHTED) -->
+  <g transform="translate(48, 460)">
+    <rect width="190" height="120" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="12" y="24" font-size="14" font-weight="700" fill="#92400e">routes/customers.js</text>
+    <text x="12" y="46" font-size="12" fill="#78350f">GET /customers</text>
+    <text x="12" y="64" font-size="12" font-weight="600" fill="#78350f">POST /customers/:id/settle</text>
+    <text x="12" y="84" font-size="12" fill="#92400e">→ ledger.recordSettlement()</text>
+  </g>
+
+  <!-- routes/reports.js -->
+  <g transform="translate(256, 460)">
+    <rect width="193" height="120" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="12" y="24" font-size="14" font-weight="700" fill="#0f172a">routes/reports.js</text>
+    <text x="12" y="46" font-size="12" fill="#334155">GET /reports/dashboard</text>
+    <text x="12" y="64" font-size="12" fill="#334155">GET /reports/gst-reconciliation</text>
+    <text x="12" y="82" font-size="12" fill="#334155">POST /pricing/preview</text>
+    <text x="12" y="100" font-size="12" fill="#334155">GET /admin/export</text>
+  </g>
+
+  <!-- Arrow: server.js -> routes/orders.js -->
+  <path d="M 365 245 L 365 323" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+  <circle cx="382" cy="272" r="11" fill="#2563eb"/>
+  <text x="382" y="276" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+
+  <!-- Layer 4: lib/ -->
+  <rect x="510" y="95" width="660" height="505" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="528" y="120" font-size="14" font-weight="700" fill="#334155">lib/ (Business Logic &amp; Persistence)</text>
+
+  <!-- lib/inventory.js (HIGHLIGHTED) -->
+  <g transform="translate(530, 140)">
+    <rect width="195" height="125" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="12" y="24" font-size="14" font-weight="700" fill="#92400e">lib/inventory.js</text>
+    <text x="12" y="46" font-size="12" fill="#78350f">find(), getSellableStock()</text>
+    <text x="12" y="64" font-size="12" font-weight="600" fill="#78350f">check(), reserve()</text>
+    <text x="12" y="82" font-size="12" fill="#78350f">release(), summarize()</text>
+  </g>
+
+  <!-- lib/pricing.js -->
+  <g transform="translate(745, 140)">
+    <rect width="195" height="125" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="12" y="24" font-size="14" font-weight="700" fill="#0f172a">lib/pricing.js</text>
+    <text x="12" y="46" font-size="12" fill="#334155">subtotal(), discount()</text>
+    <text x="12" y="64" font-size="12" font-weight="600" fill="#0f172a">computeTotals()</text>
+    <text x="12" y="82" font-size="12" fill="#475569">Proportional coupon +</text>
+    <text x="12" y="98" font-size="12" fill="#475569">HSN GST on taxable</text>
+  </g>
+
+  <!-- lib/coupons.js & lib/tax.js -->
+  <g transform="translate(960, 140)">
+    <rect width="190" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="12" y="22" font-size="13" font-weight="700" fill="#0f172a">lib/coupons.js</text>
+    <text x="12" y="42" font-size="12" fill="#334155">normalizeCode, validate</text>
+  </g>
+  <g transform="translate(960, 207)">
+    <rect width="190" height="58" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="12" y="22" font-size="13" font-weight="700" fill="#0f172a">lib/tax.js</text>
+    <text x="12" y="42" font-size="12" fill="#334155">getRateForItem, splitCgstSgst</text>
+  </g>
+
+  <!-- lib/ledger.js (HIGHLIGHTED) -->
+  <g transform="translate(530, 290)">
+    <rect width="195" height="130" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="12" y="24" font-size="14" font-weight="700" fill="#92400e">lib/ledger.js</text>
+    <text x="12" y="46" font-size="12" fill="#78350f">findCustomer(), listCustomers()</text>
+    <text x="12" y="64" font-size="12" font-weight="600" fill="#78350f">chargeOrderToKhata()</text>
+    <text x="12" y="82" font-size="12" fill="#78350f">reverseOrderDebit()</text>
+    <text x="12" y="100" font-size="12" font-weight="600" fill="#78350f">recordSettlement()</text>
+  </g>
+
+  <!-- lib/orders.js (HIGHLIGHTED) -->
+  <g transform="translate(745, 290)">
+    <rect width="195" height="130" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="12" y="24" font-size="14" font-weight="700" fill="#92400e">lib/orders.js</text>
+    <text x="12" y="46" font-size="12" font-weight="600" fill="#78350f">add(), get()</text>
+    <text x="12" y="64" font-size="12" font-weight="600" fill="#78350f">list() [filter &amp; sort]</text>
+    <text x="12" y="82" font-size="12" font-weight="600" fill="#78350f">cancel() [release &amp; reverse]</text>
+  </g>
+
+  <!-- lib/dates.js (HIGHLIGHTED) -->
+  <g transform="translate(960, 290)">
+    <rect width="190" height="130" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="12" y="24" font-size="14" font-weight="700" fill="#92400e">lib/dates.js</text>
+    <text x="12" y="46" font-size="12" fill="#78350f">today() [DD/MM/YYYY]</text>
+    <text x="12" y="64" font-size="12" fill="#78350f">normalizeDateKey()</text>
+    <text x="12" y="82" font-size="12" fill="#78350f">getFiscalYear()</text>
+  </g>
+
+  <!-- lib/store.js -->
+  <g transform="translate(530, 445)">
+    <rect width="195" height="130" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="12" y="24" font-size="14" font-weight="700" fill="#0f172a">lib/store.js</text>
+    <text x="12" y="46" font-size="12" fill="#334155">read(), write()</text>
+    <text x="12" y="64" font-size="12" fill="#334155">appendAudit()</text>
+    <text x="12" y="88" font-size="12" fill="#475569">Sync JSON file I/O</text>
+  </g>
+
+  <!-- lib/invoice.js (HIGHLIGHTED) -->
+  <g transform="translate(745, 445)">
+    <rect width="195" height="130" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="12" y="24" font-size="14" font-weight="700" fill="#92400e">lib/invoice.js</text>
+    <text x="12" y="46" font-size="12" font-weight="600" fill="#78350f">computeInvoiceFigures()</text>
+    <text x="12" y="64" font-size="12" fill="#78350f">render() [HTML]</text>
+    <text x="12" y="88" font-size="12" fill="#92400e">Uses config.tax.defaultRate</text>
+    <text x="12" y="104" font-size="12" fill="#92400e">&amp; post-tax coupon</text>
+  </g>
+
+  <!-- lib/reports.js -->
+  <g transform="translate(960, 445)">
+    <rect width="190" height="130" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="12" y="24" font-size="14" font-weight="700" fill="#0f172a">lib/reports.js</text>
+    <text x="12" y="46" font-size="12" fill="#334155">getDashboardSummary()</text>
+    <text x="12" y="64" font-size="12" fill="#334155">getGstReconciliation()</text>
+  </g>
+
+  <!-- Layer 5: config.js & data/db.json -->
+  <g transform="translate(32, 635)">
+    <rect width="433" height="130" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+    <text x="16" y="28" font-size="15" font-weight="700" fill="#0f172a">config.js</text>
+    <text x="16" y="50" font-size="12" fill="#334155">• port, adminKey, shop (GSTIN, address)</text>
+    <text x="16" y="70" font-size="12" fill="#334155">• tax.defaultRate (0.18), tax.hsnSlabs (5%, 12%, 18%)</text>
+    <text x="16" y="90" font-size="12" fill="#334155">• inventory (defaultReorderLevel, allowBackorder)</text>
+    <text x="16" y="110" font-size="12" fill="#334155">• coupons (SAVE10, FLAT50, WELCOME, WHOLESALE15, DIWALI20)</text>
+  </g>
+
+  <g transform="translate(510, 635)">
+    <rect width="660" height="130" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="18" y="28" font-size="15" font-weight="700" fill="#14532d">data/db.json (Single JSON File Store)</text>
+    <text x="18" y="52" font-size="12" fill="#166534">• products[] (id, sku, name, hsn, price, stock, reserved, reorderLevel)</text>
+    <text x="18" y="72" font-size="12" fill="#166534">• orders[] (id, date DD/MM/YYYY, customerId, paymentMode, status, items[], subtotal, discount, tax, total)</text>
+    <text x="18" y="92" font-size="12" fill="#166534">• customers[] (id, name, creditLimit, openingBalance, totalBilled, totalSettled, balance)</text>
+    <text x="18" y="112" font-size="12" fill="#166534">• settlements[] &amp; auditLog[] (max 100) &amp; nextOrderId / nextSettlementId</text>
+  </g>
+
+  <!-- Order Flow Arrows (3..7) -->
+  <!-- 3: routes/orders.js -> lib/inventory.js (check & reserve) -->
+  <path d="M 449 355 L 485 355 L 485 200 L 527 200" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-flow)"/>
+  <circle cx="485" cy="278" r="11" fill="#2563eb"/>
+  <text x="485" y="282" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+
+  <!-- 4: routes/orders.js -> lib/pricing.js (computeTotals) -->
+  <path d="M 449 370 L 495 370 L 495 110 L 842 110 L 842 137" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-flow)"/>
+  <circle cx="650" cy="110" r="11" fill="#2563eb"/>
+  <text x="650" y="114" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+
+  <!-- 5: routes/orders.js -> lib/ledger.js (chargeOrderToKhata if khata) -->
+  <path d="M 449 390 L 527 390" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-flow)"/>
+  <circle cx="488" cy="390" r="11" fill="#2563eb"/>
+  <text x="488" y="394" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+
+  <!-- 6: routes/orders.js -> lib/orders.js (orders.add) -->
+  <path d="M 449 405 L 502 405 L 502 432 L 842 432 L 842 423" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-flow)"/>
+  <circle cx="650" cy="432" r="11" fill="#2563eb"/>
+  <text x="650" y="436" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+
+  <!-- 7: lib/store.js -> data/db.json (appendAudit + write) -->
+  <path d="M 627 575 L 627 632" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-flow)"/>
+  <circle cx="645" cy="604" r="11" fill="#2563eb"/>
+  <text x="645" y="608" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+</svg>
