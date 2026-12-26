@@ -140,3 +140,102 @@ test('REGRESSION: cancellation restores exactly the final sellable unit for a ne
   assert.equal(inventory.check(db.products, finalUnit).ok, true);
 });
 
+const express = require('express');
+const http = require('node:http');
+const createOrderRouter = require('../routes/orders').createRouter;
+
+function makeRouteStore() {
+  return {
+    data: {
+      nextOrderId: 102,
+      products: [makeProduct()],
+      customers: [],
+      orders: [],
+      settlements: [],
+      auditLog: [],
+      idempotencyRecords: []
+    },
+    read() { return this.data; },
+    write(candidate) { this.data = candidate; },
+    appendAudit(db, action, details) {
+      db.auditLog.unshift({ action: action, details: details });
+    }
+  };
+}
+
+async function startInventoryRouteApp(store) {
+  const app = express();
+  app.use(express.json());
+  app.use(function (req, res, next) {
+    req.auth = { subject: 'inventory-route-test', roles: ['Manager', 'Cashier'] };
+    next();
+  });
+  app.use('/api', createOrderRouter({
+    store,
+    csrfProtection(req, res, next) { next(); }
+  }));
+  const server = http.createServer(app);
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  return {
+    baseUrl: 'http://127.0.0.1:' + server.address().port,
+    close: () => new Promise(resolve => server.close(resolve))
+  };
+}
+
+async function createRouteOrder(context, key, qty) {
+  return fetch(context.baseUrl + '/api/orders', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'Idempotency-Key': key
+    },
+    body: JSON.stringify({ status: 'pending', items: [{ id: 7, qty: qty }] })
+  });
+}
+
+test('HTTP REGRESSION: order route rejects a second sale after the final sellable unit is consumed', async t => {
+  const store = makeRouteStore();
+  const context = await startInventoryRouteApp(store);
+  t.after(context.close);
+
+  const first = await createRouteOrder(context, 'final-unit-first-sale', 1);
+  assert.equal(first.status, 201);
+  assert.equal(store.data.products[0].stock, 3);
+  assert.equal(inventory.getSellableStock(store.data.products[0]), 0);
+
+  const second = await createRouteOrder(context, 'final-unit-second-sale', 1);
+  assert.equal(second.status, 409);
+  assert.match((await second.json()).error, /0 sellable available/);
+  assert.equal(store.data.orders.length, 1);
+  assert.equal(store.data.products[0].stock, 3);
+});
+
+test('HTTP REGRESSION: cancelling an order restores the final sellable unit for a subsequent sale', async t => {
+  const store = makeRouteStore();
+  const context = await startInventoryRouteApp(store);
+  t.after(context.close);
+
+  const first = await createRouteOrder(context, 'final-unit-cancel-sale', 1);
+  assert.equal(first.status, 201);
+  const order = await first.json();
+  assert.equal(inventory.getSellableStock(store.data.products[0]), 0);
+
+  const cancelled = await fetch(context.baseUrl + '/api/orders/' + order.id + '/cancel', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ reason: 'Route regression test' })
+  });
+  assert.equal(cancelled.status, 200);
+  assert.equal(store.data.products[0].stock, 4);
+  assert.equal(store.data.products[0].reserved, 3);
+  assert.equal(inventory.getSellableStock(store.data.products[0]), 1);
+
+  const nextSale = await createRouteOrder(context, 'final-unit-after-cancel', 1);
+  assert.equal(nextSale.status, 201);
+  assert.equal(store.data.products[0].stock, 3);
+  assert.equal(inventory.getSellableStock(store.data.products[0]), 0);
+});
+
