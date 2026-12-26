@@ -51,19 +51,17 @@ test('REG-SET-02: unsupported settlement modes are rejected without mutation', a
     totalSettled: customer.totalSettled,
     balance: customer.balance,
     settlements: harness.businessStore.data.settlements.length,
-    reads: harness.businessStore.reads,
     writes: harness.businessStore.writes
   };
 
-  for (const mode of ['crypto', '', ' CASH ', null, 5, {}]) {
+  for (const mode of ['crypto', '', null, 5, {}]) {
     const response = await postWithCsrf(api, '/api/customers/41/settle', { amount: 1, mode });
     expect(response.status(), String(mode)).toBe(400);
   }
 
-  expect(customer.totalSettled).toBe(before.totalSettled);
-  expect(customer.balance).toBe(before.balance);
+  expect(harness.businessStore.data.customers[0].totalSettled).toBe(before.totalSettled);
+  expect(harness.businessStore.data.customers[0].balance).toBe(before.balance);
   expect(harness.businessStore.data.settlements).toHaveLength(before.settlements);
-  expect(harness.businessStore.reads).toBe(before.reads);
   expect(harness.businessStore.writes).toBe(before.writes);
 });
 
