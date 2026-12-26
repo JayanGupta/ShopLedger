@@ -15,15 +15,15 @@ function line(qty) {
 }
 
 for (const p of [product(1), product(4, 3)]) {
-  test('CURRENT BEHAVIOUR: one sellable with ' + p.reserved + ' reserved', () => {
+  test('Allow exactly one sellable unit with ' + p.reserved + ' reserved', () => {
     assert.equal(inventory.getSellableStock(p), 1);
-    assert.equal(inventory.check([p], [line(1)]).ok, false);
+    assert.equal(inventory.check([p], [line(1)]).ok, true);
     assert.equal(inventory.check([p], [line(2)]).ok, false);
-    assert.equal(inventory.check([p], [line(0)]).ok, true);
+    assert.equal(inventory.check([p], [line(0)]).ok, false);
   });
 }
 
-test('CURRENT BEHAVIOUR: pending order stock before, after reserve and after cancel', () => {
+test('Pending order stock before, after reserve and after cancel', () => {
   const p = product(6, 3);
   const items = [line(2)];
   const db = { products: [p], orders: [{ id: 1007, status: 'pending', items }] };
@@ -32,9 +32,9 @@ test('CURRENT BEHAVIOUR: pending order stock before, after reserve and after can
   assert.deepEqual(p, product(4, 3));
   assert.equal(orders.cancel(db, 1007).ok, true);
   assert.equal(db.orders[0].status, 'cancelled');
-  assert.deepEqual(p, product(4, 3));
+  assert.deepEqual(p, product(6, 3));
   assert.equal(orders.cancel(db, 1007).ok, false);
-  assert.deepEqual(p, product(4, 3));
+  assert.deepEqual(p, product(6, 3));
 });
 
 test('Regression: quantities across repeated lines cannot consume wholesale holds', () => {
@@ -61,4 +61,12 @@ test('Regression: cancellation restores every SKU and reverses a Khata debit onl
   const after = structuredClone(db);
   assert.equal(orders.cancel(db, 1).ok, false);
   assert.deepEqual(db, after);
+});
+
+test('Unavailable, unknown and invalid lines cannot pass stock checks', () => {
+  assert.equal(inventory.check([product(3, 3)], [line(1)]).ok, false);
+  assert.equal(inventory.check([], [line(1)]).ok, false);
+  for (const qty of [-1, 0.5, NaN, Infinity, undefined]) {
+    assert.equal(inventory.check([product(3)], [line(qty)]).ok, false);
+  }
 });
