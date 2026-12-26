@@ -12,36 +12,33 @@ test('CHAR-CUST-01: Customer sees only mapped account and settlement records', a
   expect(result.settlements.every(settlement => settlement.customerId === 41)).toBe(true);
 });
 
-test('CHAR-SET-01: positive string settlement is accepted but totalSettled uses string concatenation', async ({ signInAs, harness, api }) => {
+test('CHAR-SET-01: string settlement amounts are rejected', async ({ signInAs, harness, api }) => {
   await signInAs('Finance');
   const response = await postWithCsrf(api, '/api/customers/41/settle', { amount: '12.50', mode: 'upi' });
-  expect(response.status()).toBe(201);
-  const result = await response.json();
-  expect(result.customer.totalSettled).toBe('012.50');
-  expect(harness.businessStore.data.settlements[0].amount).toBe(12.5);
+  expect(response.status()).toBe(400);
+  expect(harness.businessStore.data.customers[0].totalSettled).toBe(0);
+  expect(harness.businessStore.data.settlements).toHaveLength(1);
 });
 
-test('CHAR-SET-02: malformed positive-looking string is accepted and can produce a null JSON balance', async ({ signInAs, harness, api }) => {
+test('CHAR-SET-02: malformed settlement amounts are rejected', async ({ signInAs, harness, api }) => {
   await signInAs('Cashier');
   const response = await postWithCsrf(api, '/api/customers/41/settle', { amount: 'not-a-number', mode: 'upi' });
-  expect(response.status()).toBe(201);
-  const result = await response.json();
-  expect(result.customer.totalSettled).toBe('0not-a-number');
-  expect(result.customer.balance).toBeNull();
-  expect(harness.businessStore.data.settlements.length).toBe(2);
+  expect(response.status()).toBe(400);
+  expect(harness.businessStore.data.customers[0].totalSettled).toBe(0);
+  expect(harness.businessStore.data.settlements).toHaveLength(1);
 });
 
-test('CHAR-SET-05: a repeated successful settlement request creates another record', async ({ signInAs, harness, api }) => {
+test('CHAR-SET-05: repeated settlement with the same key replays one record', async ({ signInAs, harness, api }) => {
   await signInAs('Finance');
   const payload = { amount: 2, mode: 'cash' };
   const first = await postWithCsrf(api, '/api/customers/41/settle', payload, undefined, { 'Idempotency-Key': 'settlement-retry-1' });
   const second = await postWithCsrf(api, '/api/customers/41/settle', payload, undefined, { 'Idempotency-Key': 'settlement-retry-1' });
   expect(first.status()).toBe(201);
   expect(second.status()).toBe(201);
-  expect(harness.businessStore.data.settlements).toHaveLength(3);
+  expect(harness.businessStore.data.settlements).toHaveLength(2);
 });
 
-test('CHAR-TX-04: settlement write failure responds 500 after in-memory balance and receipt mutation', async ({ signInAs, harness, api }) => {
+test('CHAR-TX-04: settlement write failure leaves the committed snapshot unchanged', async ({ signInAs, harness, api }) => {
   await signInAs('Finance');
   const before = {
     totalSettled: harness.businessStore.data.customers[0].totalSettled,
@@ -50,8 +47,8 @@ test('CHAR-TX-04: settlement write failure responds 500 after in-memory balance 
   harness.businessStore.write = () => { throw new Error('fake isolated write failure'); };
   const response = await postWithCsrf(api, '/api/customers/41/settle', { amount: 1, mode: 'cash' });
   expect(response.status()).toBe(500);
-  expect(harness.businessStore.data.customers[0].totalSettled).toBe(before.totalSettled + 1);
-  expect(harness.businessStore.data.settlements.length).toBe(before.settlements + 1);
+  expect(harness.businessStore.data.customers[0].totalSettled).toBe(before.totalSettled);
+  expect(harness.businessStore.data.settlements.length).toBe(before.settlements);
 });
 
 test('CHAR-SET-03: missing, zero, and negative settlement amounts are rejected without mutation', async ({ signInAs, harness, api }) => {
@@ -67,11 +64,11 @@ test('CHAR-SET-03: missing, zero, and negative settlement amounts are rejected w
   expect(harness.businessStore.data.settlements.length).toBe(before.settlements);
 });
 
-test('CHAR-SET-04: unrecognized settlement mode is stored by the current route', async ({ signInAs, harness, api }) => {
+test('CHAR-SET-04: unrecognized settlement mode is rejected', async ({ signInAs, harness, api }) => {
   await signInAs('Finance');
   const response = await postWithCsrf(api, '/api/customers/41/settle', { amount: 1, mode: 'crypto' });
-  expect(response.status()).toBe(201);
-  expect(harness.businessStore.data.settlements[0].mode).toBe('crypto');
+  expect(response.status()).toBe(400);
+  expect(harness.businessStore.data.settlements[0].mode).toBe('upi');
 });
 
 test('CHAR-IDEM-01: repeated identical order submissions create two orders and deduct stock twice', async ({ signInAs, harness, api }) => {
