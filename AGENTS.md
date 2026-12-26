@@ -9,6 +9,14 @@ ShopLedger is a Node.js and Express point-of-sale application. `server.js` mount
 - `npm install` installs the dependencies declared in `package.json`.
 - `npm start` runs `server.js` on port 3000 by default. Set `PORT` to change the port.
 - `npm test` currently prints a placeholder message and exits with failure. There is no build script.
+- `node --test` runs the in-memory tests in `test/`.
+
+## Billing, Orders and Inventory
+
+- `lib/invoice.js` uses `lib/pricing.js` to match checkout totals, including HSN GST rates and coupon caps applied before tax. Invoice line GST reflects the discounted taxable value.
+- `lib/orders.js` sorts and filters order history using chronological keys from `lib/dates.js`. Stored dates remain `DD/MM/YYYY`; date-picker filters accept `YYYY-MM-DD`.
+- `lib/ledger.js` converts settlement amounts to numbers and rejects non-positive or non-finite values before updating the customer's balance.
+- `lib/inventory.js` allows purchases up to the sellable quantity and combines duplicate product lines when checking stock. Cancellation restores physical stock while preserving reserved units. `lib/orders.js` prevents a second cancellation.
 
 ## Coding Style & Naming Conventions
 
@@ -16,7 +24,7 @@ Follow the existing JavaScript style with two-space indentation, single-quoted s
 
 ## Testing Guidelines
 
-No automated test framework or coverage threshold is configured. When adding tests, use a `test/` directory and descriptive filenames such as `orders.test.js`, and wire the runner into the `test` script. Cover date ranges across month boundaries, GST and coupon totals, stock changes on cancellation, and Khata settlement balances. Use temporary fixtures instead of changing `data/db.json` during tests.
+Tests use Node's `node:test` and `node:assert/strict` in `test/`. No coverage threshold is configured. Run `node --test` and use in-memory fixtures instead of changing `data/db.json`. Existing suites cover invoice totals, date ranges, settlements and stock restoration. Prefix characterization test names with `CURRENT BEHAVIOUR:` and add regression tests for corrected behavior.
 
 ## Required Code Change Workflow
 
@@ -33,4 +41,4 @@ If the baseline or full test suite is unavailable or failing, report that explic
 
 ## Commit & Pull Request Guidelines
 
-Git history was unavailable in this checkout, so no established commit convention could be verified. Use a short, descriptive subject such as `Fix order date filtering`. In pull requests, summarize behavior changes, describe validation performed and link related issues when available. Include screenshots for visible UI changes and call out any changes to stored data formats.
+Use a short, descriptive commit subject such as `Fix order date filtering`. In pull requests, summarize behavior changes, describe validation performed and link related issues when available. Include screenshots for visible UI changes and call out any changes to stored data formats.
