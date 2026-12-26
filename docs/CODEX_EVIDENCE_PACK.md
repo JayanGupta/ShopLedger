@@ -171,9 +171,13 @@ Limitation: The six foundation tests validated fixture role mappings. They did n
 
 ## 6.3 Characterization Test Preparation – Phase C
 
-The Codex development record reports 54 characterization cases prepared in separate Playwright specifications.
+The development record reports 54 characterization cases prepared in separate Playwright specifications.
 
-Browser execution was blocked by a local TLS certificate trust issue. These 54 cases must be treated as prepared tests, not passing tests, until browser execution is verified.
+Initial browser execution was blocked by a local TLS certificate trust issue. This issue was subsequently addressed.
+
+A later Playwright execution successfully completed 85 end-to-end tests with zero failures.
+
+The 54 prepared characterization cases should not be assumed to have all passed individually unless their execution is verified separately.
 
 # 7. Security and Reliability Review
 
@@ -236,24 +240,18 @@ npm run test:all
 
 Deployment status: Pending verification.
 
-# 9. Continuous Integration and Automation
+# 9.  GitHub Actions CI Verification
 
-A GitHub Actions workflow has been created at `.github/workflows/ci.yml`.
+The GitHub Actions workflow completed successfully on the `codex/shopledger-build-challenge` branch.
 
-The workflow is configured to:
+- Node.js tests: 124 passed, 0 failed.
+- Playwright tests: 85 passed, 0 failed.
+- Total tests: 209 passed, 0 failed.
+- GitHub Actions execution time: approximately 1 minute 32 seconds.
+- Playwright reports: Successfully uploaded as a GitHub Actions artifact.
 
-1. Check out the repository.
-2. Set up Node.js 22.12.0.
-3. Generate temporary HTTPS test certificates.
-4. Configure certificate trust for browser testing.
-5. Install project dependencies.
-6. Install Playwright Chromium.
-7. Execute Node.js and Playwright tests.
-8. Upload Playwright reports as workflow artifacts.
+Status: CI pipeline successfully verified on GitHub Actions.
 
-Current status: Workflow implementation completed locally. GitHub Actions execution is pending verification.
-
-No production certificates or private keys are stored in the repository.
 
 # 10. Codex Development Evidence
 
@@ -344,6 +342,8 @@ The following screenshots provide supporting evidence of project discussions, de
 | 8 | Inventory test plan | `docs/evidence/08-inventory-test-plan.png` |
 | 9 | Authorization matrix | `docs/evidence/09-authorization-matrix.png` |
 | 10 | Phase 4.2 test results | `docs/evidence/10-phase-4-2-test-results.png` |
+| 11 | GitHub Actions workflow success | `docs/evidence/11-github-actions-success.png` |
+| 12 | GitHub Actions Playwright test results | `docs/evidence/12-github-actions-test-results.png` |
 
 These screenshots document the development process and supporting test plans. The later local Playwright run completed 85 tests successfully. The original 54 characterization cases are tracked separately and should not be considered passed without individual execution evidence.
 
@@ -382,7 +382,9 @@ The planned coverage includes:
 - Customer Khata settlements.
 - Duplicate submissions and transaction failure scenarios.
 
-Execution limitation: Browser execution was blocked by a local TLS certificate trust issue. The test cases must not be described as passing until actual browser execution is completed.
+Execution status: The initial browser execution was blocked by a local TLS certificate trust issue. The issue was subsequently resolved, and a later Playwright run completed 85 tests successfully with zero failures.
+
+The 54 original characterization cases remain a separately tracked set and should not be represented as individually passing without execution evidence.
 
 Evidence: `docs/evidence/02-phase-c-phase-status.png`
 
@@ -421,6 +423,28 @@ Commit link:
 
 https://github.com/Praveen78737/ShopLedger/commit/f2776537607c4dd30ece82a27950f4136c3e97c2
 
+## Additional Development Commits
+
+### 1. Challenge Evidence and CI Workflow
+
+Commit:
+`351ad70`
+
+Description: Added the ShopLedger challenge evidence report, supporting screenshots, and GitHub Actions CI workflow.
+
+Commit link:
+https://github.com/Praveen78737/ShopLedger/commit/351ad70
+
+### 2. GitHub Actions CI Fix
+
+Commit:
+`4a4b9a6`
+
+Description: Corrected the GitHub Actions runner environment configuration to successfully execute the Node.js and Playwright test suites.
+
+Commit link:
+https://github.com/Praveen78737/ShopLedger/commit/4a4b9a6
+
 # 12. Final Project Status
 
 The three primary engineering workstreams have been implemented with automated regression coverage.
@@ -439,18 +463,21 @@ The latest local test execution completed successfully using the HTTPS test harn
 
 - Core engineering changes: Completed.
 - Node.js regression tests: Passed.
-- Playwright end-to-end tests: Passed in the latest local run.
-- Evidence screenshots: 10 collected.
-- Evidence report: Draft prepared.
-- GitHub Actions workflow: Created locally; remote execution pending.
+- Playwright end-to-end tests: 85 passed, 0 failed.
+- Combined test results: 209 passed, 0 failed.
+- Evidence screenshots: 12 collected.
+- Evidence report: Prepared for final review.
+- GitHub Actions workflow: Successfully executed.
+- Playwright report artifact: Uploaded successfully.
 - Production deployment: Pending verification.
 - Official challenge submission: Pending.
 
 ### Remaining Work
 
-- Complete and verify the Codex development evidence.
-- Validate the GitHub Actions workflow on GitHub.
-- Review the final documentation and historical test records.
+### Remaining Work
+
+- Complete the Codex development evidence with actual interaction examples.
+- Review final documentation and historical test records.
 - Verify the application deployment or runnable release.
 - Complete the official challenge submission.
 
