@@ -1,0 +1,38 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const inventory = require('../lib/inventory');
+const orders = require('../lib/orders');
+
+function product(stock, reserved = 0) {
+  return { id: 7, name: 'Spice', sku: 'SPC-001', price: 80, hsn: '0904', stock, reserved };
+}
+
+function line(qty) {
+  const { id, sku, name, hsn, price } = product(1);
+  return { id, sku, name, hsn, price, qty };
+}
+
+for (const p of [product(1), product(4, 3)]) {
+  test('CURRENT BEHAVIOUR: one sellable with ' + p.reserved + ' reserved', () => {
+    assert.equal(inventory.getSellableStock(p), 1);
+    assert.equal(inventory.check([p], [line(1)]).ok, false);
+    assert.equal(inventory.check([p], [line(2)]).ok, false);
+    assert.equal(inventory.check([p], [line(0)]).ok, true);
+  });
+}
+
+test('CURRENT BEHAVIOUR: pending order stock before, after reserve and after cancel', () => {
+  const p = product(6, 3);
+  const items = [line(2)];
+  const db = { products: [p], orders: [{ id: 1007, status: 'pending', items }] };
+  assert.deepEqual(p, product(6, 3));
+  inventory.reserve(db.products, items);
+  assert.deepEqual(p, product(4, 3));
+  assert.equal(orders.cancel(db, 1007).ok, true);
+  assert.equal(db.orders[0].status, 'cancelled');
+  assert.deepEqual(p, product(4, 3));
+  assert.equal(orders.cancel(db, 1007).ok, false);
+  assert.deepEqual(p, product(4, 3));
+});
