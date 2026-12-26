@@ -35,3 +35,33 @@ test('cancelling #1007 restores both products once and preserves wholesale reser
   assert.equal(orders.cancel(db, 1007).ok, false);
   assert.deepEqual(db.products, expected);
 });
+
+test('CURRENT BEHAVIOUR: a zero quantity passes the stock check without deducting stock', () => {
+  const products = [{ id: 11, stock: 4, reserved: 3 }];
+  const items = [{ id: 11, qty: 0 }];
+  assert.equal(inventory.check(products, items).ok, true);
+  inventory.reserve(products, items);
+  assert.equal(products[0].stock, 4);
+});
+
+test('two units cannot be sold when only one is available', () => {
+  const products = [{ id: 11, stock: 4, reserved: 3 }];
+  assert.equal(inventory.check(products, [{ id: 11, qty: 2 }]).ok, false);
+});
+
+test('reserve and cancel restore the original physical and sellable quantities once', () => {
+  const product = { id: 11, stock: 4, reserved: 3 };
+  const items = [{ id: 11, sku: 'SPC-001', name: 'Chilli powder', hsn: '0904', price: 200, qty: 1 }];
+  const db = { products: [product], orders: [{ id: 42, status: 'pending', items }] };
+  function quantities() {
+    return [product.stock, product.reserved, inventory.getSellableStock(product)];
+  }
+
+  assert.deepEqual(quantities(), [4, 3, 1]);
+  inventory.reserve(db.products, items);
+  assert.deepEqual(quantities(), [3, 3, 0]);
+  assert.equal(orders.cancel(db, 42).ok, true);
+  assert.deepEqual(quantities(), [4, 3, 1]);
+  assert.equal(orders.cancel(db, 42).ok, false);
+  assert.deepEqual(quantities(), [4, 3, 1]);
+});
