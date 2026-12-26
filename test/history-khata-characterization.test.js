@@ -1,0 +1,3 @@
+const {test}=require('node:test');const a=require('node:assert/strict');const orders=require('../lib/orders');const ledger=require('../lib/ledger');const fixture=()=>JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'../data/db.json'),'utf8'));
+test('corrected string settlement adds numerically',()=>{const db=fixture();const c=db.customers.find(c=>c.name==='Meera Joshi');const r=ledger.recordSettlement(db,c.id,'500');a.equal(r.customer.totalSettled,1700);a.equal(r.customer.balance,732.01);});
+test('corrected dates sort chronologically',()=>{a.deepEqual(orders.list({orders:[{date:'31/12/2021'},{date:'01/01/2022'}]}).map(o=>o.date),['01/01/2022','31/12/2021']);});

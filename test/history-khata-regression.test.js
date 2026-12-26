@@ -1,0 +1,7 @@
+const {test}=require('node:test');const a=require('node:assert/strict');const orders=require('../lib/orders');const ledger=require('../lib/ledger');const fixture=()=>JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'../data/db.json'),'utf8'));
+
+test('chronological sort and invalid dates last',()=>{a.deepEqual(orders.list({orders:[{date:'31/12/2021'},{date:'bad'},{date:'01/02/2022'},{date:'01/01/2022'}]}).map(o=>o.date),['01/02/2022','01/01/2022','31/12/2021','bad']);});
+test('inclusive cross-year/month range excludes invalid dates',()=>{a.deepEqual(orders.list({orders:[{date:'31/12/2021'},{date:'01/02/2022'},{date:'31/02/2022'},{date:'01/01/2022'}]},{from:'2021-12-31',to:'2022-01-31'}).map(o=>o.date),['01/01/2022','31/12/2021']);});
+test('invalid range returns no orders',()=>{a.deepEqual(orders.list({orders:[{date:'01/01/2022'}]},{from:'2022-02-30'}),[]);});
+for(const amount of ['500',500])test('settlement '+typeof amount,()=>{const db=fixture();const c=db.customers.find(c=>c.name==='Meera Joshi');const r=ledger.recordSettlement(db,c.id,amount);a.equal(r.ok,true);a.equal(c.totalSettled,1700);a.equal(c.balance,732.01);a.equal(r.settlement.amount,500);});
+for(const amount of ['', 'abc', 'Infinity', Infinity, NaN, null, true, [], {}, -1, 0, '0.001'])test('reject '+String(amount)+' '+typeof amount,()=>{const db=fixture(),before=structuredClone(db);a.equal(ledger.recordSettlement(db,db.customers[0].id,amount).ok,false);a.deepEqual(db,before);});
