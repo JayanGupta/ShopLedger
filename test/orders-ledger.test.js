@@ -53,9 +53,9 @@ test('REGRESSION: orders.list from YYYY-MM-DD includes that date and later dates
 test('REGRESSION: orders.list to YYYY-MM-DD includes that date and earlier dates', function () {
   const result = orders.list(makeOrderDb(), { to: '2022-03-15' });
   assert.deepEqual(result.map(function (order) { return order.date; }), [
+    '15/03/2022',
     '30/01/2022',
-    '28/12/2021',
-    '15/03/2022'
+    '28/12/2021'
   ]);
 });
 
