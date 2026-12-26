@@ -36,15 +36,16 @@ function makeLedgerDb() {
 test('REGRESSION: orders.list sorts mixed DD/MM/YYYY dates chronologically, newest first', function () {
   const result = orders.list(makeOrderDb(), {});
   assert.deepEqual(result.map(function (order) { return order.date; }), [
+    '15/03/2022',
     '30/01/2022',
-    '28/12/2021',
-    '15/03/2022'
+    '28/12/2021'
   ]);
 });
 
 test('REGRESSION: orders.list from YYYY-MM-DD includes that date and later dates', function () {
   const result = orders.list(makeOrderDb(), { from: '2022-01-30' });
   assert.deepEqual(result.map(function (order) { return order.date; }), [
+    '15/03/2022',
     '30/01/2022'
   ]);
 });
@@ -52,6 +53,8 @@ test('REGRESSION: orders.list from YYYY-MM-DD includes that date and later dates
 test('REGRESSION: orders.list to YYYY-MM-DD includes that date and earlier dates', function () {
   const result = orders.list(makeOrderDb(), { to: '2022-03-15' });
   assert.deepEqual(result.map(function (order) { return order.date; }), [
+    '30/01/2022',
+    '28/12/2021',
     '15/03/2022'
   ]);
 });
@@ -74,12 +77,13 @@ test('CURRENT BEHAVIOUR: ledger.recordSettlement accepts numeric 500 and updates
 
 test('REGRESSION: ledger.recordSettlement accepts numeric string "500"', function () {
   const db = makeLedgerDb();
-  const before = structuredClone(db);
   const result = ledger.recordSettlement(db, 41, '500', 'upi');
 
-  assert.equal(result.ok, false);
-  assert.match(result.error, /finite number greater than zero/);
-  assert.deepEqual(db, before);
+  assert.equal(result.ok, true);
+  assert.equal(result.settlement.amount, 500);
+  assert.equal(db.customers[0].totalSettled, 1700);
+  assert.equal(db.customers[0].balance, 732.01);
+  assert.equal(db.settlements.length, 1);
 });
 
 test('CURRENT BEHAVIOUR: ledger.recordSettlement rejects zero, negative and non-numeric amounts', function () {

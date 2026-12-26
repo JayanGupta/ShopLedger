@@ -35,7 +35,8 @@ router.post('/customers/:id/settle', settlementOperator, csrfProtection, functio
   var outcome = businessTransaction.run(dataStore, function (db) {
     var prior = idempotency.check(db, idem);
     if (prior) return prior;
-    var amount = typeof body.amount === 'string' && body.amount.trim() ? Number(body.amount) : body.amount;\n    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) return { commit: false, status: 400, error: 'Settlement amount must be a finite number greater than zero' };
+    var amount = typeof body.amount === 'string' && body.amount.trim() ? Number(body.amount) : body.amount;
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) return { commit: false, status: 400, error: 'Settlement amount must be a finite number greater than zero' };
     var mode = ledger.normalizeSettlementMode(body.mode);
     if (!mode) return { commit: false, status: 400, error: 'Settlement mode must be cash, upi, or neft' };
     var result = ledger.recordSettlement(db, req.params.id, amount, mode, body.note || '');
