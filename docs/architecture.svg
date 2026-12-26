@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger architecture</title>
+  <desc id="desc">Browser, Express server, routers, library modules, configuration and JSON storage. Numbered steps describe placing an order and opening its invoice.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#52718a"/></marker>
+    <style>
+      text{font-family:Arial,sans-serif;fill:#183247;font-size:14px}
+      .title{font-size:30px;font-weight:bold;fill:#12283a}
+      .sub{font-size:15px;fill:#496276}
+      .label{font-size:15px;font-weight:bold;fill:#36556b;letter-spacing:1px}
+      .name{font-size:16px;font-weight:bold}
+      .small{font-size:13px;fill:#405b70}
+      .box{fill:#fff;stroke:#93adbf;stroke-width:1.5}
+      .wire{fill:none;stroke:#52718a;stroke-width:1.7;stroke-linejoin:round}
+      .ticket{fill:#fff0db;stroke:#c27619;stroke-width:2}
+      .badge{fill:#285d80}
+      .num{font-size:13px;font-weight:bold;fill:white;text-anchor:middle}
+    </style>
+  </defs>
+  <rect width="1200" height="800" fill="#f3f7fa"/>
+  <text x="35" y="43" class="title">ShopLedger architecture</text>
+  <text x="35" y="68" class="sub">POS checkout, Khata ledger and printable GST invoices</text>
+
+  <!-- Entry points and configuration -->
+  <rect x="35" y="92" width="285" height="78" rx="9" class="box"/>
+  <text x="51" y="116" class="name">public/ · Browser UI</text>
+  <text x="51" y="137" class="small">index.html · js/app.js</text>
+  <text x="51" y="155" class="small">css/style.css</text>
+  <rect x="421" y="92" width="320" height="78" rx="9" class="box"/>
+  <text x="437" y="118" class="name">server.js · Express</text>
+  <text x="437" y="141" class="small">Serves UI, mounts /api routers</text>
+  <text x="437" y="158" class="small">GET /orders/:id/invoice</text>
+  <rect x="876" y="92" width="289" height="78" rx="9" class="box"/>
+  <text x="892" y="118" class="name">config.js</text>
+  <text x="892" y="140" class="small">Shop details, GST slabs, coupons</text>
+  <text x="892" y="157" class="small">Port and inventory defaults</text>
+  <path d="M320 130 H421" class="wire" marker-end="url(#arrow)"/>
+  <circle cx="369" cy="117" r="11" class="badge"/><text x="369" y="121" class="num">1</text>
+  <path d="M741 130 H876" class="wire" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+
+  <!-- Router group -->
+  <path d="M581 170 V209 M178 209 H1022" class="wire"/>
+  <text x="35" y="197" class="label">ROUTERS · /api</text>
+  <path d="M178 209 V225 M459 209 V225 M740 209 V225 M1022 209 V225" class="wire" marker-end="url(#arrow)"/>
+  <rect x="35" y="225" width="270" height="70" rx="8" class="box"/>
+  <text x="49" y="250" class="name">routes/products.js</text>
+  <text x="49" y="273" class="small">Products and coupons</text>
+  <rect x="316" y="225" width="270" height="70" rx="8" class="box"/>
+  <text x="330" y="250" class="name">routes/orders.js</text>
+  <text x="330" y="273" class="small">Place, list and cancel orders</text>
+  <circle cx="570" cy="235" r="11" class="badge"/><text x="570" y="239" class="num">2</text>
+  <rect x="597" y="225" width="270" height="70" rx="8" class="box"/>
+  <text x="611" y="250" class="name">routes/customers.js</text>
+  <text x="611" y="273" class="small">Khata accounts and settlements</text>
+  <rect x="878" y="225" width="287" height="70" rx="8" class="box"/>
+  <text x="892" y="250" class="name">routes/reports.js</text>
+  <text x="892" y="273" class="small">Dashboard, GST and price preview</text>
+
+  <!-- Libraries are grouped by responsibility, not a call chain -->
+  <path d="M451 295 V315" class="wire" marker-end="url(#arrow)"/>
+  <rect x="35" y="315" width="1130" height="312" rx="12" fill="#e5eef4" stroke="#afc2cf"/>
+  <text x="50" y="340" class="label">LIBRARY MODULES</text>
+  <circle cx="249" cy="335" r="11" class="badge"/><text x="249" y="339" class="num">3</text>
+  <text x="270" y="340" class="small">Checkout uses pricing, coupons, tax and inventory</text>
+  <g>
+    <rect x="50" y="352" width="211" height="75" rx="7" class="box"/>
+    <text x="62" y="376" class="name">lib/pricing.js</text><text x="62" y="399" class="small">computeTotals</text><text x="62" y="415" class="small">Discount and line GST</text>
+    <rect x="272" y="352" width="211" height="75" rx="7" class="box"/>
+    <text x="284" y="376" class="name">lib/tax.js</text><text x="284" y="399" class="small">getRateForItem</text><text x="284" y="415" class="small">CGST / SGST split</text>
+    <rect x="494" y="352" width="211" height="75" rx="7" class="box"/>
+    <text x="506" y="376" class="name">lib/coupons.js</text><text x="506" y="399" class="small">validate</text><text x="506" y="415" class="small">calculateDiscount</text>
+    <rect x="716" y="352" width="211" height="75" rx="7" class="box"/>
+    <text x="728" y="376" class="name">lib/inventory.js</text><text x="728" y="399" class="small">check · reserve</text><text x="728" y="415" class="small">Stock and release</text>
+    <rect x="938" y="352" width="211" height="75" rx="7" class="box"/>
+    <text x="950" y="376" class="name">lib/orders.js</text><text x="950" y="399" class="small">add · get · cancel</text><text x="950" y="415" class="small">Order records</text>
+    <rect x="50" y="441" width="211" height="75" rx="7" class="box"/>
+    <text x="62" y="465" class="name">lib/ledger.js</text><text x="62" y="488" class="small">chargeOrderToKhata</text><text x="62" y="504" class="small">Settlements and balances</text>
+    <rect x="272" y="441" width="211" height="75" rx="7" class="box"/>
+    <text x="284" y="465" class="name">lib/store.js</text><text x="284" y="488" class="small">read · write</text><text x="284" y="504" class="small">appendAudit</text>
+    <rect x="494" y="441" width="211" height="75" rx="7" class="box"/>
+    <text x="506" y="465" class="name">lib/dates.js</text><text x="506" y="488" class="small">today · normalizeDateKey</text><text x="506" y="504" class="small">Fiscal year helpers</text>
+    <rect x="716" y="441" width="211" height="75" rx="7" class="ticket"/>
+    <text x="728" y="465" class="name">lib/invoice.js</text><text x="728" y="488" class="small">computeInvoiceFigures</text><text x="728" y="504" class="small">render · printable HTML</text>
+    <rect x="938" y="441" width="211" height="75" rx="7" class="box"/>
+    <text x="950" y="465" class="name">lib/reports.js</text><text x="950" y="488" class="small">Dashboard summary</text><text x="950" y="504" class="small">GST reconciliation</text>
+  </g>
+  <circle cx="62" cy="547" r="11" class="badge"/><text x="62" y="551" class="num">4</text>
+  <text x="80" y="552" class="small">Khata charge if selected, stock deduction and order creation</text>
+  <circle cx="62" cy="578" r="11" class="badge"/><text x="62" y="582" class="num">5</text>
+  <text x="80" y="583" class="small">Store audit entry and updated data, then return the order</text>
+  <circle cx="62" cy="609" r="11" class="badge"/><text x="62" y="613" class="num">6</text>
+  <text x="80" y="614" class="small">Invoice link → server.js → store.read, orders.get and invoice.render</text>
+  <path d="M377 627 V650" class="wire" marker-end="url(#arrow)"/>
+  <rect x="232" y="650" width="290" height="64" rx="9" class="box"/>
+  <text x="247" y="675" class="name">data/db.json</text>
+  <text x="247" y="696" class="small">Products, orders, customers, audit</text>
+  <path d="M377 650 V638 H320 V627" class="wire" stroke-dasharray="4 4"/>
+
+  <rect x="572" y="650" width="593" height="64" rx="9" class="box"/>
+  <rect x="588" y="665" width="24" height="18" rx="4" class="ticket"/>
+  <text x="622" y="679" class="small">Ticket module</text>
+  <rect x="759" y="665" width="24" height="18" rx="4" class="box"/>
+  <text x="793" y="679" class="small">Other module</text>
+  <path d="M936 674 H965" class="wire" marker-end="url(#arrow)"/>
+  <text x="974" y="679" class="small">Request / data</text>
+  <text x="588" y="701" class="small">Dashed line to config indicates shared settings.</text>
+
+  <text x="35" y="751" class="sub">Numbered steps follow order placement and the optional invoice view.</text>
+  <text x="35" y="775" class="small">Libraries are grouped by role; the group arrow does not imply every module runs on each request.</text>
+</svg>
