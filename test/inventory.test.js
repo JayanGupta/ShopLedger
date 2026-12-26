@@ -103,3 +103,40 @@ test('CURRENT BEHAVIOUR: cancelling an already cancelled order does not restore 
   assert.match(second.error, /already cancelled/);
   assert.equal(db.products[0].stock, afterFirstCancel);
 });
+
+test('REGRESSION: consuming the final sellable unit prevents a second sale', function () {
+  const product = makeProduct();
+  const finalUnit = [{ id: product.id, qty: 1 }];
+
+  assert.equal(inventory.getSellableStock(product), 1);
+  assert.equal(inventory.check([product], finalUnit).ok, true);
+
+  inventory.reserve([product], finalUnit);
+
+  assert.equal(product.stock, 3);
+  assert.equal(product.reserved, 3);
+  assert.equal(inventory.getSellableStock(product), 0);
+
+  const secondSale = inventory.check([product], finalUnit);
+  assert.equal(secondSale.ok, false);
+  assert.match(secondSale.msg, /0 sellable available/);
+});
+
+test('REGRESSION: cancellation restores exactly the final sellable unit for a new sale', function () {
+  const db = makePendingOrderDb();
+  const product = db.products[0];
+  const order = db.orders[0];
+  const finalUnit = [{ id: product.id, qty: 1 }];
+
+  inventory.reserve(db.products, finalUnit);
+  assert.equal(inventory.getSellableStock(product), 0);
+  assert.equal(inventory.check(db.products, finalUnit).ok, false);
+
+  const cancelled = orders.cancel(db, order.id, 'Restore final sellable unit');
+  assert.equal(cancelled.ok, true);
+  assert.equal(product.stock, 4);
+  assert.equal(product.reserved, 3);
+  assert.equal(inventory.getSellableStock(product), 1);
+  assert.equal(inventory.check(db.products, finalUnit).ok, true);
+});
+
