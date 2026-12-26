@@ -35,15 +35,15 @@ router.post('/customers/:id/settle', settlementOperator, csrfProtection, functio
   var outcome = businessTransaction.run(dataStore, function (db) {
     var prior = idempotency.check(db, idem);
     if (prior) return prior;
-    if (typeof body.amount !== 'number' || !Number.isFinite(body.amount) || body.amount <= 0) return { commit: false, status: 400, error: 'Settlement amount must be a finite number greater than zero' };
+    var amount = typeof body.amount === 'string' && body.amount.trim() ? Number(body.amount) : body.amount;\n    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) return { commit: false, status: 400, error: 'Settlement amount must be a finite number greater than zero' };
     var mode = ledger.normalizeSettlementMode(body.mode);
     if (!mode) return { commit: false, status: 400, error: 'Settlement mode must be cash, upi, or neft' };
-    var result = ledger.recordSettlement(db, req.params.id, body.amount, mode, body.note || '');
+    var result = ledger.recordSettlement(db, req.params.id, amount, mode, body.note || '');
     if (!result.ok) return { commit: false, status: 400, error: result.error };
     dataStore.appendAudit(
       db,
       'KHATA_SETTLEMENT',
-      result.customer.name + ' settled ₹' + body.amount + ' via ' + mode.toUpperCase()
+      result.customer.name + ' settled ₹' + amount + ' via ' + mode.toUpperCase()
     );
     idempotency.record(db, idem, 201, result);
     return { commit: true, status: 201, body: result };

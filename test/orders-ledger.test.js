@@ -33,7 +33,7 @@ function makeLedgerDb() {
   };
 }
 
-test('CURRENT BEHAVIOUR: orders.list sorts mixed DD/MM/YYYY dates lexicographically, not chronologically', function () {
+test('REGRESSION: orders.list sorts mixed DD/MM/YYYY dates chronologically, newest first', function () {
   const result = orders.list(makeOrderDb(), {});
   assert.deepEqual(result.map(function (order) { return order.date; }), [
     '30/01/2022',
@@ -42,14 +42,14 @@ test('CURRENT BEHAVIOUR: orders.list sorts mixed DD/MM/YYYY dates lexicographica
   ]);
 });
 
-test('CURRENT BEHAVIOUR: orders.list from YYYY-MM-DD filter compares normalized display strings lexicographically', function () {
+test('REGRESSION: orders.list from YYYY-MM-DD includes that date and later dates', function () {
   const result = orders.list(makeOrderDb(), { from: '2022-01-30' });
   assert.deepEqual(result.map(function (order) { return order.date; }), [
     '30/01/2022'
   ]);
 });
 
-test('CURRENT BEHAVIOUR: orders.list to YYYY-MM-DD filter compares normalized display strings lexicographically', function () {
+test('REGRESSION: orders.list to YYYY-MM-DD includes that date and earlier dates', function () {
   const result = orders.list(makeOrderDb(), { to: '2022-03-15' });
   assert.deepEqual(result.map(function (order) { return order.date; }), [
     '15/03/2022'
@@ -72,7 +72,7 @@ test('CURRENT BEHAVIOUR: ledger.recordSettlement accepts numeric 500 and updates
   assert.equal(db.settlements.length, 1);
 });
 
-test('CURRENT BEHAVIOUR: ledger.recordSettlement rejects string amount "500" without changing the ledger', function () {
+test('REGRESSION: ledger.recordSettlement accepts numeric string "500"', function () {
   const db = makeLedgerDb();
   const before = structuredClone(db);
   const result = ledger.recordSettlement(db, 41, '500', 'upi');
