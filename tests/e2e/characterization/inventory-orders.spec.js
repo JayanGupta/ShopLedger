@@ -5,9 +5,9 @@ const { postWithCsrf, productOrder } = require('./helpers');
 
 const inventoryBoundaries = [
   { id: 'CHAR-INV-01', stock: 20, qty: 19, status: 201, after: 1 },
-  { id: 'CHAR-INV-02', stock: 20, qty: 20, status: 409, after: 20 },
+  { id: 'CHAR-INV-02', stock: 20, qty: 20, status: 201, after: 0 },
   { id: 'CHAR-INV-03', stock: 20, qty: 21, status: 409, after: 20 },
-  { id: 'CHAR-INV-04', stock: 1, qty: 1, status: 409, after: 1 },
+  { id: 'CHAR-INV-04', stock: 1, qty: 1, status: 201, after: 0 },
   { id: 'CHAR-INV-05', stock: 0, qty: 1, status: 409, after: 0 }
 ];
 
@@ -22,25 +22,23 @@ for (const scenario of inventoryBoundaries) {
   });
 }
 
-test('CHAR-INV-06: duplicate product lines are validated independently and can oversell stock', async ({ signInAs, harness, api }) => {
+test('CHAR-INV-06: duplicate product lines are aggregated to prevent overselling', async ({ signInAs, harness, api }) => {
   await signInAs('Cashier');
   const response = await postWithCsrf(api, '/api/orders', productOrder(undefined, {
     items: [{ id: 1, qty: 11 }, { id: 1, qty: 11 }]
   }));
-  expect(response.status()).toBe(201);
-  expect(harness.businessStore.data.products[0].stock).toBe(-2);
-  expect(harness.businessStore.data.orders.at(-1).items.map(item => item.qty)).toEqual([11, 11]);
+  expect(response.status()).toBe(409);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
+  expect(harness.businessStore.data.orders).toHaveLength(2);
 });
 
-test('CHAR-INV-07: decimal and malformed order quantities are parsed or defaulted to one', async ({ signInAs, harness, api }) => {
+test('CHAR-INV-07: decimal and malformed order quantities are rejected', async ({ signInAs, harness, api }) => {
   await signInAs('Cashier');
   const decimal = await postWithCsrf(api, '/api/orders', productOrder(undefined, { items: [{ id: 1, qty: '1.9' }] }));
-  expect(decimal.status()).toBe(201);
-  expect((await decimal.json()).items[0].qty).toBe(1);
+  expect(decimal.status()).toBe(400);
   const malformed = await postWithCsrf(api, '/api/orders', productOrder(undefined, { items: [{ id: 1, qty: 'not-a-number' }] }));
-  expect(malformed.status()).toBe(201);
-  expect((await malformed.json()).items[0].qty).toBe(1);
-  expect(harness.businessStore.data.products[0].stock).toBe(18);
+  expect(malformed.status()).toBe(400);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
 });
 
 test('CHAR-PROD-01: catalog search supports product text, SKU and HSN', async ({ signInAs, api }) => {
@@ -73,7 +71,7 @@ test('CHAR-ORD-02: rejected empty, oversell, and invalid-coupon orders leave sto
   expect(harness.businessStore.data.orders.length).toBe(before.orders);
 });
 
-test('CHAR-CAN-01: Manager cancellation marks the order but does not restore physical stock', async ({ signInAs, harness, api }) => {
+test('CHAR-CAN-01: Manager cancellation restores physical stock', async ({ signInAs, harness, api }) => {
   await signInAs('Manager');
   const created = await postWithCsrf(api, '/api/orders', productOrder(1));
   expect(created.status()).toBe(201);
@@ -82,10 +80,10 @@ test('CHAR-CAN-01: Manager cancellation marks the order but does not restore phy
   const cancelled = await postWithCsrf(api, '/api/orders/' + order.id + '/cancel', { reason: 'characterization' });
   expect(cancelled.status()).toBe(200);
   expect((await cancelled.json()).status).toBe('cancelled');
-  expect(harness.businessStore.data.products[0].stock).toBe(19);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
 });
 
-test('CHAR-CAN-02: Khata cancellation reverses the ledger debit but leaves the stock deduction', async ({ signInAs, harness, api }) => {
+test('CHAR-CAN-02: Khata cancellation reverses the ledger debit and restores stock', async ({ signInAs, harness, api }) => {
   await signInAs('Manager');
   const initialBilled = harness.businessStore.data.customers[0].totalBilled;
   const created = await postWithCsrf(api, '/api/orders', productOrder(1, { paymentMode: 'khata', customerId: 41 }));
@@ -95,7 +93,7 @@ test('CHAR-CAN-02: Khata cancellation reverses the ledger debit but leaves the s
   const cancelled = await postWithCsrf(api, '/api/orders/' + order.id + '/cancel', { reason: 'characterization' });
   expect(cancelled.status()).toBe(200);
   expect(harness.businessStore.data.customers[0].totalBilled).toBe(initialBilled);
-  expect(harness.businessStore.data.products[0].stock).toBe(19);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
 });
 
 test('CHAR-CAN-03: a second cancellation and an unknown order ID are rejected without another mutation', async ({ signInAs, harness, api }) => {
@@ -122,7 +120,7 @@ test('CHAR-CAN-04: completed and pending orders are both cancellable by Manager'
   }
 });
 
-test('CHAR-ORD-03: repeated order requests with the same Idempotency-Key create duplicate orders', async ({ signInAs, harness, api }) => {
+test('CHAR-ORD-03: repeated order requests with the same Idempotency-Key replay one order', async ({ signInAs, harness, api }) => {
   await signInAs('Cashier');
   const payload = { items: [{ id: 1, qty: 1 }], paymentMode: 'cash' };
   const key = { 'Idempotency-Key': 'order-retry-1' };
@@ -131,18 +129,18 @@ test('CHAR-ORD-03: repeated order requests with the same Idempotency-Key create 
   const second = await postWithCsrf(api, '/api/orders', payload, undefined, key);
   expect(first.status()).toBe(201);
   expect(second.status()).toBe(201);
-  expect(harness.businessStore.data.orders.length).toBe(before + 2);
-  expect(harness.businessStore.data.products[0].stock).toBe(18);
+  expect(harness.businessStore.data.orders.length).toBe(before + 1);
+  expect(harness.businessStore.data.products[0].stock).toBe(19);
 });
 
-test('CHAR-TX-01: order write failure responds 500 after in-memory stock and order mutation', async ({ signInAs, harness, api }) => {
+test('CHAR-TX-01: order write failure leaves the committed snapshot unchanged', async ({ signInAs, harness, api }) => {
   await signInAs('Cashier');
   const before = { stock: harness.businessStore.data.products[0].stock, orders: harness.businessStore.data.orders.length };
   harness.businessStore.write = () => { throw new Error('fake isolated write failure'); };
   const response = await postWithCsrf(api, '/api/orders', productOrder(1));
   expect(response.status()).toBe(500);
-  expect(harness.businessStore.data.products[0].stock).toBe(before.stock - 1);
-  expect(harness.businessStore.data.orders.length).toBe(before.orders + 1);
+  expect(harness.businessStore.data.products[0].stock).toBe(before.stock);
+  expect(harness.businessStore.data.orders.length).toBe(before.orders);
 });
 
 test('CHAR-TX-02: competing requests are serialized in this single-process harness', async ({ signInAs, harness, api }) => {
