@@ -11,13 +11,13 @@ test('REG-CAN-01: Manager cancellation restores the physical stock consumed by a
   const created = await postWithCsrf(api, '/api/orders', productOrder(3));
   expect(created.status()).toBe(201);
   const order = await created.json();
-  expect(product.stock).toBe(17);
+  expect(harness.businessStore.data.products[0].stock).toBe(17);
 
   const cancelled = await postWithCsrf(api, '/api/orders/' + order.id + '/cancel', {});
 
   expect(cancelled.status()).toBe(200);
   expect((await cancelled.json()).status).toBe('cancelled');
-  expect(product.stock).toBe(20);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
   expect(harness.businessStore.data.orders.find(item => item.id === order.id)).toBeTruthy();
 });
 
@@ -43,8 +43,8 @@ test('REG-CAN-02: unknown, already-cancelled, and unsupported-status orders are 
   expect(alreadyCancelled.status()).toBe(400);
   expect(unsupported.status()).toBe(400);
   expect(harness.businessStore.data.products[0].stock).toBe(before.stock);
-  expect(cancelledOrder.status).toBe(before.cancelledStatus);
-  expect(unsupportedOrder.status).toBe(before.unsupportedStatus);
+  expect(harness.businessStore.data.orders.find(item => item.id === cancelledOrder.id).status).toBe(before.cancelledStatus);
+  expect(harness.businessStore.data.orders.find(item => item.id === unsupportedOrder.id).status).toBe(before.unsupportedStatus);
   expect(harness.businessStore.data.customers[0].totalBilled).toBe(before.customerBilled);
   expect(harness.businessStore.writes).toBe(before.writes);
 });
@@ -68,7 +68,7 @@ for (const role of ['Customer', 'Cashier']) {
 
       expect(response.status()).toBe(403);
       expect(harness.businessStore.data.products[0].stock).toBe(before.stock);
-      expect(order.status).toBe(before.status);
+      expect(harness.businessStore.data.orders.find(item => item.id === order.id).status).toBe(before.status);
       expect(harness.businessStore.data.customers[0].totalBilled).toBe(before.customerBilled);
       expect(harness.businessStore.reads).toBe(before.reads);
       expect(harness.businessStore.writes).toBe(before.writes);
