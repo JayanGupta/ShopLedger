@@ -75,15 +75,17 @@ test('CURRENT BEHAVIOUR: ledger.recordSettlement accepts numeric 500 and updates
   assert.equal(db.settlements.length, 1);
 });
 
-test('REGRESSION: ledger.recordSettlement accepts numeric string "500"', function () {
+test('REGRESSION: ledger.recordSettlement rejects numeric string "500" without mutating the ledger', function () {
   const db = makeLedgerDb();
+  const before = structuredClone(db);
   const result = ledger.recordSettlement(db, 41, '500', 'upi');
 
-  assert.equal(result.ok, true);
-  assert.equal(result.settlement.amount, 500);
-  assert.equal(db.customers[0].totalSettled, 1700);
-  assert.equal(db.customers[0].balance, 732.01);
-  assert.equal(db.settlements.length, 1);
+  assert.equal(result.ok, false);
+  assert.match(result.error, /finite number greater than zero/);
+  assert.equal(db.customers[0].totalSettled, before.customers[0].totalSettled);
+  assert.equal(db.customers[0].balance, before.customers[0].balance);
+  assert.deepEqual(db.settlements, before.settlements);
+  assert.deepEqual(db, before);
 });
 
 test('CURRENT BEHAVIOUR: ledger.recordSettlement rejects zero, negative and non-numeric amounts', function () {
