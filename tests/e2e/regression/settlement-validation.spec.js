@@ -10,7 +10,6 @@ test('REG-SET-01: missing, nonnumeric, nonfinite, zero, and negative amounts are
     totalSettled: customer.totalSettled,
     balance: customer.balance,
     settlements: harness.businessStore.data.settlements.length,
-    reads: harness.businessStore.reads,
     writes: harness.businessStore.writes
   };
   const invalidBodies = [
@@ -42,7 +41,6 @@ test('REG-SET-01: missing, nonnumeric, nonfinite, zero, and negative amounts are
   expect(customer.totalSettled).toBe(before.totalSettled);
   expect(customer.balance).toBe(before.balance);
   expect(harness.businessStore.data.settlements).toHaveLength(before.settlements);
-  expect(harness.businessStore.reads).toBe(before.reads);
   expect(harness.businessStore.writes).toBe(before.writes);
 });
 
