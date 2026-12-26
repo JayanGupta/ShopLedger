@@ -13,7 +13,7 @@ test('ACC-INV-01: Cashier can purchase exactly all sellable stock', async ({ sig
 
   expect(response.status()).toBe(201);
   expect((await response.json()).items[0].qty).toBe(20);
-  expect(product.stock).toBe(0);
+  expect(harness.businessStore.data.products[0].stock).toBe(0);
 });
 
 test('ACC-INV-02: quantity above sellable stock is rejected without an order or stock change', async ({ signInAs, harness, api }) => {
@@ -26,7 +26,7 @@ test('ACC-INV-02: quantity above sellable stock is rejected without an order or 
   const response = await postWithCsrf(api, '/api/orders', productOrder(21));
 
   expect(response.status()).toBe(409);
-  expect(product.stock).toBe(20);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
   expect(harness.businessStore.data.orders).toHaveLength(beforeOrders);
 });
 
