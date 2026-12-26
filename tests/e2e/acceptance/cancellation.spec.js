@@ -33,7 +33,7 @@ test('ACC-CAN-02: Administrator can cancel an order and restore its stock', asyn
   const response = await postWithCsrf(api, '/api/orders/' + order.id + '/cancel', {});
 
   expect(response.status()).toBe(200);
-  expect(product.stock).toBe(20);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
 });
 
 test('ACC-CAN-03: duplicate product lines restore their full physical quantity once', async ({ signInAs, harness, api }) => {
@@ -46,7 +46,7 @@ test('ACC-CAN-03: duplicate product lines restore their full physical quantity o
   }));
   expect(created.status()).toBe(201);
   const order = await created.json();
-  expect(product.stock).toBe(15);
+  expect(harness.businessStore.data.products[0].stock).toBe(15);
 
   const first = await postWithCsrf(api, '/api/orders/' + order.id + '/cancel', {});
   const stockAfterFirst = harness.businessStore.data.products[0].stock;
@@ -54,7 +54,7 @@ test('ACC-CAN-03: duplicate product lines restore their full physical quantity o
 
   expect(first.status()).toBe(200);
   expect(second.status()).toBe(400);
-  expect(product.stock).toBe(20);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
   expect(stockAfterFirst).toBe(20);
   expect(harness.businessStore.data.orders.find(item => item.id === order.id).status).toBe('cancelled');
 });
@@ -72,7 +72,7 @@ test('ACC-CAN-04: Khata cancellation reverses its debit and restores stock exact
   }));
   expect(created.status()).toBe(201);
   const order = await created.json();
-  expect(product.stock).toBe(18);
+  expect(harness.businessStore.data.products[0].stock).toBe(18);
   expect(harness.businessStore.data.customers[0].totalBilled).toBe(initialBilled + order.total);
 
   const first = await postWithCsrf(api, '/api/orders/' + order.id + '/cancel', {});
@@ -81,7 +81,7 @@ test('ACC-CAN-04: Khata cancellation reverses its debit and restores stock exact
 
   expect(first.status()).toBe(200);
   expect(second.status()).toBe(400);
-  expect(product.stock).toBe(20);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
   expect(harness.businessStore.data.customers[0].totalBilled).toBe(initialBilled);
   expect(billedAfterFirst).toBe(initialBilled);
 });
