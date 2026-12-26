@@ -45,7 +45,7 @@ test('ACC-INV-03: duplicate product lines are preserved while their combined qua
   const order = await response.json();
   expect(order.items.map(item => item.qty)).toEqual([7, 13]);
   expect(order.subtotal).toBe(product.price * 20);
-  expect(product.stock).toBe(0);
+  expect(harness.businessStore.data.products[0].stock).toBe(0);
   expect(harness.businessStore.data.orders).toHaveLength(beforeOrders + 1);
 });
 
@@ -68,7 +68,7 @@ test('ACC-INV-04: missing, zero, negative, fractional, and malformed quantities 
     expect(response.status(), JSON.stringify(item)).toBe(400);
   }
 
-  expect(product.stock).toBe(20);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
   expect(harness.businessStore.data.orders).toHaveLength(beforeOrders);
 });
 
