@@ -1,4 +1,14 @@
 node_modules/
+.env
+.env.*
+!.env.example
 .DS_Store
 *.bak
 data/*.tmp.json
+playwright-report/
+test-results/
+playwright-artifacts/
+
+data/db.json
+
+data/db.json
