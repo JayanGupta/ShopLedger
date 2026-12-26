@@ -18,7 +18,7 @@ test('ACC-SET-01: sequential numeric settlements add as numbers and receipts ret
   const receipts = harness.businessStore.data.settlements.slice(0, 2);
   expect(receipts.map(receipt => receipt.amount)).toEqual([7.25, 12.5]);
   expect(receipts.every(receipt => typeof receipt.amount === 'number')).toBe(true);
-  expect(customer.totalSettled).toBe(19.75);
+  expect(harness.businessStore.data.customers[0].totalSettled).toBe(19.75);
 });
 
 test('ACC-SET-02: cash, UPI, and NEFT are accepted and normalized to lowercase', async ({ signInAs, harness, api }) => {
