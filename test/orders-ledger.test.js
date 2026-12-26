@@ -79,3 +79,28 @@ test('CURRENT BEHAVIOUR: non-numeric text produces NaN', () => {
   assert.equal(result.customer.balance, NaN);
   assert.equal(result.settlement.amount, NaN);
 });
+
+test('Regression: mixed dates and equal dates keep chronological and stable order', () => {
+  const db = { orders: [
+    { id: 1, date: '31/12/2022' }, { id: 2, date: '1/1/2023' }, { id: 3, date: '2023-01-01' }
+  ] };
+  assert.deepEqual(orders.list(db).map(o => o.id), [2, 3, 1]);
+  assert.deepEqual(ids({ from: '2022-01-05', to: '2022-01-30', search: 'save10' }), [1004, 1002]);
+});
+
+test('Regression: numeric and text payments must leave identical ledgers', () => {
+  const a = account();
+  const b = account();
+  ledger.recordSettlement(a, 1, 500);
+  ledger.recordSettlement(b, 1, '500');
+  assert.deepEqual(a, b);
+});
+
+test('Regression: reject malformed or unsafe amounts before any mutation', () => {
+  for (const value of [null, undefined, '', ' ', true, [5], {}, 'bad', Infinity,
+    NaN, '1e500', '0xff', 0.001, '1.234', Number.MAX_VALUE]) {
+    const db = account();
+    assert.equal(ledger.recordSettlement(db, 1, value).ok, false, String(value));
+    assert.deepEqual(db, account());
+  }
+});
