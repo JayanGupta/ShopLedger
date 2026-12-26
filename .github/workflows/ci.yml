@@ -1,14 +1,17 @@
-﻿name: ShopLedger CI
+﻿
+name: ShopLedger CI
 
 on:
   push:
     branches:
       - main
       - codex/shopledger-build-challenge
+
   pull_request:
     branches:
       - main
       - codex/shopledger-build-challenge
+
   workflow_dispatch:
 
 permissions:
@@ -21,10 +24,6 @@ jobs:
 
     env:
       NODE_ENV: test
-      SHOPLEDGER_TEST_TLS_CERT_FILE: ${{ runner.temp }}/shopledger-tls/localhost-cert.pem
-      SHOPLEDGER_TEST_TLS_KEY_FILE: ${{ runner.temp }}/shopledger-tls/localhost-key.pem
-      NODE_EXTRA_CA_CERTS: ${{ runner.temp }}/shopledger-tls/ca-cert.pem
-      SHOPLEDGER_PLAYWRIGHT_ARTIFACT_DIR: ${{ runner.temp }}/shopledger-playwright-artifacts
 
     steps:
       - name: Checkout repository
@@ -43,10 +42,11 @@ jobs:
 
       - name: Generate temporary HTTPS test certificates
         shell: bash
+        env:
+          CERT_DIR: ${{ runner.temp }}/shopledger-tls
         run: |
           set -euo pipefail
 
-          CERT_DIR="${{ runner.temp }}/shopledger-tls"
           mkdir -p "$CERT_DIR"
 
           openssl req -x509 -newkey rsa:2048 -nodes \
@@ -81,6 +81,7 @@ jobs:
 
           sudo cp "$CERT_DIR/ca-cert.pem" \
             /usr/local/share/ca-certificates/shopledger-ci-ca.crt
+
           sudo update-ca-certificates
 
           mkdir -p "$HOME/.pki/nssdb"
@@ -107,6 +108,11 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run Node.js and Playwright tests
+        env:
+          SHOPLEDGER_TEST_TLS_CERT_FILE: ${{ runner.temp }}/shopledger-tls/localhost-cert.pem
+          SHOPLEDGER_TEST_TLS_KEY_FILE: ${{ runner.temp }}/shopledger-tls/localhost-key.pem
+          NODE_EXTRA_CA_CERTS: ${{ runner.temp }}/shopledger-tls/ca-cert.pem
+          SHOPLEDGER_PLAYWRIGHT_ARTIFACT_DIR: ${{ runner.temp }}/shopledger-playwright-artifacts
         run: npm run test:all
 
       - name: Upload Playwright reports
@@ -117,5 +123,3 @@ jobs:
           path: ${{ runner.temp }}/shopledger-playwright-artifacts/
           if-no-files-found: ignore
           retention-days: 7
-
-
