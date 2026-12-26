@@ -11,13 +11,13 @@ test('ACC-CAN-01: Manager can cancel a pending order and restore physical stock'
   const created = await postWithCsrf(api, '/api/orders', productOrder(4, { status: 'pending' }));
   expect(created.status()).toBe(201);
   const order = await created.json();
-  expect(product.stock).toBe(16);
+  expect(harness.businessStore.data.products[0].stock).toBe(16);
 
   const response = await postWithCsrf(api, '/api/orders/' + order.id + '/cancel', {});
 
   expect(response.status()).toBe(200);
   expect((await response.json()).status).toBe('cancelled');
-  expect(product.stock).toBe(20);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
 });
 
 test('ACC-CAN-02: Administrator can cancel an order and restore its stock', async ({ signInAs, harness, api }) => {
@@ -28,7 +28,7 @@ test('ACC-CAN-02: Administrator can cancel an order and restore its stock', asyn
   const created = await postWithCsrf(api, '/api/orders', productOrder(2));
   expect(created.status()).toBe(201);
   const order = await created.json();
-  expect(product.stock).toBe(18);
+  expect(harness.businessStore.data.products[0].stock).toBe(18);
 
   const response = await postWithCsrf(api, '/api/orders/' + order.id + '/cancel', {});
 
@@ -49,7 +49,7 @@ test('ACC-CAN-03: duplicate product lines restore their full physical quantity o
   expect(product.stock).toBe(15);
 
   const first = await postWithCsrf(api, '/api/orders/' + order.id + '/cancel', {});
-  const stockAfterFirst = product.stock;
+  const stockAfterFirst = harness.businessStore.data.products[0].stock;
   const second = await postWithCsrf(api, '/api/orders/' + order.id + '/cancel', {});
 
   expect(first.status()).toBe(200);
@@ -73,16 +73,16 @@ test('ACC-CAN-04: Khata cancellation reverses its debit and restores stock exact
   expect(created.status()).toBe(201);
   const order = await created.json();
   expect(product.stock).toBe(18);
-  expect(customer.totalBilled).toBe(initialBilled + order.total);
+  expect(harness.businessStore.data.customers[0].totalBilled).toBe(initialBilled + order.total);
 
   const first = await postWithCsrf(api, '/api/orders/' + order.id + '/cancel', {});
-  const billedAfterFirst = customer.totalBilled;
+  const billedAfterFirst = harness.businessStore.data.customers[0].totalBilled;
   const second = await postWithCsrf(api, '/api/orders/' + order.id + '/cancel', {});
 
   expect(first.status()).toBe(200);
   expect(second.status()).toBe(400);
   expect(product.stock).toBe(20);
-  expect(customer.totalBilled).toBe(initialBilled);
+  expect(harness.businessStore.data.customers[0].totalBilled).toBe(initialBilled);
   expect(billedAfterFirst).toBe(initialBilled);
 });
 
