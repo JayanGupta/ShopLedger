@@ -28,16 +28,16 @@ function account() {
   };
 }
 
-test('CURRENT BEHAVIOUR: order history and inclusive picker bounds', () => {
-  assert.deepEqual(ids(), [1004, 1001, 1008, 1002]);
-  assert.deepEqual(ids({ from: '2022-01-01', to: '2022-01-31' }), [1004, 1001, 1008, 1002]);
-  assert.deepEqual(ids({ to: '2022-01-10' }), [1002]);
-  assert.deepEqual(ids({ from: '2022-02-01' }), [1004, 1001, 1008, 1002]);
+test('Newest first: order history and inclusive picker bounds', () => {
+  assert.deepEqual(ids(), [1008, 1004, 1002, 1001]);
+  assert.deepEqual(ids({ from: '2022-01-01', to: '2022-01-31' }), [1004, 1002]);
+  assert.deepEqual(ids({ to: '2022-01-10' }), [1002, 1001]);
+  assert.deepEqual(ids({ from: '2022-02-01' }), [1008]);
 });
 
-test('CURRENT BEHAVIOUR: date keys for both input formats', () => {
-  assert.equal(dates.normalizeDateKey('2022-03-15'), '15/03/2022');
-  assert.equal(dates.normalizeDateKey(' 15/03/2022 '), '15/03/2022');
+test('Sortable date keys for both input formats', () => {
+  assert.equal(dates.normalizeDateKey('2022-03-15'), '2022-03-15');
+  assert.equal(dates.normalizeDateKey(' 15/03/2022 '), '2022-03-15');
   assert.equal(dates.normalizeDateKey(''), '');
 });
 
@@ -57,11 +57,11 @@ test('CURRENT BEHAVIOUR: numeric settlement', () => {
   assert.deepEqual(db.settlements, [result.settlement]);
 });
 
-test('CURRENT BEHAVIOUR: text settlement from the browser', () => {
+test('Numeric addition for a text settlement from the browser', () => {
   const result = ledger.recordSettlement(account(), 1, '500');
   assert.equal(result.ok, true);
-  assert.equal(result.customer.totalSettled, '1200500');
-  assert.equal(result.customer.balance, -1198067.99);
+  assert.equal(result.customer.totalSettled, 1700);
+  assert.equal(result.customer.balance, 732.01);
   assert.equal(result.settlement.amount, 500);
 });
 
@@ -71,13 +71,6 @@ test('CURRENT BEHAVIOUR: zero and negative payments leave the account intact', (
     assert.equal(ledger.recordSettlement(db, 1, amount).ok, false);
     assert.deepEqual(db, account());
   }
-});
-
-test('CURRENT BEHAVIOUR: non-numeric text produces NaN', () => {
-  const result = ledger.recordSettlement(account(), 1, 'bad');
-  assert.equal(result.ok, true);
-  assert.equal(result.customer.balance, NaN);
-  assert.equal(result.settlement.amount, NaN);
 });
 
 test('Regression: mixed dates and equal dates keep chronological and stable order', () => {
@@ -103,4 +96,14 @@ test('Regression: reject malformed or unsafe amounts before any mutation', () =>
     assert.equal(ledger.recordSettlement(db, 1, value).ok, false, String(value));
     assert.deepEqual(db, account());
   }
+});
+
+test('Payments preserve paise and accept a decimal string with surrounding whitespace', () => {
+  const db = account();
+  db.customers[0].totalSettled = '1200';
+  ledger.recordSettlement(db, 1, ' 0.10 ');
+  const result = ledger.recordSettlement(db, 1, 0.2);
+  assert.equal(result.customer.totalSettled, 1200.3);
+  assert.equal(result.customer.balance, 1231.71);
+  assert.deepEqual(db.settlements.map(s => s.amount), [0.2, 0.1]);
 });
