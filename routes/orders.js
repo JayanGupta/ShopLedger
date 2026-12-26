@@ -51,10 +51,12 @@ router.post('/orders', createOrder, csrfProtection, function (req, res) {
   var idem = idempotency.prepare(req, 'order.create', body);
   if (!idem.ok) return res.status(400).json({ error: idem.error });
   var initialStatus = body.status === undefined ? 'completed' : body.status;
+  if (INITIAL_ORDER_STATUSES.indexOf(initialStatus) === -1) {
+    return res.status(400).json({ error: 'Invalid initial order status' });
+  }
   var outcome = businessTransaction.run(dataStore, function (db) {
     var prior = idempotency.check(db, idem);
     if (prior) return prior;
-    if (INITIAL_ORDER_STATUSES.indexOf(initialStatus) === -1) return { commit: false, status: 400, error: 'Invalid initial order status' };
     var items = [];
 
     if (!Array.isArray(body.items) || !body.items.length) {
