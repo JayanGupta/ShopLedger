@@ -52,7 +52,7 @@ The synchronous sequence fits the Express handlers and current Node engine. `str
 
 Staged mutation plus atomic replacement provides single-process safety and prevents a failed pre-rename write from changing the committed file. It does not provide multi-process isolation. Two processes can read the same old snapshot, independently form valid candidates, and atomically replace the file; the last rename can silently overwrite the other's update. Atomic rename prevents torn JSON, not lost updates or overselling across instances.
 
-Until cross-process coordination is designed and tested, deployment must use a single writer process. Supporting multiple workers or instances requires a robust cross-process lock with crash/stale-lock recovery or migration to a transactional database. Idempotency (D-04) is also separate: if a commit succeeds but the HTTP response is lost, a client retry can still duplicate an operation until D-04 is implemented.
+Until cross-process coordination is designed and tested, deployment must use a single writer process. Supporting multiple workers or instances requires a robust cross-process lock with crash/stale-lock recovery or migration to a transactional database. Idempotency (D-04) is separate from persistence atomicity. D-04 was implemented subsequently for order creation and customer settlement: matching-key retries replay the committed response. Its JSON-record storage remains limited by the single-process/single-writer deployment model.
 
 ## Test results
 

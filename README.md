@@ -126,8 +126,8 @@ Playwright output is written to a unique ignored folder under playwright-artifac
 - Mutating API requests are protected by CSRF validation.
 - The current JSON persistence and transaction guard are single-process/single-writer only. Atomic replacement prevents a torn JSON file under supported same-volume filesystem semantics, but it does not provide multi-process isolation or database-grade transactions.
 - Do not run multiple application writers against the same JSON store. A transactional shared database and cross-process concurrency strategy are required before horizontal scaling.
-- D-04 request idempotency remains a separate outstanding improvement; clients may retry an operation if a successful commit's response is lost.
-- Review docs/d05-persistence-assessment.md and docs/e2e-test-matrix.md for the documented guarantees, test coverage, and known gaps.
+- D-04 request idempotency is implemented for order creation and customer settlement when clients supply a valid `Idempotency-Key`. Matching retries replay the original response; reuse with a different payload returns HTTP 409. Keys are scoped by operation and authenticated subject. Records currently have no expiry/pruning policy.
+- Review docs/d05-persistence-assessment.md and docs/e2e-test-matrix.md for documented guarantees, test coverage, and known gaps. The JSON store remains single-process/single-writer; do not deploy multiple writers against the same file.
 
 ## Contribution workflow
 

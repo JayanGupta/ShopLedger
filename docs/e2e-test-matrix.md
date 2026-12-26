@@ -8,7 +8,7 @@ Phase B establishes discovery and organization only. Business/authentication cov
 | --- | --- | --- | --- |
 | Foundation | `FOUND-001..006` | Validate the role fixture and its five fixed harness mappings without starting the app | Implemented |
 | Characterization | `CHAR-AUTH-*`, `CHAR-RBAC-*`, `CHAR-PROD-01`, `CHAR-INV-01..08`, `CHAR-PRICE-01..06`, `CHAR-ORD-01..03`, `CHAR-CAN-01..04`, `CHAR-CUST-01..02`, `CHAR-SET-01..05`, `CHAR-IDEM-01..02`, `CHAR-TX-01..04`, `CHAR-REPORT-01..03` | Record current behavior, including defects | Implemented in Phase C |
-| Regression | `REG-INV-01..03`, `REG-CAN-01..03`, `REG-SET-01..05`, `REG-IDEM-01..02`, `REG-TX-01..06`, `REG-TX-CONC-01`, `REG-CONC-01`, `REG-IDOR-01..03` | Prove specific defects are corrected | D-05 cases passed in Node suite; other IDs retain phase status |
+| Regression | `REG-INV-01..03`, `REG-CAN-01..03`, `REG-SET-01..05`, `REG-IDEM-01..02`, `REG-TX-01..06`, `REG-TX-CONC-01`, `REG-CONC-01`, `REG-IDOR-01..03` | Prove specific defects are corrected | D-05 cases passed in Node suite; D-04 regression and acceptance cases are implemented in `test/idempotency.test.js` |
 | Acceptance | `ACC-INV-01..05`, `ACC-CAN-01..03`, `ACC-SET-01..04`, `ACC-IDEM-01..02`, `ACC-TX-01..04`, `ACC-CONC-01`, `ACC-IDOR-01..03` | Prove approved business rules | D-05 cases passed in Node suite; other IDs retain phase status |
 
 ## Role-by-endpoint API matrix
@@ -53,13 +53,13 @@ Authentication cases implemented in this phase: `CHAR-AUTH-ROLE-*` covers each m
 - `CHAR-INV-06`: duplicate product lines can oversell because each line is validated separately.
 - `CHAR-CAN-01..02` are historical pre-remediation evidence: they recorded cancellation without physical stock restoration; Khata debit reversal was already present. Phase 4.4.2 adds restoration and cancellation regression/acceptance coverage.
 - `CHAR-SET-01..02` are historical pre-remediation evidence: string and malformed amounts were accepted and could concatenate into `totalSettled`; Phase 4.4.3 adds strict numeric validation and numeric arithmetic.
-- `CHAR-SET-04` is historical pre-remediation evidence that arbitrary settlement modes were accepted; Phase 4.4.3 adds the mode allowlist. `CHAR-SET-05`, `CHAR-IDEM-02`, and `CHAR-ORD-03` continue to record duplicate submissions; D-04 remains unresolved.
+- `CHAR-SET-04` is historical pre-remediation evidence that arbitrary settlement modes were accepted; Phase 4.4.3 adds the mode allowlist. `CHAR-SET-05` and `CHAR-ORD-03` verify matching-key retries replay one result. `CHAR-IDEM-01..02` exercise requests that receive distinct automatically generated keys from the Playwright fixture, so they create distinct records; they do not test same-key retries.
 - `CHAR-TX-01`, `CHAR-TX-04` are historical pre-remediation evidence: injected write failure returned 500 after in-memory order/stock or settlement mutations. D-05 regression cases now verify rollback of the candidate before commit.
 - `CHAR-TX-02`: same-process concurrent requests serialize in the harness for the tested stock case; this does not establish multi-instance safety.
 
 ### D-05 persistence-failure status
 
-D-05 staged-snapshot and same-directory replacement remediation is implemented for order creation, cancellation, and settlement. The targeted Node suite passed 11/11 and full `npm test` passed 98/98. The process guard is per store adapter and protects synchronous transactions in one process only. Multi-process/multi-host safety, directory-entry crash durability, and D-04 retry idempotency remain unresolved. See [the D-05 persistence assessment](d05-persistence-assessment.md) for details.
+D-05 staged-snapshot and same-directory replacement remediation is implemented for order creation, cancellation, and settlement. The targeted Node suite passed 11/11 and full `npm test` passed 98/98. The process guard is per store adapter and protects synchronous transactions in one process only. Multi-process/multi-host safety and directory-entry crash durability remain unresolved. D-04 retry idempotency is implemented separately; see the D-04 section below. See [the D-05 persistence assessment](d05-persistence-assessment.md) for details.
 
 ## Reporting convention
 
@@ -68,4 +68,4 @@ By default, each Playwright run writes HTML output, traces, and failure screensh
 
 ## D-04 idempotency
 
-Order creation and customer settlement require a 1-128 character `Idempotency-Key`. Raw keys are SHA-256 hashed and not stored. Records are scoped by operation and authenticated subject; fingerprints cover canonicalized request payloads (including settlement customer ID). Successful response status/body are committed with the business mutation and audit record. Matching retries replay the original response without a second write; changed payloads return 409. Validation and persistence failures do not commit records. Records have no expiry/pruning policy. The JSON store remains single-process/single-writer; cross-process idempotency is not guaranteed. New Node tests are pending execution.
+Order creation and customer settlement require a 1-128 character `Idempotency-Key`. Raw keys are SHA-256 hashed and not stored. Records are scoped by operation and authenticated subject; fingerprints cover canonicalized request payloads (including settlement customer ID). Successful response status/body are committed with the business mutation and audit record. Matching retries replay the original response without a second write; changed payloads return 409. Validation and persistence failures do not commit records. Records have no expiry/pruning policy. The JSON store remains single-process/single-writer; cross-process idempotency is not guaranteed. Automated Node tests cover matching retries, changed payload conflicts, missing/malformed keys, subject scoping, validation failures, persistence failures, and concurrent matching requests. Run `npm test` before submission to verify the current checkout.
