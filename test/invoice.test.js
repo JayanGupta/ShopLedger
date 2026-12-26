@@ -33,3 +33,19 @@ for (const [name, items, coupon, expected, original] of examples) {
     assert.deepEqual(figures.rows.map(row => row.gstPercent), items.map(() => 18));
   });
 }
+
+test('Regression: mixed slabs, odd paise and capped discounts match checkout', () => {
+  const items = [item('1006', 1100.1), item('0405', 575, 2), item('0902', 45)];
+  for (const coupon of ['SAVE10', ' flat50 ', 'WHOLESALE15', 'DIWALI20', '']) {
+    const expected = pricing.computeTotals(items, coupon);
+    const actual = invoice.computeInvoiceFigures({ items, coupon });
+    assert.deepEqual(summary(actual), summary(expected));
+    assert.equal(actual.cgst, expected.cgst);
+    assert.equal(actual.sgst, expected.sgst);
+    assert.deepEqual(actual.rows, expected.lines.map((line, i) => ({
+      name: items[i].name, sku: items[i].sku, hsn: items[i].hsn,
+      qty: items[i].qty, price: items[i].price, gstPercent: line.gstPercent,
+      line: line.gross, lineTax: line.tax
+    })));
+  }
+});
