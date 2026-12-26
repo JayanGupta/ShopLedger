@@ -1,6 +1,7 @@
 'use strict';
 
 const net = require('node:net');
+const crypto = require('node:crypto');
 const { test: base, expect } = require('@playwright/test');
 const harnessModule = require('../../../scripts/local-browser-test');
 const LoginPage = require('../pages/login.page');
@@ -89,7 +90,11 @@ const test = base.extend({
     const resolve = path => new URL(path, harness.url).toString();
     await use({
       get: (path, options) => request.get(resolve(path), options),
-      post: (path, options) => request.post(resolve(path), options),
+      post: (path, options = {}) => {
+        const headers = Object.assign({}, options.headers || {});
+        if (!Object.prototype.hasOwnProperty.call(headers, 'Idempotency-Key') && (path === '/api/orders' || path.includes('/settle'))) headers['Idempotency-Key'] = 'pw-' + crypto.randomUUID();
+        return request.post(resolve(path), Object.assign({}, options, { headers }));
+      },
       fetch: (path, options) => request.fetch(resolve(path), options)
     });
   }

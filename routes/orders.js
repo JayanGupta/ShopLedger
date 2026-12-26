@@ -7,6 +7,7 @@ var orders = require('../lib/orders');
 var ledger = require('../lib/ledger');
 var authz = require('../lib/auth/authorization');
 var businessTransaction = require('../lib/businessTransaction');
+var idempotency = require('../lib/idempotency');
 
 var INITIAL_ORDER_STATUSES = ['completed', 'pending'];
 
@@ -47,11 +48,13 @@ router.get('/orders/:id', anyOrderReader, function (req, res) {
 
 router.post('/orders', createOrder, csrfProtection, function (req, res) {
   var body = req.body || {};
+  var idem = idempotency.prepare(req, 'order.create', body);
+  if (!idem.ok) return res.status(400).json({ error: idem.error });
   var initialStatus = body.status === undefined ? 'completed' : body.status;
-  if (INITIAL_ORDER_STATUSES.indexOf(initialStatus) === -1) {
-    return res.status(400).json({ error: 'Invalid initial order status' });
-  }
   var outcome = businessTransaction.run(dataStore, function (db) {
+    var prior = idempotency.check(db, idem);
+    if (prior) return prior;
+    if (INITIAL_ORDER_STATUSES.indexOf(initialStatus) === -1) return { commit: false, status: 400, error: 'Invalid initial order status' };
     var items = [];
 
     if (!Array.isArray(body.items) || !body.items.length) {
@@ -119,9 +122,11 @@ router.post('/orders', createOrder, csrfProtection, function (req, res) {
       total: totals.total
     });
     dataStore.appendAudit(db, 'ORDER_CREATED', 'Order #' + order.id + ' (' + customerName + ') ₹' + order.total.toFixed(2));
+    idempotency.record(db, idem, 201, order);
     return { commit: true, status: 201, body: order };
   });
 
+  if (outcome.replay) return res.status(outcome.status).json(outcome.body);
   if (!outcome.commit) return res.status(outcome.status).json({ error: outcome.error });
   return res.status(outcome.status).json(outcome.body);
 });

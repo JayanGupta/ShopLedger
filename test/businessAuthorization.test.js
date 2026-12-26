@@ -158,8 +158,11 @@ async function authenticate(context, role) {
   return authenticateSubject(context, roleSubjects[role]);
 }
 
+let idempotencySequence = 0;
 async function request(context, path, auth, method, body, includeCsrf = true, extraHeaders) {
-  const requestHeaders = headers(auth ? auth.jar : {}, Object.assign({}, body === undefined ? {} : { 'content-type': 'application/json' }, extraHeaders || {}));
+  const mutationHeaders = {};
+  if ((method || 'GET').toUpperCase() === 'POST' && (path === '/api/orders' || path.indexOf('/settle') !== -1)) { idempotencySequence += 1; mutationHeaders['Idempotency-Key'] = 'auth-test-' + idempotencySequence; }
+  const requestHeaders = headers(auth ? auth.jar : {}, Object.assign({}, body === undefined ? {} : { 'content-type': 'application/json' }, mutationHeaders, extraHeaders || {}));
   if (includeCsrf && auth && auth.csrfToken) requestHeaders['x-csrf-token'] = auth.csrfToken;
   return fetch(context.baseUrl + path, { method: method || 'GET', headers: requestHeaders,
     body: body === undefined ? undefined : JSON.stringify(body) });

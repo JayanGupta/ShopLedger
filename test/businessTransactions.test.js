@@ -62,10 +62,12 @@ async function startApp(options) {
   };
 }
 
+let idempotencySequence = 0;
 async function post(context, path, body) {
+  idempotencySequence += 1;
   return fetch(context.baseUrl + path, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', 'Idempotency-Key': 'tx-test-' + idempotencySequence },
     body: JSON.stringify(body)
   });
 }

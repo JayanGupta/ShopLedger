@@ -64,3 +64,8 @@ D-05 staged-snapshot and same-directory replacement remediation is implemented f
 ## Reporting convention
 
 By default, each Playwright run writes HTML output, traces, and failure screenshots under a unique ignored `playwright-artifacts/run-*` directory. Set `SHOPLEDGER_PLAYWRIGHT_ARTIFACT_DIR` to choose a specific output root. Unique run folders avoid cleanup conflicts with OneDrive-managed directories. Coverage is reported as executed IDs divided by approved IDs in this document. Do not claim complete coverage while any approved ID is pending or blocked.
+
+
+## D-04 idempotency
+
+Order creation and customer settlement require a 1-128 character `Idempotency-Key`. Raw keys are SHA-256 hashed and not stored. Records are scoped by operation and authenticated subject; fingerprints cover canonicalized request payloads (including settlement customer ID). Successful response status/body are committed with the business mutation and audit record. Matching retries replay the original response without a second write; changed payloads return 409. Validation and persistence failures do not commit records. Records have no expiry/pruning policy. The JSON store remains single-process/single-writer; cross-process idempotency is not guaranteed. New Node tests are pending execution.
