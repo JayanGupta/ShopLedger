@@ -84,6 +84,6 @@ test('ACC-INV-05: duplicate lines whose combined quantity exceeds stock are reje
   }));
 
   expect(response.status()).toBe(409);
-  expect(product.stock).toBe(20);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
   expect(harness.businessStore.data.orders).toHaveLength(beforeOrders);
 });
