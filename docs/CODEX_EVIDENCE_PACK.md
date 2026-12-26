@@ -1,4 +1,4 @@
-﻿# SHOPLEDGER
+# SHOPLEDGER
 ## OpenAI x GeeksforGeeks - Codex Challenge
 ### Project Development & Evidence Report
 
@@ -10,7 +10,7 @@
 | Testing Frameworks | Node.js Test Runner, Playwright |
 | Repository | https://github.com/Praveen78737/ShopLedger |
 | Development Branch | `codex/shopledger-build-challenge` |
-| Report Status | Draft Evidence Collection in Progress |
+| Report Status | Final Review in Progress |
 
 ---
 
@@ -167,7 +167,7 @@ Evidence:
 | JavaScript syntax checks | Passed |
 | Git diff validation | Passed |
 
-Limitation: The six foundation tests validated fixture role mappings. They did not launch Chromium or execute actual browser workflows.
+Phase B validation covered the Playwright automation foundation and fixture role mappings. Actual browser workflows were validated in a subsequent testing phase, with 85 Playwright tests passing and zero failures.
 
 ## 6.3 Characterization Test Preparation – Phase C
 
@@ -238,7 +238,18 @@ Run all tests:
 npm run test:all
 ```
 
-Deployment status: Pending verification.
+Production deployment status: Not yet verified. Local installation, startup, and test instructions are documented above.
+
+## 8.5 Local Application Smoke Test
+
+- Express application initialization: Passed.
+- Local HTTP homepage request: Passed.
+- HTTP response: 200 OK.
+- Content type: text/html; charset=UTF-8.
+- Binding: 127.0.0.1 using a temporary port.
+- Temporary server: Closed successfully after the request.
+- Authentication: Test-mode fake OIDC provider; real Google login not tested.
+- Business data: No business records modified by this smoke test.
 
 # 9.  GitHub Actions CI Verification
 
@@ -364,7 +375,7 @@ Dependency: `@playwright/test@1.66.1`
 
 Validation: 87 Node.js tests and 6 Playwright foundation tests passed in the reported combined run.
 
-Limitation: Actual browser workflows were not verified during this phase.
+Historical note: This phase established the automation foundation. Actual browser workflows were subsequently executed and validated in a later phase.
 
 Evidence: `docs/evidence/01-phase-b-completion.png`
 
@@ -402,7 +413,7 @@ Evidence: `docs/evidence/03-playwright-tls-debugging.png`
 
 The evidence folder also contains supporting screenshots for the implementation roadmap, defect analysis, business rules, authorization planning, inventory testing, and reported test results.
 
-All ten screenshots are listed in Section 10.6 and are stored under `docs/evidence/`.
+All twelve screenshots are listed in Section 10.6 and are stored under `docs/evidence/`.
 
 
 # 11. GitHub Development History
@@ -462,23 +473,21 @@ The latest local test execution completed successfully using the HTTPS test harn
 ### Current Development Status
 
 - Core engineering changes: Completed.
-- Node.js regression tests: Passed.
+- Node.js regression tests: 124 passed, 0 failed.
 - Playwright end-to-end tests: 85 passed, 0 failed.
-- Combined test results: 209 passed, 0 failed.
+- Combined reported test results: 209 passed, 0 failed.
 - Evidence screenshots: 12 collected.
-- Evidence report: Prepared for final review.
+- Evidence report: Final review in progress.
 - GitHub Actions workflow: Successfully executed.
 - Playwright report artifact: Uploaded successfully.
-- Production deployment: Pending verification.
+- Production deployment: Not yet verified.
 - Official challenge submission: Pending.
 
 ### Remaining Work
 
-### Remaining Work
+- Add genuine Codex conversation screenshots where available.
+- Review the final evidence report and historical test records.
+- Verify the application can be installed and run using the documented instructions.
+- Complete official challenge submission and retain confirmation.
 
-- Complete the Codex development evidence with actual interaction examples.
-- Review final documentation and historical test records.
-- Verify the application deployment or runnable release.
-- Complete the official challenge submission.
-
-Overall status: Engineering implementation and local test validation completed; final CI verification, documentation review, and submission remain.
+Overall status: Core engineering implementation, reported regression testing, Playwright end-to-end testing, and GitHub Actions CI verification completed. Final evidence review, production deployment verification, real Google OAuth verification, and official challenge submission remain.
