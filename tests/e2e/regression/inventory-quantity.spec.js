@@ -15,7 +15,7 @@ test('REG-INV-01: duplicate lines are aggregated before rejecting an over-stock 
   }));
 
   expect(response.status()).toBe(409);
-  expect(product.stock).toBe(20);
+  expect(harness.businessStore.data.products[0].stock).toBe(20);
   expect(harness.businessStore.data.orders).toHaveLength(beforeOrders);
 });
 
@@ -58,6 +58,6 @@ test('REG-INV-03: an aggregate quantity equal to sellable stock succeeds and ded
   expect(response.status()).toBe(201);
   const order = await response.json();
   expect(order.items.map(item => item.qty)).toEqual([8, 12]);
-  expect(product.stock).toBe(0);
+  expect(harness.businessStore.data.products[0].stock).toBe(0);
   expect(harness.businessStore.data.orders).toHaveLength(beforeOrders + 1);
 });
