@@ -10,9 +10,17 @@ Baseline d7751fe • six tests passed directly with Node 22.22.0. The four recen
 | SL-22 | P1 | Unbounded cart lines, incomplete ID and filter validation | Tested locally |
 | SL-23 | P1 | Retry state and stale totals after uncertain writes | Tested locally |
 | SL-24 | P1 | Missing request correlation, latency and lock visibility | Tested locally |
-| SL-25 | P1 | No recurring reconciliation, backup freshness or restore drill | Open |
-| SL-26 | P1 | Clean-install CI and browser regression gate missing | Open |
+| SL-25 | P1 | No recurring reconciliation, backup freshness or restore drill | Tested locally |
+| SL-26 | P1 | Clean-install CI and browser regression gate missing | Tested locally |
 | SL-27 | Release | Real tenant, infrastructure and operational sign-off | External |
+
+### Verification for dev_1.0 at d1db92a
+
+- SL-21 and SL-22 require a prepared v2 database in production and reject inconsistent import balances. Strict record IDs, typed product filters, valid register cursors and a provisional 250-line limit apply. Confirm the line limit with the shop.
+- SL-23 tested a lost checkout reply after commit. The same key replayed one sale. SL-24 correlates request IDs with audit events and reports lock acquisition time, stock conflicts and credit rejections.
+- SL-25 restored a local snapshot into an isolated directory and found zero stock, invoice, order, payment or counter discrepancies. A stale snapshot and a deliberately mismatched stock fixture failed as expected. All 13 live table contents matched the original checksum after restart.
+- SL-26 passed a clean npm ci --ignore-scripts installation from a Git archive, 33 Node tests, desktop and tablet Chrome, simulated OIDC mobile Chrome and a production dependency audit with zero reported vulnerabilities. Hosted GitHub Actions remains unverified.
+- SL-27 remains a release blocker. Follow [operations](operations.md) and [authentication](authentication.md). Activate recurring jobs and alerts on the deployment host, verify off-host recovery, approve capacity and recovery targets, test the real tenant and proxy, and review historical shop data and credential exposure before release. No remote settings were changed.
 
 ## SL-20 · Responsive workspace and invoices · implemented and tested locally
 
