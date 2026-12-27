@@ -1,6 +1,6 @@
 {
-  "nextOrderId": 1009,
-  "nextSettlementId": 505,
+  "nextOrderId": 1011,
+  "nextSettlementId": 514,
   "products": [
     {
       "id": 1,
@@ -157,8 +157,8 @@
       "creditLimit": 5000,
       "openingBalance": 450,
       "totalBilled": 1982.01,
-      "totalSettled": 1200,
-      "balance": 1232.01
+      "totalSettled": 24002461969,
+      "balance": -24002459536.99
     },
     {
       "id": 2,
@@ -181,8 +181,8 @@
       "creditLimit": 5000,
       "openingBalance": 0,
       "totalBilled": 0,
-      "totalSettled": 0,
-      "balance": 0
+      "totalSettled": 600,
+      "balance": -600
     },
     {
       "id": 4,
