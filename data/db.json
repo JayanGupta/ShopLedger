@@ -1,5 +1,5 @@
 {
-  "nextOrderId": 1009,
+  "nextOrderId": 1011,
   "nextSettlementId": 505,
   "products": [
     {
@@ -10,7 +10,7 @@
       "unit": "bag",
       "hsn": "1006",
       "price": 640,
-      "stock": 18,
+      "stock": 15,
       "reserved": 2,
       "reorderLevel": 10
     },
@@ -449,6 +449,52 @@
       "discount": 0,
       "tax": 90,
       "total": 590
+    },
+    {
+      "id": 1009,
+      "date": "27/12/2026",
+      "customer": "Kalyani Foods (Wholesale)",
+      "customerId": 5,
+      "paymentMode": "cash",
+      "status": "completed",
+      "items": [
+        {
+          "id": 1,
+          "sku": "GRN-001",
+          "name": "Indrayani Basmati Rice 5kg",
+          "hsn": "1006",
+          "price": 640,
+          "qty": 2
+        }
+      ],
+      "coupon": "",
+      "subtotal": 1280,
+      "discount": 0,
+      "tax": 64,
+      "total": 1344
+    },
+    {
+      "id": 1010,
+      "date": "27/12/2026",
+      "customer": "Walk-in",
+      "customerId": null,
+      "paymentMode": "cash",
+      "status": "completed",
+      "items": [
+        {
+          "id": 1,
+          "sku": "GRN-001",
+          "name": "Indrayani Basmati Rice 5kg",
+          "hsn": "1006",
+          "price": 640,
+          "qty": 1
+        }
+      ],
+      "coupon": "",
+      "subtotal": 640,
+      "discount": 0,
+      "tax": 32,
+      "total": 672
     }
   ],
   "settlements": [
@@ -490,6 +536,16 @@
     }
   ],
   "auditLog": [
+    {
+      "ts": "2026-12-27T18:21:21.629Z",
+      "action": "ORDER_CREATED",
+      "details": "Order #1010 (Walk-in) ₹672.00"
+    },
+    {
+      "ts": "2026-12-27T18:20:48.089Z",
+      "action": "ORDER_CREATED",
+      "details": "Order #1009 (Kalyani Foods (Wholesale)) ₹1344.00"
+    },
     {
       "ts": "2022-03-15T14:22:10.000Z",
       "action": "ORDER_CREATED",
