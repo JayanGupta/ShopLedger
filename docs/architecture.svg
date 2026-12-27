@@ -1,0 +1,84 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<defs>
+ <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#52677c"/></marker>
+ <style>
+ text{font-family:Arial,sans-serif;fill:#203449;font-size:14px}
+ .title{font-size:28px;font-weight:bold}.sub{font-size:14px;fill:#52677c}.head{font-size:16px;font-weight:bold}
+ .box{fill:#fff;stroke:#9aafc2;stroke-width:1.5}.ticket{fill:#fff0d7;stroke:#b56a12;stroke-width:2}
+ .line{fill:none;stroke:#52677c;stroke-width:1.6;marker-end:url(#arrow)}
+ .label{font-size:12px;fill:#52677c}.num{font-weight:bold;fill:#15618a}
+ </style>
+</defs>
+<rect width="1200" height="800" fill="#f3f7fa"/>
+<text x="28" y="42" class="title">ShopLedger architecture</text>
+<text x="28" y="66" class="sub">Express application · modules and order placement</text>
+<rect x="885" y="24" width="20" height="17" rx="3" class="ticket"/><text x="914" y="38" class="label">Ticket modules</text>
+<rect x="28" y="92" width="710" height="64" rx="8" class="box"/>
+<text x="44" y="117" class="head">1  Browser UI · public/</text><text x="44" y="140">index.html · css/style.css · js/app.js</text>
+<path d="M383 156 V179" class="line"/>
+<rect x="28" y="181" width="710" height="55" rx="8" class="box"/>
+<text x="44" y="204" class="head">2  server.js</text><text x="44" y="224" class="label">Static files · /api routers · /orders/:id/invoice</text>
+<path d="M383 236 V250 H110 V264" class="line"/>
+<path d="M383 236 V264" class="line"/>
+<path d="M383 250 H480 V264" class="line"/>
+<path d="M480 250 H656 V264" class="line"/>
+<rect x="28" y="266" width="164" height="62" rx="7" class="box"/>
+<text x="40" y="290" class="head">products.js</text><text x="40" y="311" class="label">routes/ · catalog</text>
+<rect x="204" y="266" width="170" height="62" rx="7" class="box"/>
+<text x="216" y="290" class="head">orders.js</text><text x="216" y="311" class="label">routes/ · orders</text>
+<rect x="386" y="266" width="176" height="62" rx="7" class="box"/>
+<text x="398" y="290" class="head">customers.js</text><text x="398" y="311" class="label">routes/ · Khata</text>
+<rect x="574" y="266" width="164" height="62" rx="7" class="box"/>
+<text x="586" y="290" class="head">reports.js</text><text x="586" y="311" class="label">routes/ · reports</text>
+<text x="28" y="360" class="head">lib/ · application modules</text>
+<path d="M289 328 V343 H748 V380 H145" class="line"/>
+<rect x="28" y="383" width="226" height="65" rx="7" class="ticket"/>
+<text x="40" y="408" class="head">3 / 5  inventory.js</text><text x="40" y="430" class="label">find · check · reserve · release</text>
+<rect x="270" y="383" width="226" height="65" rx="7" class="box"/>
+<text x="282" y="408" class="head">4  pricing.js</text><text x="282" y="430" class="label">subtotal · computeTotals</text>
+<rect x="512" y="383" width="226" height="65" rx="7" class="box"/><rect x="638" y="414" width="89" height="22" rx="4" class="ticket"/>
+<text x="524" y="408" class="head">6  orders.js</text><text x="524" y="430" class="label">add · get · list</text><text x="647" y="429" class="label">cancel*</text>
+<rect x="28" y="461" width="226" height="65" rx="7" class="box"/>
+<text x="40" y="486" class="head">coupons.js</text><text x="40" y="508" class="label">validate · calculateDiscount</text>
+<rect x="270" y="461" width="226" height="65" rx="7" class="box"/>
+<text x="282" y="486" class="head">tax.js</text><text x="282" y="508" class="label">getRateForItem · splitCgstSgst</text>
+<rect x="512" y="461" width="226" height="65" rx="7" class="box"/>
+<text x="524" y="486" class="head">4  ledger.js</text><text x="524" y="508" class="label">chargeOrderToKhata · reverse</text>
+<rect x="28" y="539" width="226" height="65" rx="7" class="box"/>
+<text x="40" y="564" class="head">invoice.js</text><text x="40" y="586" class="label">render · computeInvoiceFigures</text>
+<rect x="270" y="539" width="226" height="65" rx="7" class="box"/>
+<text x="282" y="564" class="head">reports.js</text><text x="282" y="586" class="label">dashboard · GST reconciliation</text>
+<rect x="512" y="539" width="226" height="65" rx="7" class="box"/>
+<text x="524" y="564" class="head">dates.js</text><text x="524" y="586" class="label">today · date normalization</text>
+<rect x="28" y="620" width="350" height="63" rx="7" class="box"/>
+<text x="40" y="644" class="head">7  store.js</text><text x="40" y="665" class="label">read · appendAudit · write</text>
+<path d="M378 651 H405" class="line"/>
+<rect x="407" y="620" width="331" height="63" rx="7" class="box"/>
+<text x="419" y="644" class="head">data/db.json</text><text x="419" y="665" class="label">Products · orders · customers · audit</text>
+<rect x="28" y="697" width="710" height="54" rx="7" class="box"/>
+<text x="40" y="720" class="head">config.js</text><text x="162" y="720" class="label">Shop details · GST slabs · coupons · inventory defaults</text>
+<rect x="762" y="92" width="410" height="659" rx="10" fill="#e5edf4" stroke="#9aafc2"/>
+<text x="780" y="120" class="head">Order placement</text>
+<text x="780" y="143" class="label">Numbered steps through the order route</text>
+<text x="780" y="179" class="num">1  UI posts cart to /api/orders.</text>
+<text x="780" y="215" class="num">2  Route reads store and resolves IDs.</text>
+<text x="780" y="251" class="num">3  inventory.check() tests sellable stock.</text>
+<text x="780" y="287" class="num">4  Pricing, coupons and tax compute totals.</text>
+<text x="798" y="309" class="label">Khata orders also charge the customer ledger.</text>
+<text x="780" y="345" class="num">5  inventory.reserve() deducts stock.</text>
+<text x="780" y="381" class="num">6  orders.add() appends the order.</text>
+<text x="780" y="417" class="num">7  Audit and write JSON; return HTTP 201.</text>
+<path d="M780 443 H1152" stroke="#9aafc2"/>
+<text x="780" y="473" class="head">* Cancellation focus</text>
+<text x="780" y="501">orders.cancel() calls inventory.release()</text>
+<text x="780" y="523">and reverses a Khata debit if applicable.</text>
+<text x="780" y="555">Stored items use id. release() looks for</text>
+<text x="780" y="577">productId and adjusts reserved, while</text>
+<text x="780" y="599">reserve() deducts stock.</text>
+<text x="780" y="641" class="label">Arrows show routing and persistence.</text>
+<text x="780" y="663" class="label">Numbered labels describe the order path.</text>
+<text x="780" y="708" class="label">Amber marks inventory.js and the cancel</text>
+<text x="780" y="730" class="label">function in lib/orders.js.</text>
+<text x="28" y="782" class="label">Source: repository files · static code inspection</text>
+</svg>
+
