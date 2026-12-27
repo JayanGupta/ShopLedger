@@ -10,15 +10,17 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-logo">SL</div>
+        <div class="brand-logo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v10h18V11M2 8l3-5h14l3 5a3.33 3.33 0 0 1-6.66 0 3.34 3.34 0 0 1-6.68 0A3.33 3.33 0 0 1 2 8ZM9 21v-6h6v6"/></svg></div>
         <div>
-          <div class="brand-title">
+          <div class="brand-title" role="heading" aria-level="1">
             ShopLedger <span class="version-pill">v0.8.4</span>
           </div>
           <div class="brand-sub" id="shop-subtitle">Corner Shop Kirana &amp; Wholesale &middot; Sadashiv Peth, Pune</div>
         </div>
       </div>
       <div class="topbar-meta">
+        <span id="operator" class="meta-chip" hidden></span>
+        <button id="logout" class="btn btn-secondary btn-sm" type="button" hidden>Sign out</button>
         <span class="meta-chip" id="shop-gstin">GSTIN: 27AAAAA0000A1Z5</span>
         <button class="alert-chip" id="recon-alert-btn" title="View Accountant Invoice Reconciliation">
           <span class="dot"></span>
@@ -30,66 +32,71 @@
 
   <main class="container">
     <!-- KPI Summary Row -->
+    <button type="button" id="overview-toggle" aria-controls="kpi-strip" aria-expanded="false">Shop overview</button>
     <section class="kpi-grid" id="kpi-strip">
       <div class="kpi-card">
-        <div class="kpi-label">Gross Order Revenue</div>
+        <div class="metric-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12M6 9h12M7 4h3a5 5 0 0 1 0 10H7l7 7"/></svg></div>
+        <div class="kpi-label">Gross revenue</div>
         <div class="kpi-value" id="kpi-revenue">₹0.00</div>
         <div class="kpi-foot" id="kpi-tax">GST Collected: ₹0.00 &middot; Discounts: ₹0.00</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Orders Desk</div>
+        <div class="metric-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2zM9 9h6M9 13h4"/></svg></div>
+        <div class="kpi-label">Orders</div>
         <div class="kpi-value" id="kpi-orders">0</div>
         <div class="kpi-foot" id="kpi-orders-sub">0 active &middot; 0 pending &middot; 0 cancelled</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Khata Receivables (Credit Due)</div>
+        <div class="metric-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M21 11h-5a3 3 0 0 0 0 6h5z"/></svg></div>
+        <div class="kpi-label">Khata due</div>
         <div class="kpi-value" id="kpi-khata">₹0.00</div>
-        <div class="kpi-foot">Across registered retail &amp; wholesale accounts</div>
+        <div class="kpi-foot">Retail &amp; wholesale accounts</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Stock &amp; Invoice Audit</div>
+        <div class="metric-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg></div>
+        <div class="kpi-label">Inventory</div>
         <div class="kpi-value" id="kpi-stock">0 SKUs</div>
         <div class="kpi-foot" id="kpi-stock-sub">0 out of stock &middot; 0 low stock</div>
       </div>
     </section>
 
     <!-- Navigation Tabs -->
-    <nav class="tabs-bar" id="tabs">
-      <a href="#new" id="tab-new" class="tab-link active">
-        New Order (POS)
+    <nav class="tabs-bar" id="tabs" aria-label="Shop sections">
+      <a href="#new" id="tab-new" class="tab-link active" aria-current="page"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M19 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>
+        New order
       </a>
-      <a href="#orders" id="tab-orders" class="tab-link">
-        Order History <span class="tab-badge" id="badge-orders">0</span>
+      <a href="#orders" id="tab-orders" class="tab-link"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2zM9 9h6M9 13h4"/></svg>
+        Orders <span class="tab-badge" id="badge-orders">0</span>
       </a>
-      <a href="#khata" id="tab-khata" class="tab-link">
-        Customer Khata (Credit)
+      <a href="#khata" id="tab-khata" class="tab-link"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M21 11h-5a3 3 0 0 0 0 6h5z"/></svg>
+        Khata
       </a>
-      <a href="#audit" id="tab-audit" class="tab-link">
-        Inventory &amp; GST Audit <span class="tab-badge warn" id="badge-audit">!</span>
+      <a href="#audit" id="tab-audit" class="tab-link"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 15v-3m4 3V8m4 7v-5"/></svg>
+        Stock &amp; GST <span class="tab-badge warn" id="badge-audit">!</span>
       </a>
     </nav>
 
     <!-- TAB 1: NEW ORDER (POS) -->
     <section id="view-new" class="tab-view">
-      <div class="pos-layout">
+      <div class="pos-layout" id="catalog" tabindex="-1">
         <!-- Left: Product Catalog -->
         <div class="panel">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title">Product Catalog &amp; Stock</h2>
-              <p class="panel-desc">Select quantities to add items to the current bill. GST is calculated per HSN slab.</p>
+              <h2 class="panel-title">Product catalog</h2>
+              <p class="panel-desc">Add items to the bill. GST applies by HSN slab.</p>
             </div>
-            <div class="search-box">
-              <input type="text" id="pos-search" placeholder="Search item, SKU, or HSN...">
+            <div class="search-box"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6"/></svg>
+              <input type="text" id="pos-search" aria-label="Search products by name, SKU or HSN" placeholder="Search item, SKU, or HSN...">
             </div>
           </div>
 
           <div class="category-pills" id="pos-categories">
-            <button type="button" class="cat-pill active" data-cat="all">All Items</button>
-            <button type="button" class="cat-pill" data-cat="Staples & Grains">Staples &amp; Grains</button>
-            <button type="button" class="cat-pill" data-cat="Oils & Spices">Oils &amp; Spices</button>
-            <button type="button" class="cat-pill" data-cat="Dairy & Ghee">Dairy &amp; Ghee</button>
-            <button type="button" class="cat-pill" data-cat="Beverages & Packaged">Beverages &amp; Packaged</button>
+            <button type="button" class="cat-pill active" aria-pressed="true" data-cat="all">All Items</button>
+            <button type="button" class="cat-pill" aria-pressed="false" data-cat="Staples & Grains">Staples &amp; Grains</button>
+            <button type="button" class="cat-pill" aria-pressed="false" data-cat="Oils & Spices">Oils &amp; Spices</button>
+            <button type="button" class="cat-pill" aria-pressed="false" data-cat="Dairy & Ghee">Dairy &amp; Ghee</button>
+            <button type="button" class="cat-pill" aria-pressed="false" data-cat="Beverages & Packaged">Beverages &amp; Packaged</button>
           </div>
 
           <div class="table-wrap">
@@ -109,62 +116,64 @@
         </div>
 
         <!-- Right: Billing Drawer -->
-        <aside class="panel pos-drawer">
+        <a class="bill-jump" href="#bill" aria-label="View current bill"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M19 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg> View bill <span id="jump-total">₹0.00</span> ↓</a>
+        <aside class="panel pos-drawer" id="bill" tabindex="-1">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title">Current Bill Desk</h2>
-              <p class="panel-desc">Configure customer, promo code, and payment mode</p>
+              <h2 class="panel-title"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M19 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg> Current bill</h2>
+
             </div>
             <button type="button" class="btn btn-ghost btn-sm" id="clear-cart">Clear</button>
           </div>
 
           <div class="drawer-body">
+            <a class="back-link" href="#catalog">↑ Back to products</a>
             <div class="form-group">
-              <label for="customer-select">Customer Account (Khata Directory)</label>
+              <label for="customer-select">Customer account</label>
               <select id="customer-select">
                 <option value="">-- Walk-in / Custom Name --</option>
               </select>
             </div>
 
             <div class="form-group" id="walkin-name-group">
-              <label for="customer">Customer Name</label>
+              <label for="customer">Customer name</label>
               <input id="customer" type="text" placeholder="Walk-in Customer">
             </div>
 
             <div class="form-row">
               <div class="form-group">
-                <label for="payment-mode">Payment Mode</label>
+                <label for="payment-mode">Payment mode</label>
                 <select id="payment-mode">
                   <option value="cash">Cash Counter</option>
                   <option value="upi">UPI / QR Scan</option>
-                  <option value="khata">Khata (Customer Credit)</option>
+                  <option value="khata">Khata credit</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="order-status">Fulfillment Status</label>
+                <label for="order-status">Fulfillment</label>
                 <select id="order-status">
-                  <option value="completed">Completed (Immediate)</option>
-                  <option value="pending">Pending Dispatch</option>
+                  <option value="completed">Completed</option>
+                  <option value="pending">Pending dispatch</option>
                 </select>
               </div>
             </div>
 
             <div class="form-group">
-              <label for="coupon">Promo / Coupon Code</label>
+              <label for="coupon">Promo code</label>
               <div class="coupon-input-row">
-                <input id="coupon" type="text" placeholder="e.g. SAVE10, FLAT50">
+                <input id="coupon" aria-describedby="coupon-feedback" type="text" placeholder="e.g. SAVE10, FLAT50">
               </div>
               <div class="promo-chips" id="promo-chips">
-                <span class="promo-chip" data-code="SAVE10" title="10% off above ₹500 (max ₹150)">SAVE10</span>
-                <span class="promo-chip" data-code="FLAT50" title="Flat ₹50 off above ₹300">FLAT50</span>
-                <span class="promo-chip" data-code="WELCOME" title="5% off welcome promo">WELCOME</span>
-                <span class="promo-chip" data-code="WHOLESALE15" title="15% off above ₹2000 (max ₹400)">WHOLESALE15</span>
+                <button type="button" class="promo-chip" data-code="SAVE10" title="10% off above ₹500 (max ₹150)">SAVE10</button>
+                <button type="button" class="promo-chip" data-code="FLAT50" title="Flat ₹50 off above ₹300">FLAT50</button>
+                <button type="button" class="promo-chip" data-code="WELCOME" title="5% off welcome promo">WELCOME</button>
+                <button type="button" class="promo-chip" data-code="WHOLESALE15" title="15% off above ₹2000 (max ₹400)">WHOLESALE15</button>
               </div>
               <div id="coupon-feedback" class="field-hint"></div>
             </div>
 
             <div class="cart-preview-box">
-              <div class="cart-preview-title">Selected Line Items (<span id="cart-count">0</span>)</div>
+              <div class="cart-preview-title">Selected items (<span id="cart-count">0</span>)</div>
               <div id="cart-items-list" class="cart-items-empty">No items selected yet. Adjust quantities in the catalog table.</div>
 
               <div class="cart-totals">
@@ -188,10 +197,10 @@
             </div>
 
             <button id="place" type="button" class="btn btn-primary btn-block">
-              Place Order &amp; Commit Stock
+              Place order →
             </button>
 
-            <div id="msg"></div>
+            <div id="msg" role="status"></div>
           </div>
         </aside>
       </div>
@@ -235,7 +244,12 @@
           </div>
         </div>
 
-        <div id="orders-action-msg"></div>
+        <div id="orders-action-msg" role="status"></div>
+        <div class="filters">
+          <button id="previous-orders" class="btn btn-secondary" disabled>Previous</button>
+          <span id="order-page" aria-live="polite"></span>
+          <button id="next-orders" class="btn btn-secondary" disabled>Next</button>
+        </div>
 
         <div class="table-wrap">
           <table id="orders" class="data-table">
@@ -272,7 +286,8 @@
             </div>
           </div>
 
-          <div id="khata-msg"></div>
+          <div id="khata-msg" role="status"></div>
+          <button type="button" class="btn btn-ghost" hidden id="new-settlement">Start a new settlement</button>
 
           <div class="table-wrap">
             <table id="customers-table" class="data-table">
@@ -342,8 +357,8 @@
       <div class="panel" style="margin-bottom: 20px;">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">Accountant Invoice vs. Order Ledger Reconciliation</h2>
-            <p class="panel-desc">Compares stored Order Ledger totals (<code>lib/pricing.js</code>) against the Accountant Tax Invoice renderer (<code>lib/invoice.js</code>).</p>
+            <h2 class="panel-title">GST reconciliation</h2>
+            <p class="panel-desc">Compare order totals with GST invoices.</p>
           </div>
           <div id="recon-summary-pill" class="status-pill cancelled">Checking...</div>
         </div>
@@ -375,7 +390,7 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">Warehouse Stock &amp; Wholesale Reservation Matrix</h2>
+            <h2 class="panel-title">Inventory &amp; reservations</h2>
             <p class="panel-desc">Physical stock on shelves versus units held in wholesale reservations and net sellable units.</p>
           </div>
         </div>
@@ -403,6 +418,6 @@
     </section>
   </main>
 
-  <script src="js/app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

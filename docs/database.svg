@@ -1,0 +1,410 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1350" viewBox="0 0 1560 1350" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger • SQLite schema v2</title>
+<desc id="desc">Thirteen tables and one derived balance view. Each foreign key names its referenced table. Arrows highlight the main relationships from child to parent.</desc>
+<style>
+text{font:15px Arial,sans-serif;fill:#1c3445}.title{font-size:31px;font-weight:bold}.head{font-size:19px;font-weight:bold;fill:white}.key{font-size:13px;font-weight:bold}.ref{font-size:13px;fill:#52667b}.rule{stroke:#58768d;stroke-width:2;fill:none;marker-end:url(#arrow)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#58768d"/></marker></defs>
+<rect width="1560" height="1350" fill="#f1f5f8"/>
+<text x="32" y="46" class="title">ShopLedger / Database relationships</text>
+<text x="32" y="79">SQLite  ·  Version 2     /     PK  Primary key     FK  Foreign key     U  Unique     ?  Nullable     /     Arrows show selected child-to-parent links. All references appear beside the fields.</text>
+<text x="1528" y="45" text-anchor="end" class="key">13 TABLES    /    1 VIEW</text>
+<g transform="translate(32,128)">
+    <rect width="344" height="315" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#00685e"/>
+    <text class="head" x="16" y="28">products</text>
+<text class="key" x="13" y="66" style="fill:#00685e">PK</text>
+      <text x="65" y="66">id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="89" style="fill:#00685e">U</text>
+      <text x="65" y="89">sku</text>
+      <text x="331" y="89" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="112" style="fill:#00685e"></text>
+      <text x="65" y="112">name</text>
+      <text x="331" y="112" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="135" style="fill:#00685e"></text>
+      <text x="65" y="135">category ?</text>
+      <text x="331" y="135" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="158" style="fill:#00685e"></text>
+      <text x="65" y="158">unit ?</text>
+      <text x="331" y="158" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="181" style="fill:#00685e"></text>
+      <text x="65" y="181">hsn ?</text>
+      <text x="331" y="181" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="204" style="fill:#00685e"></text>
+      <text x="65" y="204">price_paise</text>
+      <text x="331" y="204" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="227" style="fill:#00685e"></text>
+      <text x="65" y="227">stock</text>
+      <text x="331" y="227" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="250" style="fill:#00685e"></text>
+      <text x="65" y="250">reserved</text>
+      <text x="331" y="250" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="273" style="fill:#00685e"></text>
+      <text x="65" y="273">reorder_level ?</text>
+      <text x="331" y="273" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="296" style="fill:#00685e"></text>
+      <text x="65" y="296">gst_rate ?</text>
+      <text x="331" y="296" text-anchor="end" class="ref">real</text>
+</g>
+<g transform="translate(416,128)">
+    <rect width="344" height="338" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#234d87"/>
+    <text class="head" x="16" y="28">order_lines</text>
+<text class="key" x="13" y="66" style="fill:#234d87">PK FK</text>
+      <text x="65" y="66">order_id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">→ orders</text>
+<text class="key" x="13" y="89" style="fill:#234d87">PK</text>
+      <text x="65" y="89">line_no</text>
+      <text x="331" y="89" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="112" style="fill:#234d87">FK</text>
+      <text x="65" y="112">product_id</text>
+      <text x="331" y="112" text-anchor="end" class="ref">→ products</text>
+<text class="key" x="13" y="135" style="fill:#234d87"></text>
+      <text x="65" y="135">sku ?</text>
+      <text x="331" y="135" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="158" style="fill:#234d87"></text>
+      <text x="65" y="158">name</text>
+      <text x="331" y="158" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="181" style="fill:#234d87"></text>
+      <text x="65" y="181">hsn ?</text>
+      <text x="331" y="181" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="204" style="fill:#234d87"></text>
+      <text x="65" y="204">qty</text>
+      <text x="331" y="204" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="227" style="fill:#234d87"></text>
+      <text x="65" y="227">price_paise</text>
+      <text x="331" y="227" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="250" style="fill:#234d87"></text>
+      <text x="65" y="250">discount_paise</text>
+      <text x="331" y="250" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="273" style="fill:#234d87"></text>
+      <text x="65" y="273">rate_bps</text>
+      <text x="331" y="273" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="296" style="fill:#234d87"></text>
+      <text x="65" y="296">tax_paise</text>
+      <text x="331" y="296" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="319" style="fill:#234d87"></text>
+      <text x="65" y="319">gst_override ?</text>
+      <text x="331" y="319" text-anchor="end" class="ref">real</text>
+</g>
+<g transform="translate(800,128)">
+    <rect width="344" height="315" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#234d87"/>
+    <text class="head" x="16" y="28">orders</text>
+<text class="key" x="13" y="66" style="fill:#234d87">PK</text>
+      <text x="65" y="66">id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="89" style="fill:#234d87">FK</text>
+      <text x="65" y="89">customer_id ?</text>
+      <text x="331" y="89" text-anchor="end" class="ref">→ customers</text>
+<text class="key" x="13" y="112" style="fill:#234d87"></text>
+      <text x="65" y="112">customer_name</text>
+      <text x="331" y="112" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="135" style="fill:#234d87"></text>
+      <text x="65" y="135">payment_mode</text>
+      <text x="331" y="135" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="158" style="fill:#234d87"></text>
+      <text x="65" y="158">status</text>
+      <text x="331" y="158" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="181" style="fill:#234d87"></text>
+      <text x="65" y="181">business_date</text>
+      <text x="331" y="181" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="204" style="fill:#234d87"></text>
+      <text x="65" y="204">created_at ?</text>
+      <text x="331" y="204" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="227" style="fill:#234d87"></text>
+      <text x="65" y="227">subtotal_paise</text>
+      <text x="331" y="227" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="250" style="fill:#234d87"></text>
+      <text x="65" y="250">discount_paise</text>
+      <text x="331" y="250" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="273" style="fill:#234d87"></text>
+      <text x="65" y="273">tax_paise</text>
+      <text x="331" y="273" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="296" style="fill:#234d87"></text>
+      <text x="65" y="296">total_paise</text>
+      <text x="331" y="296" text-anchor="end" class="ref">integer</text>
+</g>
+<g transform="translate(1184,128)">
+    <rect width="344" height="200" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#804225"/>
+    <text class="head" x="16" y="28">customers</text>
+<text class="key" x="13" y="66" style="fill:#804225">PK</text>
+      <text x="65" y="66">id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="89" style="fill:#804225"></text>
+      <text x="65" y="89">name</text>
+      <text x="331" y="89" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="112" style="fill:#804225"></text>
+      <text x="65" y="112">phone ?</text>
+      <text x="331" y="112" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="135" style="fill:#804225"></text>
+      <text x="65" y="135">type ?</text>
+      <text x="331" y="135" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="158" style="fill:#804225"></text>
+      <text x="65" y="158">gstin ?</text>
+      <text x="331" y="158" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="181" style="fill:#804225"></text>
+      <text x="65" y="181">credit_limit_paise ?</text>
+      <text x="331" y="181" text-anchor="end" class="ref">integer</text>
+</g>
+<g transform="translate(32,513)">
+    <rect width="344" height="200" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#00685e"/>
+    <text class="head" x="16" y="28">stock_movements</text>
+<text class="key" x="13" y="66" style="fill:#00685e">PK</text>
+      <text x="65" y="66">id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="89" style="fill:#00685e">FK</text>
+      <text x="65" y="89">product_id</text>
+      <text x="331" y="89" text-anchor="end" class="ref">→ products</text>
+<text class="key" x="13" y="112" style="fill:#00685e">FK</text>
+      <text x="65" y="112">order_id ?</text>
+      <text x="331" y="112" text-anchor="end" class="ref">→ orders</text>
+<text class="key" x="13" y="135" style="fill:#00685e"></text>
+      <text x="65" y="135">kind</text>
+      <text x="331" y="135" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="158" style="fill:#00685e"></text>
+      <text x="65" y="158">signed_qty</text>
+      <text x="331" y="158" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="181" style="fill:#00685e"></text>
+      <text x="65" y="181">created_at ?</text>
+      <text x="331" y="181" text-anchor="end" class="ref">text</text>
+</g>
+<g transform="translate(416,513)">
+    <rect width="344" height="430" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#234d87"/>
+    <text class="head" x="16" y="28">invoices</text>
+<text class="key" x="13" y="66" style="fill:#234d87">PK FK</text>
+      <text x="65" y="66">order_id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">→ orders</text>
+<text class="key" x="13" y="89" style="fill:#234d87">U</text>
+      <text x="65" y="89">invoice_number</text>
+      <text x="331" y="89" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="112" style="fill:#234d87"></text>
+      <text x="65" y="112">shop_name</text>
+      <text x="331" y="112" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="135" style="fill:#234d87"></text>
+      <text x="65" y="135">address ?</text>
+      <text x="331" y="135" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="158" style="fill:#234d87"></text>
+      <text x="65" y="158">phone ?</text>
+      <text x="331" y="158" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="181" style="fill:#234d87"></text>
+      <text x="65" y="181">gstin ?</text>
+      <text x="331" y="181" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="204" style="fill:#234d87"></text>
+      <text x="65" y="204">state_code ?</text>
+      <text x="331" y="204" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="227" style="fill:#234d87"></text>
+      <text x="65" y="227">tagline ?</text>
+      <text x="331" y="227" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="250" style="fill:#234d87"></text>
+      <text x="65" y="250">coupon_code</text>
+      <text x="331" y="250" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="273" style="fill:#234d87"></text>
+      <text x="65" y="273">coupon_type ?</text>
+      <text x="331" y="273" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="296" style="fill:#234d87"></text>
+      <text x="65" y="296">coupon_value ?</text>
+      <text x="331" y="296" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="319" style="fill:#234d87"></text>
+      <text x="65" y="319">coupon_cap_paise ?</text>
+      <text x="331" y="319" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="342" style="fill:#234d87"></text>
+      <text x="65" y="342">coupon_min_paise ?</text>
+      <text x="331" y="342" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="365" style="fill:#234d87"></text>
+      <text x="65" y="365">cgst_paise</text>
+      <text x="331" y="365" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="388" style="fill:#234d87"></text>
+      <text x="65" y="388">sgst_paise</text>
+      <text x="331" y="388" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="411" style="fill:#234d87"></text>
+      <text x="65" y="411">provenance</text>
+      <text x="331" y="411" text-anchor="end" class="ref">text</text>
+</g>
+<g transform="translate(800,513)">
+    <rect width="344" height="177" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#234d87"/>
+    <text class="head" x="16" y="28">cancellations</text>
+<text class="key" x="13" y="66" style="fill:#234d87">PK FK</text>
+      <text x="65" y="66">order_id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">→ orders</text>
+<text class="key" x="13" y="89" style="fill:#234d87">FK</text>
+      <text x="65" y="89">actor_id ?</text>
+      <text x="331" y="89" text-anchor="end" class="ref">→ users</text>
+<text class="key" x="13" y="112" style="fill:#234d87"></text>
+      <text x="65" y="112">reason ?</text>
+      <text x="331" y="112" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="135" style="fill:#234d87"></text>
+      <text x="65" y="135">business_date ?</text>
+      <text x="331" y="135" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="158" style="fill:#234d87"></text>
+      <text x="65" y="158">cancelled_at ?</text>
+      <text x="331" y="158" text-anchor="end" class="ref">text</text>
+</g>
+<g transform="translate(1184,513)">
+    <rect width="344" height="246" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#804225"/>
+    <text class="head" x="16" y="28">settlements</text>
+<text class="key" x="13" y="66" style="fill:#804225">PK</text>
+      <text x="65" y="66">id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="89" style="fill:#804225">FK</text>
+      <text x="65" y="89">customer_id</text>
+      <text x="331" y="89" text-anchor="end" class="ref">→ customers</text>
+<text class="key" x="13" y="112" style="fill:#804225"></text>
+      <text x="65" y="112">customer_name</text>
+      <text x="331" y="112" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="135" style="fill:#804225"></text>
+      <text x="65" y="135">business_date</text>
+      <text x="331" y="135" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="158" style="fill:#804225"></text>
+      <text x="65" y="158">created_at ?</text>
+      <text x="331" y="158" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="181" style="fill:#804225"></text>
+      <text x="65" y="181">amount_paise</text>
+      <text x="331" y="181" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="204" style="fill:#804225"></text>
+      <text x="65" y="204">mode</text>
+      <text x="331" y="204" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="227" style="fill:#804225"></text>
+      <text x="65" y="227">note ?</text>
+      <text x="331" y="227" text-anchor="end" class="ref">text</text>
+</g>
+<g transform="translate(32,966)">
+    <rect width="344" height="154" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#57407f"/>
+    <text class="head" x="16" y="28">users</text>
+<text class="key" x="13" y="66" style="fill:#57407f">PK</text>
+      <text x="65" y="66">id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="89" style="fill:#57407f">U</text>
+      <text x="65" y="89">subject</text>
+      <text x="331" y="89" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="112" style="fill:#57407f"></text>
+      <text x="65" y="112">role ?</text>
+      <text x="331" y="112" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="135" style="fill:#57407f"></text>
+      <text x="65" y="135">active</text>
+      <text x="331" y="135" text-anchor="end" class="ref">integer</text>
+</g>
+<g transform="translate(416,966)">
+    <rect width="344" height="223" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#57407f"/>
+    <text class="head" x="16" y="28">operations</text>
+<text class="key" x="13" y="66" style="fill:#57407f">PK FK</text>
+      <text x="65" y="66">actor_id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">→ users</text>
+<text class="key" x="13" y="89" style="fill:#57407f">PK</text>
+      <text x="65" y="89">operation_id</text>
+      <text x="331" y="89" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="112" style="fill:#57407f"></text>
+      <text x="65" y="112">request_digest</text>
+      <text x="331" y="112" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="135" style="fill:#57407f">FK</text>
+      <text x="65" y="135">order_id ?</text>
+      <text x="331" y="135" text-anchor="end" class="ref">→ orders</text>
+<text class="key" x="13" y="158" style="fill:#57407f">FK</text>
+      <text x="65" y="158">settlement_id ?</text>
+      <text x="331" y="158" text-anchor="end" class="ref">→ settlements</text>
+<text class="key" x="13" y="181" style="fill:#57407f"></text>
+      <text x="65" y="181">response_status</text>
+      <text x="331" y="181" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="204" style="fill:#57407f"></text>
+      <text x="65" y="204">response</text>
+      <text x="331" y="204" text-anchor="end" class="ref">text</text>
+</g>
+<g transform="translate(800,966)">
+    <rect width="344" height="246" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#57407f"/>
+    <text class="head" x="16" y="28">audit_events</text>
+<text class="key" x="13" y="66" style="fill:#57407f">PK</text>
+      <text x="65" y="66">id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="89" style="fill:#57407f">FK</text>
+      <text x="65" y="89">actor_id ?</text>
+      <text x="331" y="89" text-anchor="end" class="ref">→ users</text>
+<text class="key" x="13" y="112" style="fill:#57407f"></text>
+      <text x="65" y="112">action</text>
+      <text x="331" y="112" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="135" style="fill:#57407f">FK</text>
+      <text x="65" y="135">order_id ?</text>
+      <text x="331" y="135" text-anchor="end" class="ref">→ orders</text>
+<text class="key" x="13" y="158" style="fill:#57407f">FK</text>
+      <text x="65" y="158">settlement_id ?</text>
+      <text x="331" y="158" text-anchor="end" class="ref">→ settlements</text>
+<text class="key" x="13" y="181" style="fill:#57407f"></text>
+      <text x="65" y="181">details ?</text>
+      <text x="331" y="181" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="204" style="fill:#57407f"></text>
+      <text x="65" y="204">created_at</text>
+      <text x="331" y="204" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="227" style="fill:#57407f"></text>
+      <text x="65" y="227">request_id ?</text>
+      <text x="331" y="227" text-anchor="end" class="ref">text</text>
+</g>
+<g transform="translate(1184,966)">
+    <rect width="344" height="223" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#804225"/>
+    <text class="head" x="16" y="28">ledger_entries</text>
+<text class="key" x="13" y="66" style="fill:#804225">PK</text>
+      <text x="65" y="66">id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="89" style="fill:#804225">FK</text>
+      <text x="65" y="89">customer_id</text>
+      <text x="331" y="89" text-anchor="end" class="ref">→ customers</text>
+<text class="key" x="13" y="112" style="fill:#804225"></text>
+      <text x="65" y="112">kind</text>
+      <text x="331" y="112" text-anchor="end" class="ref">text</text>
+<text class="key" x="13" y="135" style="fill:#804225">FK</text>
+      <text x="65" y="135">order_id ?</text>
+      <text x="331" y="135" text-anchor="end" class="ref">→ orders</text>
+<text class="key" x="13" y="158" style="fill:#804225">FK U</text>
+      <text x="65" y="158">settlement_id ?</text>
+      <text x="331" y="158" text-anchor="end" class="ref">→ settlements</text>
+<text class="key" x="13" y="181" style="fill:#804225"></text>
+      <text x="65" y="181">signed_paise</text>
+      <text x="331" y="181" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="204" style="fill:#804225"></text>
+      <text x="65" y="204">created_at ?</text>
+      <text x="331" y="204" text-anchor="end" class="ref">text</text>
+</g>
+<g transform="translate(32,1145)">
+    <rect width="344" height="131" rx="10" fill="white" stroke="#cbd8e1"/>
+    <path d="M10 0H334Q344 0 344 10V43H0V10Q0 0 10 0" fill="#57407f"/>
+    <text class="head" x="16" y="28">counters</text>
+<text class="key" x="13" y="66" style="fill:#57407f">PK</text>
+      <text x="65" y="66">id</text>
+      <text x="331" y="66" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="89" style="fill:#57407f"></text>
+      <text x="65" y="89">next_order_id</text>
+      <text x="331" y="89" text-anchor="end" class="ref">integer</text>
+<text class="key" x="13" y="112" style="fill:#57407f"></text>
+      <text x="65" y="112">next_settlement_id</text>
+      <text x="331" y="112" text-anchor="end" class="ref">integer</text>
+</g>
+<path class="rule" d="M416 190H376"/>
+<path class="rule" d="M760 190H800"/>
+<path class="rule" d="M1144 190H1184"/>
+<path class="rule" d="M205 513V443"/>
+<path class="rule" d="M376 574H395V475H900V443"/>
+<path class="rule" d="M690 513V486H955V443"/>
+<path class="rule" d="M1040 513V443"/>
+<path class="rule" d="M1350 513V328"/>
+<path class="rule" d="M1350 966V759"/>
+<path class="rule" d="M416 1028H376"/>
+<path class="rule" d="M800 1028H780V954H310V966"/>
+<path class="rule" d="M1184 1049H1164V462H1080V443"/>
+<g transform="translate(800,722)">
+<rect width="344" height="146" rx="10" fill="#fff3e7" stroke="#a96136" stroke-dasharray="5 4"/>
+<text x="16" y="29" style="font-size:18px;font-weight:bold">account_balances · VIEW</text>
+<text x="16" y="57">customers + ledger_entries</text>
+<text x="16" y="85">Opening + billed − settled</text>
+<text x="16" y="113">Balance = sum of signed_paise</text></g>
+<path class="rule" d="M1100 868V893H1230V966"/>
+<text x="416" y="1288" class="key">ACCOUNTING</text>
+<text x="416" y="1315">Money uses integer paise. GST rates use basis points. Historical inventory starts at the cutover count.</text>
+</svg>

@@ -2,7 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const store = require('../lib/store');
+const store = require('../repositories/shop');
+const operations = require('../repositories/operations');
 const orderRouter = require('../routes/orders');
 
 const postOrder = orderRouter.stack.find((layer) =>
@@ -12,7 +13,7 @@ const postOrder = orderRouter.stack.find((layer) =>
 function invokePostOrder(body) {
   let statusCode = 200;
   let responseBody;
-  const req = { body };
+  const req = { body, get: () => undefined };
   const res = {
     status(code) {
       statusCode = code;
@@ -27,7 +28,8 @@ function invokePostOrder(body) {
   return { statusCode, body: responseBody };
 }
 
-test('POST /orders rejects invalid quantities before changing stock, Khata, or order history', () => {
+test('POST /orders rejects invalid quantities before changing stock, Khata, or order history', t => {
+  t.mock.method(operations, 'transaction', (identity, requestId, work) => work({identity, requestId}));
   const db = {
     nextOrderId: 1,
     products: [{ id: 1, sku: 'TEST-1', name: 'Test product', hsn: '1006', price: 100, stock: 5, reserved: 0 }],
@@ -38,12 +40,10 @@ test('POST /orders rejects invalid quantities before changing stock, Khata, or o
   };
   const originalRead = store.read;
   const originalWrite = store.write;
-  const originalAppendAudit = store.appendAudit;
   let writes = 0;
 
   store.read = () => db;
   store.write = () => { writes++; };
-  store.appendAudit = () => {};
 
   try {
     const before = structuredClone(db);
@@ -67,6 +67,5 @@ test('POST /orders rejects invalid quantities before changing stock, Khata, or o
   } finally {
     store.read = originalRead;
     store.write = originalWrite;
-    store.appendAudit = originalAppendAudit;
   }
 });

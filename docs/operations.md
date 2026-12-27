@@ -1,0 +1,35 @@
+# Single-host production runbook
+
+## Before taking traffic
+
+Keep the application and SQLite WAL on one host. Use a dedicated OS account and private local storage. Confirm the live directory, checkout concurrency, acceptable data loss and recovery time with the owner. Block release if the existing Git history containing shop data has not been addressed. Keep real records out of CI.
+
+Production requires SHOPLEDGER_DIR containing a prepared v2 shop.sqlite, even if shop.json is present. Follow [the authentication guide](authentication.md) and verify TLS, proxy headers, provider MFA, role restrictions and session revocation in staging. The proxy must enforce request limits, protect login endpoints and exclude sensitive query strings, headers and bodies from logs.
+
+For an initial import or version 0 upgrade, work in a private staging directory with a verified source snapshot, never an empty folder. Use the [SL-16 migration procedure](issues.md) with the prior writers stopped. Run the following from the project root with SHOPLEDGER_DIR pointing at the staging copy. The first command refuses a missing source. Do not start the development HTTP listener on production data.
+
+```sh
+node -e "const d=process.env.SHOPLEDGER_DIR;if(!d||!['shop.sqlite','shop.json'].some(f=>require('fs').existsSync(require('path').join(d,f))))throw Error('Missing source');process.env.NODE_ENV='test';const c=require('./repositories/connection');c.open();c.close()"
+node scripts/maintenance.js --backup
+```
+
+Compare the staged counts, balances, stock, reservations, next IDs and invoices to the authoritative source before cutover. Run verify-migration.js for a legacy SQLite source. Retain the verified old snapshot. Never replace a database under a running process or mix WAL files. After any new writes, freeze traffic and reconcile every transaction before reverting.
+
+## Backup and reconciliation
+
+From the application root with the correct SHOPLEDGER_DIR, run `node scripts/maintenance.js --backup` to create a verified snapshot and rehearse recovery. Run `node scripts/maintenance.js` to check the live database and restore the latest snapshot into an isolated scratch directory. Both commands exit nonzero on errors. No repair is attempted. The age check uses the timestamp in the filename, not the file modification time.
+
+Example single-host cron schedule, pending owner approval. Use absolute deployment paths and ensure the service account has node on PATH. Set NODE_ENV=production and SHOPLEDGER_DIR in the job environment. On Windows use the same commands in Task Scheduler. Prevent overlapping runs.
+
+```cron
+15 2 * * * cd /opt/shopledger && node scripts/maintenance.js --backup
+45 * * * * cd /opt/shopledger && node scripts/maintenance.js
+```
+
+Default maximum age is 26 hours. Set SHOPLEDGER_BACKUP_MAX_HOURS to match the approved recovery objective. Monitor job failures, missed runs, disk capacity and restoreMs. Copy verified snapshots to encrypted off-host storage and rehearse recovery there. No files are automatically rotated. Investigate partial files before removal. If reconciliation fails, pause writes, preserve the affected database and logs, and investigate with the accountant. Do not overwrite discrepancies.
+
+## Monitoring
+
+Production emits JSON request events on stdout. Set SHOPLEDGER_LOG=1 for local measurements. Group by method, route and outcome. Track p95 durationMs for checkout and dashboard, SQLite writer acquisition lockMs, database_busy, failed writes, stock_conflict and credit_rejected. Correlate X-Request-Id with audit_events.request_id. A replay has a new HTTP request ID and keeps the original audit event. Restrict log access and retention because events identify operators. Never log raw URLs or request bodies.
+
+Configure alert routing, thresholds based on shop traffic, backup retention and external restore tests before launch. A green CI run alone does not authorize production rollout.

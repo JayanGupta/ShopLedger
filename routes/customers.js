@@ -1,42 +1,10 @@
-var express = require('express');
-var store = require('../lib/store');
-var ledger = require('../lib/ledger');
+'use strict';
+const router = require('express').Router();
+router.param('id', require('./http').checkId);
+const { command } = require('./http');
+const service = require('../services/customers');
 
-var router = express.Router();
-
-router.get('/customers', function (req, res) {
-  var db = store.read();
-  res.json({
-    customers: ledger.listCustomers(db),
-    settlements: (db.settlements || []).slice(0, 25)
-  });
-});
-
-router.post('/customers/:id/settle', function (req, res) {
-  var db = store.read();
-  var body = req.body || {};
-  var amount = Number(body.amount);
-
-  var result = ledger.recordSettlement(
-    db,
-    req.params.id,
-    amount,
-    body.mode || 'upi',
-    body.note || ''
-  );
-
-  if (!result.ok) {
-    return res.status(400).json({ error: result.error });
-  }
-
-  store.appendAudit(
-    db,
-    'KHATA_SETTLEMENT',
-    result.customer.name + ' settled ₹' + result.settlement.amount + ' via ' + (body.mode || 'upi').toUpperCase()
-  );
-  store.write(db);
-
-  res.status(201).json(result);
-});
+router.get('/customers', (req, res) => res.json(service.list()));
+router.post('/customers/:id/settle', command(201, (context, params) => service.recordSettlement(params.id, context)));
 
 module.exports = router;
