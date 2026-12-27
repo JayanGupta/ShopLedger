@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger architecture and order flow</title>
+<desc id="desc">The browser sends an order through Express. The orders router reads JSON, checks inventory, prices items, updates credit and stock, and saves the sale. Printing separately recalculates the figures.</desc>
+<defs>
+ <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#14796f" d="M0 0L7 3.5 0 7Z"/></marker>
+ <style>
+ text{font:15px sans-serif;fill:#243d54}
+ .head{font:bold 30px sans-serif;fill:#112d44}
+ .label{font:bold 13px sans-serif;letter-spacing:1.6px;fill:#456279}
+ .file{font:bold 17px monospace;fill:#112d44}
+ .box{fill:white;stroke:#c2d2de}
+ .link{stroke:#14796f;stroke-width:2;fill:none;marker-end:url(#arrow)}
+ .num{font:bold 16px sans-serif;fill:#fff;text-anchor:middle}
+ .ticket{fill:#92380c}
+ </style>
+</defs>
+<rect width="1200" height="800" fill="#f3f7fa"/>
+<text x="40" y="51" class="head">ShopLedger / From cart to invoice</text>
+<circle cx="830" cy="41" r="13" fill="#14796f"/><text x="830" y="46" class="num">1</text>
+<text x="853" y="46">Order sequence</text>
+<rect x="1000" y="29" width="24" height="24" rx="5" fill="#ffead6" stroke="#c55919"/><text x="1035" y="46">Ticket scope</text>
+<g class="box">
+ <rect x="40" y="85" width="310" height="96" rx="10"/>
+ <rect x="410" y="85" width="360" height="96" rx="10"/>
+ <rect x="830" y="85" width="330" height="96" rx="10"/>
+</g>
+<text x="62" y="116" class="file">public/</text>
+<text x="62" y="142">Browser UI · js/app.js</text><text x="62" y="164">POST /api/orders</text>
+<path class="link" d="M350 133H408"/>
+<text x="432" y="116" class="file">server.js</text>
+<text x="432" y="142">Express · static files and JSON</text><text x="432" y="164">Mounts four routers under /api</text>
+<text x="852" y="116" class="file">config.js</text>
+<text x="852" y="142">Port, shop details and inventory</text><text x="852" y="164">HSN slabs, default GST and coupons</text>
+<path stroke="#8197ab" fill="none" d="M590 181V214H175V232M590 214H1025V232M455 214V232M740 214V232"/>
+<text x="40" y="210" class="label">ROUTES/</text>
+<g class="box">
+ <rect x="40" y="232" width="265" height="82" rx="9"/>
+ <rect x="325" y="232" width="265" height="82" rx="9" fill="#def4ee" stroke="#14796f"/>
+ <rect x="610" y="232" width="265" height="82" rx="9"/>
+ <rect x="895" y="232" width="265" height="82" rx="9"/>
+</g>
+<text x="58" y="262" class="file">products.js</text><text x="58" y="289">Catalog and coupons</text>
+<text x="343" y="262" class="file">orders.js</text><text x="343" y="289">Create, list, get and cancel</text>
+<text x="628" y="262" class="file">customers.js</text><text x="628" y="289">Khata and settlements</text>
+<text x="913" y="262" class="file">reports.js</text><text x="913" y="284">Dashboard, GST checks,</text><text x="913" y="303">pricing preview and export</text>
+<path class="link" d="M457 314V362"/>
+<text x="40" y="347" class="label">LIB/  ·  ORDER PLACEMENT</text>
+<rect x="40" y="365" width="700" height="395" rx="12" class="box"/>
+<path d="M74 399V664" stroke="#14796f" stroke-width="2"/>
+<g fill="#14796f">
+ <circle cx="379" cy="133" r="14"/><circle cx="74" cy="399" r="15"/><circle cx="74" cy="452" r="15"/>
+ <circle cx="74" cy="505" r="15"/><circle cx="74" cy="558" r="15"/><circle cx="74" cy="611" r="15"/><circle cx="74" cy="664" r="15"/>
+</g>
+<g class="num">
+ <text class="num" x="379" y="138">1</text><text class="num" x="74" y="404">2</text><text class="num" x="74" y="457">3</text>
+ <text class="num" x="74" y="510">4</text><text class="num" x="74" y="563">5</text><text class="num" x="74" y="616">6</text><text class="num" x="74" y="669">7</text>
+</g>
+<text x="106" y="405" class="file">store.js</text><text x="395" y="405">read() loads the current database</text>
+<text x="106" y="458" class="file">inventory.js</text><text x="395" y="458">find() and check() verify stock</text>
+<text x="106" y="511" class="file">pricing.js + coupons.js</text><text x="395" y="511">subtotal() and validate() check eligibility</text>
+<text x="106" y="564" class="file">pricing.js + tax.js</text><text x="395" y="553">computeTotals() allocates discounts</text><text x="395" y="573">getRateForItem() resolves line GST</text>
+<text x="106" y="617" class="file">ledger.js + inventory.js</text><text x="395" y="606">chargeOrderToKhata() for credit</text><text x="395" y="626">reserve() deducts stock for all sales</text>
+<text x="106" y="670" class="file">orders.js + dates.js</text><text x="395" y="670">add() assigns an ID and uses today()</text>
+<rect x="55" y="694" width="670" height="51" rx="7" fill="#def4ee"/>
+<circle cx="74" cy="719" r="15" fill="#14796f"/><text class="num" x="74" y="724">8</text>
+<text x="106" y="725" class="file">store.js</text><text x="235" y="725">appendAudit() → write() → HTTP 201 with order JSON</text>
+<path class="link" d="M725 719H768"/>
+<text x="770" y="347" class="label">LIB/  ·  PRINT AND RECONCILIATION</text>
+<rect x="770" y="365" width="390" height="76" rx="9" class="box"/>
+<text x="789" y="393" class="file">GET /orders/:id/invoice</text>
+<text x="789" y="419">server.js → store.read() → orders.get()</text>
+<path class="link" d="M965 441V463"/>
+<rect x="770" y="465" width="390" height="106" rx="9" fill="#ffead6" stroke="#c55919"/>
+<text x="789" y="493" class="file ticket">lib/invoice.js</text>
+<text x="789" y="518" class="ticket">render() → computeInvoiceFigures()</text>
+<text x="789" y="540" class="ticket">Recalculates GST before discount.</text>
+<text x="789" y="560" class="ticket">Uses 18% when gstRate is absent.</text>
+<path class="link" d="M965 595V573"/>
+<rect x="770" y="595" width="390" height="71" rx="9" class="box"/>
+<text x="789" y="622" class="file">lib/reports.js</text>
+<text x="789" y="646">getGstReconciliation() compares tax and total</text>
+<rect x="770" y="686" width="390" height="74" rx="9" fill="#16374d"/>
+<text x="789" y="714" class="file" style="fill:white">data/db.json</text>
+<text x="789" y="739" style="fill:white">Orders, stock, accounts, settlements, audit</text>
+</svg>
