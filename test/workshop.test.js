@@ -17,7 +17,16 @@ var items = [{ id: 2, qty: 1 }];
 var history = { orders: ['28/12/2021', '30/01/2022', '15/03/2022'].map(date => ({ date })) };
 
 test('newest first across years without changing stored order', () => {
+  var original = history.orders.slice();
   assert.deepEqual(orders.list(history), history.orders.slice().reverse());
+  assert.deepEqual(history.orders, original);
+});
+
+test('same-day orders show the latest generated ID first', () => {
+  var db = fixture();
+  orders.add(db, { date: '03/01/2022' });
+  orders.add(db, { date: '03/01/2022' });
+  assert.deepEqual(orders.list(db).map(order => order.id), [2, 1]);
 });
 
 test('inclusive picker range crosses month boundaries', () => {
@@ -39,9 +48,17 @@ test('numeric text settles against existing balance', () => {
   assert.equal(result.settlement.amount, 500);
 });
 
+test('decimal text and an existing text total settle to the paise', () => {
+  var db = fixture();
+  db.customers[0].totalSettled = '1200.00';
+  var result = ledger.recordSettlement(db, 1, ' 500.01 ');
+  assert.equal(result.customer.totalSettled, 1700.01);
+  assert.equal(result.customer.balance, 732);
+});
+
 test('invalid settlements leave the ledger unchanged', () => {
   var db = fixture();
-  for (var amount of [0, -1, 'oops', Infinity, true, [], '0.001']) {
+  for (var amount of [0, -1, 'oops', Infinity, true, [], '0.001', '0x10', '1e3', '1e100']) {
     assert.equal(ledger.recordSettlement(db, 1, amount).ok, false);
   }
   assert.deepEqual(db, fixture());
