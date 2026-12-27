@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#52647b"/></marker>
+  </defs>
+  <rect width="1200" height="800" fill="#f4f7fb"/>
+  <g font-family="Arial, sans-serif" fill="#18283c">
+    <text x="30" y="39" font-size="26" font-weight="bold">ShopLedger architecture</text>
+    <text x="30" y="62" font-size="14">Application structure and order placement</text>
+    <rect x="866" y="24" width="16" height="16" rx="3" fill="#fce7c2" stroke="#b66a13"/>
+    <text x="890" y="37" font-size="13">Ticket focus</text>
+    <path d="M1000 32 H1030" stroke="#52647b" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="1038" y="37" font-size="13">Request / data</text>
+
+    <g fill="#fff" stroke="#b6c5d6">
+      <rect x="30" y="92" width="210" height="96" rx="10"/>
+      <rect x="283" y="92" width="205" height="96" rx="10"/>
+      <rect x="531" y="92" width="225" height="96" rx="10"/>
+      <rect x="799" y="92" width="371" height="96" rx="10"/>
+      <rect x="30" y="224" width="458" height="286" rx="12"/>
+      <rect x="510" y="224" width="660" height="286" rx="12"/>
+      <rect x="30" y="550" width="458" height="104" rx="12"/>
+      <rect x="510" y="550" width="660" height="104" rx="12"/>
+    </g>
+    <g font-size="16" font-weight="bold">
+      <text x="44" y="116">Browser UI</text>
+      <text x="297" y="116">server.js</text>
+      <text x="545" y="116">config.js</text>
+      <text x="813" y="116">data/db.json</text>
+      <text x="44" y="249">routes/</text>
+      <text x="524" y="249">lib/</text>
+      <text x="44" y="575">Persistence</text>
+      <text x="524" y="575">Order placement · POST /api/orders</text>
+    </g>
+    <g font-size="13">
+      <text x="44" y="137">public/index.html</text>
+      <text x="44" y="155">public/js/app.js</text>
+      <text x="44" y="173">public/css/style.css</text>
+      <text x="297" y="139">Express app</text>
+      <text x="297" y="158">Static UI, /api routers</text>
+      <text x="297" y="176">HTML invoice route</text>
+      <text x="545" y="139">Port, shop details,</text>
+      <text x="545" y="158">GST, coupons, inventory</text>
+      <text x="813" y="139">Products, orders, customers, settlements,</text>
+      <text x="813" y="158">audit log and ID counters</text>
+    </g>
+    <g fill="none" stroke="#52647b" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M240 140 H282"/>
+      <path d="M385 188 V223"/>
+      <path d="M488 355 H509"/>
+      <path d="M510 590 H489"/>
+      <path d="M258 550 V511"/>
+      <path d="M950 550 V525 H1148 V190"/>
+    </g>
+    <g fill="none" stroke="#8293a8" stroke-width="1.5" stroke-dasharray="5 4">
+      <path d="M644 188 V207 H800 V224"/>
+    </g>
+    <g fill="#edf3f9" stroke="#d4dfea">
+      <rect x="44" y="263" width="430" height="51" rx="6"/>
+      <rect x="44" y="322" width="430" height="51" rx="6"/>
+      <rect x="44" y="381" width="430" height="51" rx="6"/>
+      <rect x="44" y="440" width="430" height="51" rx="6"/>
+    </g>
+    <g font-size="14" font-weight="bold">
+      <text x="55" y="283">products.js</text><text x="55" y="342">orders.js</text>
+      <text x="55" y="401">customers.js</text><text x="55" y="460">reports.js</text>
+    </g>
+    <g font-size="12">
+      <text x="55" y="301">GET /products · GET /coupons</text>
+      <text x="55" y="360">GET /orders · GET /orders/:id · POST /orders · POST /orders/:id/cancel</text>
+      <text x="55" y="419">GET /customers · POST /customers/:id/settle</text>
+      <text x="55" y="478">GET /reports/dashboard · GET /reports/gst-reconciliation</text>
+      <text x="302" y="460">Preview and export</text>
+      <text x="55" y="478" opacity="0"> </text>
+    </g>
+    <g fill="#edf3f9" stroke="#d4dfea">
+      <rect x="524" y="263" width="205" height="39" rx="6"/>
+      <rect x="738" y="263" width="205" height="39" rx="6"/>
+      <rect x="952" y="263" width="204" height="39" rx="6"/>
+      <rect x="524" y="311" width="205" height="39" rx="6" fill="#fce7c2" stroke="#b66a13"/>
+      <rect x="738" y="311" width="205" height="39" rx="6"/>
+      <rect x="952" y="311" width="204" height="39" rx="6"/>
+      <rect x="524" y="359" width="205" height="49" rx="6"/>
+      <rect x="524" y="384" width="205" height="24" rx="5" fill="#fce7c2" stroke="#b66a13"/>
+      <rect x="738" y="359" width="205" height="49" rx="6"/>
+      <rect x="952" y="359" width="204" height="49" rx="6"/>
+      <rect x="524" y="417" width="205" height="76" rx="6"/>
+    </g>
+    <g font-size="14" font-weight="bold">
+      <text x="534" y="287">coupons.js</text><text x="748" y="287">dates.js</text><text x="962" y="287">tax.js</text>
+      <text x="534" y="335">inventory.js</text><text x="748" y="335">pricing.js</text><text x="962" y="335">ledger.js</text>
+      <text x="534" y="378">orders.js</text><text x="748" y="387">invoice.js</text><text x="962" y="387">reports.js</text>
+      <text x="534" y="441">store.js</text>
+    </g>
+    <g font-size="12">
+      <text x="534" y="400">cancel only · release</text>
+      <text x="534" y="460">read · write · appendAudit</text>
+      <text x="534" y="479">Sync JSON file I/O</text>
+      <text x="44" y="598">store.read() loads the JSON document.</text>
+      <text x="44" y="618">store.write() replaces the document after changes.</text>
+      <text x="44" y="638">appendAudit() updates the in-memory audit log.</text>
+    </g>
+    <g font-size="14">
+      <text x="524" y="599">1  Read DB and resolve product IDs → 2  inventory.check()</text>
+      <text x="524" y="621">3  Validate coupon; pricing.computeTotals() → 4  Charge Khata if selected</text>
+      <text x="524" y="643">5  inventory.reserve() → 6  orders.add(), appendAudit(), write()</text>
+    </g>
+    <rect x="30" y="679" width="1140" height="88" rx="10" fill="#fff5e4" stroke="#b66a13"/>
+    <text x="44" y="703" font-size="16" font-weight="bold">Cancellation · POST /api/orders/:id/cancel</text>
+    <text x="44" y="727" font-size="14">orders.cancel() marks the order cancelled, calls inventory.release(), and reverses a Khata debit when applicable.</text>
+    <text x="44" y="748" font-size="14">release() expects productId and changes reserved; saved items contain id and reserve() deducted stock. Stock is not restored.</text>
+  </g>
+</svg>
