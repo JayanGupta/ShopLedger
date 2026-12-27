@@ -45,6 +45,8 @@ test('CURRENT BEHAVIOUR: dates.normalizeDateKey produces sortable ISO date keys'
   assert.equal(dates.normalizeDateKey('2022-03-15'), '2022-03-15');
   assert.equal(dates.normalizeDateKey('15/03/2022'), '2022-03-15');
   assert.equal(dates.normalizeDateKey(''), '');
+  assert.equal(dates.normalizeDateKey('5/3/2022'), '2022-03-05');
+  assert.equal(dates.normalizeDateKey('2022-3-5'), '2022-03-05');
 });
 
 test('CURRENT BEHAVIOUR: ledger.recordSettlement subtracts a numeric ₹500 settlement from Meera balance', function () {
