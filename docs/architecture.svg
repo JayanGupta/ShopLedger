@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger architecture and order flow</title>
+<desc id="desc">Verified ShopLedger files and functions, with order list, date, ledger, and customer route modules highlighted.</desc>
+<style>
+text{font-family:Arial,sans-serif;font-size:12px;fill:#172033}.title{font-size:23px;font-weight:700}.subtitle{font-size:12px;fill:#475569}.head{font-size:14px;font-weight:700}.small{font-size:12px}.box{fill:#f8fafc;stroke:#64748b;stroke-width:1.4;rx:7}.focus{fill:#fff1df;stroke:#d97706;stroke-width:2;rx:7}.data{fill:#eff6ff;stroke:#2563eb;stroke-width:1.6;rx:7}.flowbox{fill:#f0fdfa;stroke:#5eead4;stroke-width:1.5;rx:9}.arrow{stroke:#0f766e;stroke-width:1.8;fill:none;marker-end:url(#arr)}.link{stroke:#94a3b8;stroke-width:1.2;fill:none;marker-end:url(#arrGray)}.num{fill:#0f766e;stroke:white;stroke-width:1.4}.numtext{fill:white;font-weight:700;text-anchor:middle;dominant-baseline:middle}.legend{font-size:12px}
+</style>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#0f766e"/></marker><marker id="arrGray" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#94a3b8"/></marker></defs>
+<rect width="1200" height="800" fill="#fff"/>
+<text x="28" y="36" class="title">ShopLedger · architecture &amp; order flow</text>
+<text x="28" y="58" class="subtitle">Node / Express POS · browser UI, API routers, business modules, JSON storage</text>
+
+<!-- entry layer -->
+<rect x="28" y="78" width="222" height="82" class="box"/><text x="44" y="102" class="head">Browser UI · public/</text><text x="44" y="124">index.html · js/app.js</text><text x="44" y="144">css/style.css</text>
+<rect x="320" y="78" width="220" height="82" class="box"/><text x="338" y="102" class="head">server.js</text><text x="338" y="124">static UI · /api routers</text><text x="338" y="144">invoice HTML route</text>
+<rect x="620" y="78" width="230" height="82" class="box"/><text x="638" y="102" class="head">config.js</text><text x="638" y="124">shop · GST slabs · coupons</text><text x="638" y="144">port · inventory settings</text>
+<rect x="930" y="78" width="242" height="82" class="data"/><text x="948" y="102" class="head">data/db.json</text><text x="948" y="124">products · orders · customers</text><text x="948" y="144">settlements · auditLog · counters</text>
+<path d="M250 119H320" class="arrow"/><text x="261" y="108" class="small">HTTP</text><path d="M540 119H620" class="link"/><path d="M850 119H930" class="link"/>
+
+<!-- routes -->
+<text x="28" y="192" class="head">routes/ · mounted at /api</text>
+<rect x="28" y="207" width="220" height="56" class="box"/><text x="44" y="230" class="head">routes/products.js</text><text x="44" y="250">products · coupons</text>
+<rect x="28" y="271" width="220" height="56" class="box"/><text x="44" y="294" class="head">routes/orders.js</text><text x="44" y="314">list · place · cancel</text>
+<rect x="28" y="335" width="220" height="56" class="focus"/><text x="44" y="358" class="head">routes/customers.js</text><text x="44" y="378">list · POST /:id/settle</text>
+<rect x="28" y="399" width="220" height="56" class="box"/><text x="44" y="422" class="head">routes/reports.js</text><text x="44" y="442">dashboard · GST · preview · export</text>
+
+<!-- lib modules -->
+<text x="275" y="192" class="head">lib/ · application logic</text>
+<rect x="275" y="207" width="232" height="50" class="box"/><text x="290" y="228" class="head">lib/store.js</text><text x="290" y="247">read · write · appendAudit</text>
+<rect x="275" y="265" width="232" height="50" class="box"/><text x="290" y="286" class="head">lib/pricing.js</text><text x="290" y="305">subtotal · computeTotals</text>
+<rect x="275" y="323" width="232" height="50" class="box"/><text x="290" y="344" class="head">lib/coupons.js</text><text x="290" y="363">validate · calculateDiscount</text>
+<rect x="275" y="381" width="232" height="50" class="box"/><text x="290" y="402" class="head">lib/tax.js</text><text x="290" y="421">getRateForItem · splitCgstSgst</text>
+<rect x="275" y="439" width="232" height="50" class="box"/><text x="290" y="460" class="head">lib/inventory.js</text><text x="290" y="479">check · reserve · release</text>
+
+<rect x="523" y="207" width="242" height="50" class="focus"/><text x="538" y="228" class="head">lib/orders.js</text><text x="538" y="247">list() highlighted · add · get · cancel</text>
+<rect x="523" y="265" width="242" height="50" class="focus"/><text x="538" y="286" class="head">lib/dates.js</text><text x="538" y="305">today · normalizeDateKey · getFiscalYear</text>
+<rect x="523" y="323" width="242" height="50" class="focus"/><text x="538" y="344" class="head">lib/ledger.js</text><text x="538" y="363">recordSettlement · chargeOrderToKhata</text>
+<rect x="523" y="381" width="242" height="50" class="box"/><text x="538" y="402" class="head">lib/reports.js</text><text x="538" y="421">getDashboardSummary · getGstReconciliation</text>
+<rect x="523" y="439" width="242" height="50" class="box"/><text x="538" y="460" class="head">lib/invoice.js</text><text x="538" y="479">computeInvoiceFigures · render</text>
+
+<!-- verified date and settlement behavior -->
+<rect x="790" y="190" width="382" height="299" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4" rx="8"/>
+<text x="810" y="216" class="head">Date &amp; settlement paths</text>
+<text x="810" y="244" class="head">Order dates</text>
+<text x="810" y="264">orders.add() uses dates.today(): DD/MM/YYYY.</text>
+<text x="810" y="284">orders.list() applies from/to filters using</text>
+<text x="810" y="302">normalizeDateKey() string comparisons, then sorts</text>
+<text x="810" y="320">by raw date string descending.</text>
+<text x="810" y="349" class="head">Khata settlement</text>
+<text x="810" y="369">routes/customers.js POST settle →</text>
+<text x="810" y="387">ledger.recordSettlement(): update totalSettled</text>
+<text x="810" y="405">and balance; unshift settlement with DD/MM/YYYY</text>
+<text x="810" y="423">date → append audit → store.write(db).</text>
+<text x="810" y="456">I am sure: dates are stored as strings; filtering and</text>
+<text x="810" y="474">sorting compare strings, not parsed calendar dates.</text>
+
+<!-- arrows -->
+<path d="M248 299H275" class="arrow"/><path d="M248 363H523" class="arrow"/><path d="M765 348H790" class="link"/><path d="M507 231H523" class="link"/><path d="M507 405H523" class="link"/>
+
+<!-- order flow -->
+<rect x="28" y="518" width="1144" height="232" class="flowbox"/>
+<text x="48" y="545" class="head">Numbered flow · place an order</text>
+<circle cx="54" cy="578" r="12" class="num"/><text x="54" y="578" class="numtext">1</text><text x="76" y="583">public/js/app.js posts cart to POST /api/orders</text>
+<circle cx="54" cy="615" r="12" class="num"/><text x="54" y="615" class="numtext">2</text><text x="76" y="620">routes/orders.js reads db; inventory.find/check validates products and stock</text>
+<circle cx="54" cy="652" r="12" class="num"/><text x="54" y="652" class="numtext">3</text><text x="76" y="657">pricing.subtotal + coupons.validate + pricing.computeTotals (tax.js per HSN)</text>
+<circle cx="54" cy="689" r="12" class="num"/><text x="54" y="689" class="numtext">4</text><text x="76" y="694">Optional ledger.chargeOrderToKhata; inventory.reserve</text>
+<circle cx="620" cy="578" r="12" class="num"/><text x="620" y="578" class="numtext">5</text><text x="642" y="583">orders.add assigns ID/date and pushes order into db.orders</text>
+<circle cx="620" cy="615" r="12" class="num"/><text x="620" y="615" class="numtext">6</text><text x="642" y="620">store.appendAudit then store.write persists db.json</text>
+<circle cx="620" cy="652" r="12" class="num"/><text x="620" y="652" class="numtext">7</text><text x="642" y="657">Return 201 order; invoice link reaches invoice.render()</text>
+<path d="M620 669V692" class="link"/><text x="642" y="699">Invoice route is in server.js; printable HTML uses lib/invoice.js</text>
+
+<!-- legend -->
+<rect x="28" y="766" width="1144" height="25" fill="#f8fafc" stroke="#cbd5e1" rx="5"/>
+<rect x="44" y="772" width="17" height="13" class="focus"/><text x="70" y="783" class="legend">Ticket focus: routes/customers.js, lib/ledger.js, lib/dates.js, lib/orders.js list()</text>
+<line x1="725" y1="779" x2="765" y2="779" class="arrow"/><text x="775" y="783" class="legend">request / flow</text><line x1="905" y1="779" x2="945" y2="779" class="link"/><text x="955" y="783" class="legend">dependency</text>
+</svg>
