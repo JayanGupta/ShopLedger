@@ -102,7 +102,7 @@ function renderCatalogTable() {
     }
 
     var reservedNote = p.reserved ? '<div class="prod-cat">Physical: ' + p.stock + ' · Reserved: ' + p.reserved + '</div>' : '';
-    var curQty = cartQuantities[p.id] || 0;
+    var curQty = cartQuantities[p.id] === undefined ? 0 : cartQuantities[p.id];
 
     html += '<tr>' +
       '<td><div><span class="sku-code">' + p.sku + '</span><span class="prod-name">' + p.name + '</span></div>' +
@@ -113,7 +113,7 @@ function renderCatalogTable() {
       '<td class="c">' +
       '<div class="qty-stepper">' +
       '<button type="button" class="qty-btn" onclick="stepQty(' + p.id + ', -1)">-</button>' +
-      '<input type="number" min="0" value="' + curQty + '" id="qty-' + p.id + '" onchange="onQtyInput(' + p.id + ', this.value)">' +
+      '<input type="number" min="0" value="' + curQty + '" id="qty-' + p.id + '" oninput="onQtyInput(' + p.id + ', this.value)">' +
       '<button type="button" class="qty-btn" onclick="stepQty(' + p.id + ', 1)">+</button>' +
       '</div>' +
       '</td>' +
@@ -128,18 +128,24 @@ function renderCatalogTable() {
 }
 
 window.stepQty = function (productId, delta) {
-  var current = parseInt(cartQuantities[productId] || 0, 10);
+  var current = cartQuantities[productId] || 0;
+  if (!Number.isSafeInteger(current)) current = 0;
   var next = Math.max(0, current + delta);
   cartQuantities[productId] = next;
   var input = document.getElementById('qty-' + productId);
-  if (input) input.value = next;
+  if (input) {
+    input.value = next;
+    input.setCustomValidity('');
+  }
   updateCartPreview();
 };
 
 window.onQtyInput = function (productId, rawVal) {
-  var val = parseInt(rawVal, 10);
-  if (isNaN(val) || val < 0) val = 0;
+  var input = document.getElementById('qty-' + productId);
+  var val = input.validity.badInput || /e/i.test(rawVal) ? NaN : Number(rawVal);
   cartQuantities[productId] = val;
+  var valid = Number.isSafeInteger(val) && val >= 0;
+  input.setCustomValidity(valid ? '' : 'Enter a whole number of units.');
   updateCartPreview();
 };
 
@@ -147,8 +153,8 @@ function getSelectedCartItems() {
   var items = [];
   for (var i = 0; i < allProducts.length; i++) {
     var p = allProducts[i];
-    var q = parseInt(cartQuantities[p.id] || 0, 10);
-    if (q > 0) {
+    var q = cartQuantities[p.id];
+    if (Number.isSafeInteger(q) && q > 0) {
       items.push({
         id: p.id,
         name: p.name,
@@ -160,7 +166,9 @@ function getSelectedCartItems() {
   return items;
 }
 
+var previewVersion = 0;
 function updateCartPreview() {
+  var version = ++previewVersion;
   var items = getSelectedCartItems();
   var countEl = document.getElementById('cart-count');
   var listEl = document.getElementById('cart-items-list');
@@ -196,7 +204,7 @@ function updateCartPreview() {
   listEl.innerHTML = miniHtml;
 
   post('/api/pricing/preview', { items: items, coupon: couponCode }, function (status, res) {
-    if (!res || !res.totals) return;
+    if (version !== previewVersion || !res || !res.totals) return;
     var t = res.totals;
     document.getElementById('preview-subtotal').textContent = fmtMoney(t.subtotal);
     document.getElementById('preview-discount').textContent = '-' + fmtMoney(t.discount);
@@ -501,6 +509,13 @@ document.getElementById('clear-cart').onclick = function () {
 document.getElementById('place').onclick = function () {
   var items = getSelectedCartItems();
   var msg = document.getElementById('msg');
+  if (Object.keys(cartQuantities).some(function (id) {
+    return !Number.isSafeInteger(cartQuantities[id]) || cartQuantities[id] < 0;
+  })) {
+    msg.className = 'err';
+    msg.textContent = 'Correct invalid quantities before checkout. Use whole units only.';
+    return;
+  }
   if (!items.length) {
     msg.className = 'err';
     msg.innerHTML = 'Pick at least one item from the catalog';
@@ -529,7 +544,7 @@ document.getElementById('place').onclick = function () {
       loadCustomersDropdown();
     } else {
       msg.className = 'err';
-      msg.innerHTML = (res && res.error) ? res.error : 'Order failed';
+      msg.textContent = (res && res.error) ? res.error : 'Order failed';
     }
   });
 };
