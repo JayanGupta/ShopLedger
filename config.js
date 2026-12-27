@@ -13,11 +13,12 @@ module.exports = {
     stateCode: '27 (Maharashtra)'
   },
 
-  tax: {
+  // Original schedule for orders saved without line taxes. Change live rates below.
+  legacyTax: Object.freeze({
     // Fallback rate used before HSN slab migration (Jul 2021)
     defaultRate: 0.18,
     // HSN prefix to GST percentage mapping
-    hsnSlabs: {
+    hsnSlabs: Object.freeze({
       '1006': 5,   // Rice & grains
       '0713': 5,   // Pulses & dal
       '1104': 5,   // Poha & flattened grains
@@ -29,8 +30,8 @@ module.exports = {
       '0902': 18,  // Packaged tea
       '0901': 18,  // Coffee blends
       '2106': 18   // Syrups & concentrates
-    }
-  },
+    })
+  }),
 
   inventory: {
     defaultReorderLevel: 10,
@@ -81,4 +82,10 @@ module.exports = {
       description: 'Expired festive promo'
     }
   }
+};
+
+// Apply future GST changes here without altering historical reprints.
+module.exports.tax = {
+  defaultRate: module.exports.legacyTax.defaultRate,
+  hsnSlabs: Object.assign({}, module.exports.legacyTax.hsnSlabs)
 };
