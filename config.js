@@ -1,7 +1,7 @@
 module.exports = {
   port: process.env.PORT || 3000,
 
-  // used by /api/admin/export and /api/admin/reset
+  // used by /api/admin/export
   adminKey: 'shopledger-admin-2021',
 
   shop: {
@@ -33,8 +33,7 @@ module.exports = {
   },
 
   inventory: {
-    defaultReorderLevel: 10,
-    allowBackorder: false
+    defaultReorderLevel: 10
   },
 
   // Note: Vikram moved extended coupon validation rules to lib/coupons.js
