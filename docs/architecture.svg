@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<title>ShopLedger | Checkout, history, Khata, stock and invoicing</title>
+<desc>I am sure — Numbered stages follow the order handler. Arrows show selected requests and calls. Printing and reconciliation both use invoice calculations.</desc>
+<style>text{font-family:Arial,sans-serif;fill:#18344b;font-size:15px}.name{font-size:18px;font-weight:bold}.cap{font-size:13px;font-weight:bold;letter-spacing:1px;fill:#09685f}.edge{fill:none;stroke:#35647a;stroke-width:2;marker-end:url(#arrow)}</style>
+<defs><linearGradient id="shared"><stop offset="50%" stop-color="#dbeafe"/><stop offset="50%" stop-color="#ffe4eb"/></linearGradient><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#35647a"/></marker></defs>
+<rect width="1200" height="800" fill="#f3f7fa"/>
+<rect width="1200" height="78" fill="#102e43"/>
+<text x="32" y="48" style="fill:white;font-size:29px;font-weight:bold">ShopLedger / Order architecture</text>
+<text x="625" y="44" style="fill:#ffd18e">■  T1  Invoice</text>
+<text x="770" y="44" style="fill:#9ccaff">■  T2  History + Khata</text>
+<text x="970" y="44" style="fill:#ffadbd">■  T3  Stock + cancel</text>
+<text x="32" y="224" class="cap">API ROUTERS   /   MOUNTED BY SERVER.JS</text>
+<text x="32" y="362" class="cap">ORDER HANDLER   /   READ NUMBERED STEPS LEFT TO RIGHT, THEN CONTINUE BELOW</text>
+<text x="32" y="634" class="cap">PRINT AND AUDIT   /   BOTH USE THE SAME INVOICE CALCULATION</text>
+<g transform="translate(32 108)">
+<rect width="254" height="90" rx="10" fill="#def5ef" stroke="#64afa1"/>
+<text x="15" y="26" class="name">01   public/</text><text x="15" y="52">js/app.js  ·  post()</text><text x="15" y="74">POST /api/orders</text></g>
+<g transform="translate(326 108)">
+<rect width="254" height="90" rx="10" fill="white" stroke="#bdced9"/>
+<text x="15" y="26" class="name">server.js</text><text x="15" y="52">JSON body + static files</text><text x="15" y="74">Mounts routers at /api</text></g>
+<g transform="translate(620 108)">
+<rect width="254" height="90" rx="10" fill="white" stroke="#bdced9"/>
+<text x="15" y="26" class="name">config.js</text><text x="15" y="52">Shop, port, stock settings</text><text x="15" y="74">GST slabs and coupon rules</text></g>
+<g transform="translate(914 108)">
+<rect width="254" height="90" rx="10" fill="white" stroke="#bdced9"/>
+<text x="15" y="26" class="name">data/db.json</text><text x="15" y="52">Orders, stock, customers</text><text x="15" y="74">Settlements, audit, counters</text></g>
+<g transform="translate(32 236)">
+<rect width="254" height="90" rx="10" fill="white" stroke="#bdced9"/>
+<text x="15" y="26" class="name">routes/orders.js</text><text x="15" y="52">02   Load with store.read()</text><text x="15" y="74">Place, list, get and cancel</text></g>
+<g transform="translate(326 236)">
+<rect width="254" height="90" rx="10" fill="white" stroke="#bdced9"/>
+<text x="15" y="26" class="name">routes/products.js</text><text x="15" y="52">Product catalogue</text><text x="15" y="74">Active coupons</text></g>
+<g transform="translate(620 236)">
+<rect width="254" height="90" rx="10" fill="white" stroke="#bdced9"/>
+<text x="15" y="26" class="name">routes/customers.js</text><text x="15" y="52">Khata customers</text><text x="15" y="74">Record settlements</text></g>
+<g transform="translate(914 236)">
+<rect width="254" height="90" rx="10" fill="white" stroke="#bdced9"/>
+<text x="15" y="26" class="name">routes/reports.js</text><text x="15" y="52">Dashboard, GST audit</text><text x="15" y="74">Pricing preview and export</text></g>
+<g transform="translate(32 376)">
+<rect width="254" height="90" rx="10" fill="#ffe4eb" stroke="#ce5072"/>
+<text x="15" y="26" class="name">03   lib/inventory.js</text><text x="15" y="52">find()  ·  check()</text><text x="15" y="74">reserve()  ·  release()</text></g>
+<g transform="translate(326 376)">
+<rect width="254" height="90" rx="10" fill="#def5ef" stroke="#64afa1"/>
+<text x="15" y="26" class="name">04   lib/coupons.js</text><text x="15" y="52">normalizeCode()  ·  validate()</text><text x="15" y="74">calculateDiscount()</text></g>
+<g transform="translate(620 376)">
+<rect width="254" height="90" rx="10" fill="#def5ef" stroke="#64afa1"/>
+<text x="15" y="26" class="name">05   lib/pricing.js</text><text x="15" y="52">subtotal()  ·  computeTotals()</text><text x="15" y="74">Allocate discount by line</text></g>
+<g transform="translate(914 376)">
+<rect width="254" height="90" rx="10" fill="white" stroke="#bdced9"/>
+<text x="15" y="26" class="name">lib/tax.js</text><text x="15" y="52">getRateForItem()</text><text x="15" y="74">splitCgstSgst()</text></g>
+<g transform="translate(32 492)">
+<rect width="254" height="90" rx="10" fill="#dbeafe" stroke="#4282cc"/>
+<text x="15" y="26" class="name">06   lib/ledger.js</text><text x="15" y="52">chargeOrderToKhata()</text><text x="15" y="74">recordSettlement()</text></g>
+<g transform="translate(326 492)">
+<rect width="254" height="90" rx="10" fill="url(#shared)" stroke="#756497"/>
+<text x="15" y="26" class="name">07   lib/orders.js</text><text x="15" y="52">add()  ·  list()  ·  cancel()</text><text x="15" y="74">Shared by T2 and T3</text></g>
+<g transform="translate(620 492)">
+<rect width="254" height="90" rx="10" fill="#dbeafe" stroke="#4282cc"/>
+<text x="15" y="26" class="name">lib/dates.js</text><text x="15" y="52">today()</text><text x="15" y="74">normalizeDateKey()</text></g>
+<g transform="translate(914 492)">
+<rect width="254" height="90" rx="10" fill="#def5ef" stroke="#64afa1"/>
+<text x="15" y="26" class="name">08   lib/store.js</text><text x="15" y="52">appendAudit()  ·  write()</text><text x="15" y="74">Save db.json, then HTTP 201</text></g>
+<g transform="translate(32 650)">
+<rect width="254" height="90" rx="10" fill="white" stroke="#bdced9"/>
+<text x="15" y="26" class="name">server.js</text><text x="15" y="52">GET /orders/:id/invoice</text><text x="15" y="74">store.read() → orders.get()</text></g>
+<g transform="translate(326 650)">
+<rect width="254" height="90" rx="10" fill="#ffedcc" stroke="#be6613"/>
+<text x="15" y="26" class="name">lib/invoice.js</text><text x="15" y="52">render()</text><text x="15" y="74">computeInvoiceFigures()</text></g>
+<g transform="translate(620 650)">
+<rect width="254" height="90" rx="10" fill="white" stroke="#bdced9"/>
+<text x="15" y="26" class="name">lib/reports.js</text><text x="15" y="52">getGstReconciliation()</text><text x="15" y="74">Compare saved GST and total</text></g>
+<g transform="translate(914 650)">
+<rect width="254" height="90" rx="10" fill="white" stroke="#bdced9"/>
+<text x="15" y="26" class="name">routes/reports.js</text><text x="15" y="52">GET /api/reports/</text><text x="15" y="74">gst-reconciliation</text></g>
+<path class="edge" d="M286 153H324"/><path class="edge" d="M326 186H305V232H270V235"/>
+<path class="edge" d="M874 421H912"/><path class="edge" d="M620 421H582"/>
+<path class="edge" d="M580 537H618"/><path class="edge" d="M1168 537H1185V153H1170"/>
+<path class="edge" d="M286 695H324"/><path class="edge" d="M620 695H582"/><path class="edge" d="M914 695H876"/>
+<text x="32" y="778" class="cap">01–08   CHECKOUT   /   →   CALLS</text>
+<text x="326" y="778">History compares DD/MM/YYYY text. Cancellation calls release() and reverses Khata debits for credit sales.</text>
+</svg>
