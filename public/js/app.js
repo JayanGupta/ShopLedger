@@ -548,7 +548,7 @@ document.getElementById('btn-reset-orders').onclick = function () {
 
 document.getElementById('btn-record-settlement').onclick = function () {
   var custId = document.getElementById('settle-customer').value;
-  var amount = document.getElementById('settle-amount').value; // string from input
+  var amount = Number(document.getElementById('settle-amount').value);
   var mode = document.getElementById('settle-mode').value;
   var note = document.getElementById('settle-note').value;
   var khataMsg = document.getElementById('khata-msg');
