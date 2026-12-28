@@ -33,3 +33,17 @@ test('cancelling returns items to stock once and reverses the khata charge', asy
   assert.equal((await app.post('/api/orders/1007/cancel')).status, 400);
   assert.deepEqual(await stock(app, 6), [3, 0, 3]);
 });
+
+test('repeated product lines cannot exceed sellable stock', async function (t) {
+  const app = await startApp(t);
+  const res = await app.post('/api/orders', {
+    items: [{ id: 6, qty: 1 }, { id: 6, qty: 1 }]
+  });
+  assert.equal(res.status, 409);
+  assert.deepEqual(await stock(app, 6), [1, 0, 1]);
+
+  const allowed = await app.post('/api/orders', {
+    items: [{ id: 4, qty: 1 }, { id: 4, qty: 1 }]
+  });
+  assert.equal(allowed.status, 201);
+});
