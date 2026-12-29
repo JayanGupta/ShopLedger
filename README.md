@@ -1,29 +1,31 @@
 # ShopLedger workshop fixes
 
-This branch addresses three issues in the [original ShopLedger exercise](https://github.com/JayanGupta/ShopLedger). The database is a local JSON file. Run the app in a disposable copy with synthetic records. Orders, cancellations and payments overwrite that file.
+This branch addresses [three ShopLedger workshop issues](https://github.com/JayanGupta/ShopLedger/pull/769) in the Express point-of-sale app. Start with the [before-and-after report](docs/verification/README.md) or try the same eight synthetic orders locally.
 
-## Run locally
+## Run the demo
 
-Use Node.js 22 or newer. Run these commands from the project root. Use npm.cmd in Windows PowerShell if needed.
+Use Node.js 22.14 or later and npm. From the directory containing `package.json`, run the following commands. On Windows, use `npm.cmd` if PowerShell blocks `npm`.
 
 ```sh
-npm test
 npm install
-npm start
+npm test
+npm run demo
 ```
 
-The automated tests use built-in Node modules and in-memory data. Open [the local app](http://localhost:3000) after starting the server. Use PORT to choose a different port. See the [order flow diagram](docs/architecture.svg).
+Open [the demo](http://127.0.0.1:3000). Set `PORT` before starting if port 3000 is occupied. Stop with Ctrl+C and restart to reset stock, orders and payments. The demo binds to loopback and keeps changes in memory. The tests also use synthetic data in memory.
 
-## Review the fixes
+`npm start` runs the original file-backed server. Use it only in a disposable copy with synthetic records. Orders, cancellations and settlements rewrite `data/db.json`. Never commit local transactions. Express serves the browser assets directly, so there is no compilation step.
 
-| Ticket | Reproduction | Expected result |
+## Review by GitHub issue
+
+| Issue | What to check | Original fix |
 | --- | --- | --- |
-| Invoice and GST | Apply SAVE10 to ₹1,020 of goods taxed at 5%. Compare preview, order, invoice and audit. | ₹102 discount, ₹45.90 GST and ₹963.90 payable. The audit shows zero variance. |
-| History and Khata | Filter 30 January through 15 March 2022. Record a ₹500 payment on ₹1,232.01 due. | Include both dates and sort newest first. The balance drops to ₹732.01. |
-| Inventory and cancellation | Start with four physical units and three reserved. Sell one, then cancel the order. | The sale uses the last available unit. Cancellation restores four physical units and leaves three reserved. Repeating cancellation has no effect. |
+| [#1 GST and coupons](https://github.com/JayanGupta/ShopLedger/issues/1) | Open GST Audit. All eight active invoices match. Order #1002 totals ₹963.90. Order #1004 caps SAVE10 at ₹150 and totals ₹2,194.50. | [7fc9000](https://github.com/YogeshvariS/ShopLedger/commit/7fc900088619ca7059116863f841893272182e97) |
+| [#2 Inventory and cancellation](https://github.com/JayanGupta/ShopLedger/issues/2) | Sell one chilli packet with four physical and three reserved. Restart, cancel #1007 and confirm both products return to stock exactly once. | [6f437ab](https://github.com/YogeshvariS/ShopLedger/commit/6f437ab79cf06223466a52d52a053cd535f94f4e) |
+| [#3 History and Khata](https://github.com/JayanGupta/ShopLedger/issues/3) | Filter January 2022 for #1004, #1003 and #1002 in that order. Pay ₹500 on Demo Buyer and verify ₹732.01 due. | [3e35064](https://github.com/YogeshvariS/ShopLedger/commit/3e3506410a97714f154ad8e8534c4e1449da967e) and [c2aff64](https://github.com/YogeshvariS/ShopLedger/commit/c2aff6494c4a6f9f064304c5acf725b2fac65284) |
 
-## Browser evidence
+The [regression tests](https://github.com/YogeshvariS/ShopLedger/commit/a30c287f9d4ee961046e9874522efaa3d5524071) cover all three issues. See [the order flow](docs/architecture.svg), [repository guidelines](AGENTS.md) and [the current verification report](docs/verification/README.md). The [earlier five-order comparison](docs/day2/index.html) is retained for the original PR discussion. Open that HTML file locally with its adjacent images.
 
-Download the repository and open [the comparison report](docs/day2/index.html) locally with its adjacent PNG files. The nine pairs compare upstream `68c85a9` against `a30c287` in Chrome using five synthetic orders. These examples are independent of the bundled database.
+## Admin export
 
-The subsequent review added automated coverage for same-day ordering and settlement input validation. The screenshots predate these refinements.
+`GET /api/admin/export` is disabled by default. If needed in a controlled local environment, set a fresh `SHOPLEDGER_ADMIN_KEY` in the server environment and supply it in the `X-Admin-Key` request header. Clients using the old query parameter must switch to the header. Never reuse the demo value from upstream history, expose the server publicly or commit a key or export.
