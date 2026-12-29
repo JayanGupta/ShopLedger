@@ -11,7 +11,7 @@ var router = express.Router();
 router.get('/orders', function (req, res) {
   var db = store.read();
   var filters = {
-    status: req.query.status || 'all',
+    status: String(req.query.status || 'all').trim().toLowerCase(),
     search: req.query.search || '',
     from: req.query.from || '',
     to: req.query.to || ''
