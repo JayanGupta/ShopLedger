@@ -31,6 +31,14 @@ router.post('/orders', function (req, res) {
   var body = req.body || {};
   var items = [];
 
+  var orderStatus = 'completed';
+  if (Object.prototype.hasOwnProperty.call(body, 'status')) {
+    if (body.status !== 'pending' && body.status !== 'completed') {
+      return res.status(400).json({ error: 'Order status must be pending or completed' });
+    }
+    orderStatus = body.status;
+  }
+
   if (!body.items || !body.items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
   }
@@ -106,7 +114,7 @@ router.post('/orders', function (req, res) {
     customer: customerName,
     customerId: customerId,
     paymentMode: paymentMode,
-    status: body.status || 'completed',
+    status: orderStatus,
     items: items,
     coupon: rawCoupon,
     subtotal: totals.subtotal,
