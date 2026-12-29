@@ -31,6 +31,14 @@ router.post('/orders', function (req, res) {
   var body = req.body || {};
   var items = [];
 
+  var orderStatus = 'completed';
+  if (Object.prototype.hasOwnProperty.call(body, 'status')) {
+    if (body.status !== 'pending' && body.status !== 'completed') {
+      return res.status(400).json({ error: 'Order status must be pending or completed' });
+    }
+    orderStatus = body.status;
+  }
+
   if (!body.items || !body.items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
   }
@@ -40,8 +48,18 @@ router.post('/orders', function (req, res) {
     if (!p) {
       return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
     }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
+    var submittedQty = body.items[i].qty;
+    var q;
+    if (typeof submittedQty === 'number') {
+      q = submittedQty;
+    } else if (typeof submittedQty === 'string' && /^\d+(?:\.0+)?$/.test(submittedQty.trim())) {
+      q = Number(submittedQty);
+    }
+    if (!Number.isSafeInteger(q) || q < 1) {
+      return res.status(400).json({
+        error: 'Quantity for product ID ' + body.items[i].id + ' must be a positive integer'
+      });
+    }
 
     // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
     items.push({
@@ -96,7 +114,7 @@ router.post('/orders', function (req, res) {
     customer: customerName,
     customerId: customerId,
     paymentMode: paymentMode,
-    status: body.status || 'completed',
+    status: orderStatus,
     items: items,
     coupon: rawCoupon,
     subtotal: totals.subtotal,
