@@ -27,8 +27,13 @@ router.get('/orders/:id', function (req, res) {
 });
 
 router.post('/orders', function (req, res) {
-  var db = store.read();
   var body = req.body || {};
+  var status = body.status === undefined ? 'completed' : body.status;
+  if (status !== 'completed' && status !== 'pending') {
+    return res.status(400).json({ error: 'Initial order status must be completed or pending' });
+  }
+
+  var db = store.read();
   var items = [];
 
   if (!body.items || !body.items.length) {
@@ -96,7 +101,7 @@ router.post('/orders', function (req, res) {
     customer: customerName,
     customerId: customerId,
     paymentMode: paymentMode,
-    status: body.status || 'completed',
+    status: status,
     items: items,
     coupon: rawCoupon,
     subtotal: totals.subtotal,
