@@ -1,14 +1,23 @@
 var express = require('express');
 var config = require('../config');
-var store = require('../lib/store');
+var lazyStore = require('../lib/lazyStore');
 var reports = require('../lib/reports');
 var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
+var authz = require('../lib/auth/authorization');
 
-var router = express.Router();
+function createRouter(options) {
+  options = options || {};
+  var dataStore = options.store || lazyStore;
+  var csrfProtection = options.csrfProtection || function (req, res) { return res.status(403).json({ error: 'Invalid CSRF token' }); };
+  var dashboardAccess = authz.requireRole('Manager', 'Administrator');
+  var gstAccess = authz.requireRole('Finance', 'Administrator');
+  var previewAccess = authz.requireRole('Administrator', 'Manager', 'Finance', 'Cashier', 'Customer');
+  var exportAccess = authz.requireRole('Administrator');
+  var router = express.Router();
 
-router.get('/reports/dashboard', function (req, res) {
-  var db = store.read();
+router.get('/reports/dashboard', dashboardAccess, function (req, res) {
+  var db = dataStore.read();
   res.json({
     shop: config.shop,
     summary: reports.getDashboardSummary(db),
@@ -16,14 +25,14 @@ router.get('/reports/dashboard', function (req, res) {
   });
 });
 
-router.get('/reports/gst-reconciliation', function (req, res) {
-  var db = store.read();
+router.get('/reports/gst-reconciliation', gstAccess, function (req, res) {
+  var db = dataStore.read();
   res.json(reports.getGstReconciliation(db));
 });
 
 // Cart live preview calculation for the POS drawer
-router.post('/pricing/preview', function (req, res) {
-  var db = store.read();
+router.post('/pricing/preview', previewAccess, csrfProtection, function (req, res) {
+  var db = dataStore.read();
   var body = req.body || {};
   var rawItems = body.items || [];
   var resolved = [];
@@ -58,9 +67,12 @@ router.post('/pricing/preview', function (req, res) {
   });
 });
 
-router.get('/admin/export', function (req, res) {
-  if (req.query.key != config.adminKey) return res.sendStatus(403);
-  res.json(store.read());
+router.get('/admin/export', exportAccess, function (req, res) {
+  return res.json(dataStore.read());
 });
 
-module.exports = router;
+  return router;
+}
+
+module.exports = createRouter();
+module.exports.createRouter = createRouter;

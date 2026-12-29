@@ -1,13 +1,18 @@
 var express = require('express');
-var store = require('../lib/store');
+var lazyStore = require('../lib/lazyStore');
 var inventory = require('../lib/inventory');
 var tax = require('../lib/tax');
 var coupons = require('../lib/coupons');
+var authz = require('../lib/auth/authorization');
 
-var router = express.Router();
+function createRouter(options) {
+  options = options || {};
+  var dataStore = options.store || lazyStore;
+  var requireProvisioned = authz.requireRole('Administrator', 'Manager', 'Finance', 'Cashier', 'Customer');
+  var router = express.Router();
 
-router.get('/products', function (req, res) {
-  var db = store.read();
+router.get('/products', requireProvisioned, function (req, res) {
+  var db = dataStore.read();
   var category = req.query.category;
   var search = (req.query.search || '').toLowerCase().trim();
 
@@ -45,8 +50,12 @@ router.get('/products', function (req, res) {
   res.json(list);
 });
 
-router.get('/coupons', function (req, res) {
+router.get('/coupons', requireProvisioned, function (req, res) {
   res.json(coupons.listActive());
 });
 
-module.exports = router;
+  return router;
+}
+
+module.exports = createRouter();
+module.exports.createRouter = createRouter;

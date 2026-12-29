@@ -1,0 +1,125 @@
+﻿
+name: ShopLedger CI
+
+on:
+  push:
+    branches:
+      - main
+      - codex/shopledger-build-challenge
+
+  pull_request:
+    branches:
+      - main
+      - codex/shopledger-build-challenge
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node.js and Playwright Tests
+    runs-on: ubuntu-latest
+
+    env:
+      NODE_ENV: test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+          cache: npm
+
+      - name: Install NSS certificate tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3-tools
+
+      - name: Generate temporary HTTPS test certificates
+        shell: bash
+        env:
+          CERT_DIR: ${{ runner.temp }}/shopledger-tls
+        run: |
+          set -euo pipefail
+
+          mkdir -p "$CERT_DIR"
+
+          openssl req -x509 -newkey rsa:2048 -nodes \
+            -keyout "$CERT_DIR/ca-key.pem" \
+            -out "$CERT_DIR/ca-cert.pem" \
+            -days 2 \
+            -subj "/CN=ShopLedger CI Test CA" \
+            -addext "basicConstraints=critical,CA:TRUE" \
+            -addext "keyUsage=critical,keyCertSign,cRLSign" \
+            -addext "subjectKeyIdentifier=hash"
+
+          openssl req -newkey rsa:2048 -nodes \
+            -keyout "$CERT_DIR/localhost-key.pem" \
+            -out "$CERT_DIR/localhost.csr" \
+            -subj "/CN=localhost"
+
+          cat > "$CERT_DIR/localhost.ext" <<'EOF'
+          subjectAltName=DNS:localhost,IP:127.0.0.1
+          extendedKeyUsage=serverAuth
+          keyUsage=digitalSignature,keyEncipherment
+          EOF
+
+          openssl x509 -req \
+            -in "$CERT_DIR/localhost.csr" \
+            -CA "$CERT_DIR/ca-cert.pem" \
+            -CAkey "$CERT_DIR/ca-key.pem" \
+            -CAcreateserial \
+            -out "$CERT_DIR/localhost-cert.pem" \
+            -days 2 \
+            -sha256 \
+            -extfile "$CERT_DIR/localhost.ext"
+
+          sudo cp "$CERT_DIR/ca-cert.pem" \
+            /usr/local/share/ca-certificates/shopledger-ci-ca.crt
+
+          sudo update-ca-certificates
+
+          mkdir -p "$HOME/.pki/nssdb"
+
+          if [ ! -f "$HOME/.pki/nssdb/cert9.db" ]; then
+            certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"
+          fi
+
+          certutil -A \
+            -d "sql:$HOME/.pki/nssdb" \
+            -n "ShopLedger CI Test CA" \
+            -t "C,," \
+            -i "$CERT_DIR/ca-cert.pem"
+
+          openssl verify \
+            -CAfile "$CERT_DIR/ca-cert.pem" \
+            -verify_ip 127.0.0.1 \
+            "$CERT_DIR/localhost-cert.pem"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Node.js and Playwright tests
+        env:
+          SHOPLEDGER_TEST_TLS_CERT_FILE: ${{ runner.temp }}/shopledger-tls/localhost-cert.pem
+          SHOPLEDGER_TEST_TLS_KEY_FILE: ${{ runner.temp }}/shopledger-tls/localhost-key.pem
+          NODE_EXTRA_CA_CERTS: ${{ runner.temp }}/shopledger-tls/ca-cert.pem
+          SHOPLEDGER_PLAYWRIGHT_ARTIFACT_DIR: ${{ runner.temp }}/shopledger-playwright-artifacts
+        run: npm run test:all
+
+      - name: Upload Playwright reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shopledger-playwright-reports
+          path: ${{ runner.temp }}/shopledger-playwright-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
