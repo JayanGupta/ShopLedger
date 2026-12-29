@@ -13,30 +13,30 @@ function figures(items, coupon) {
   return { billed, printed };
 }
 
-test('CURRENT BEHAVIOUR: #1001 misreads decimal GST and ignores HSN', () => {
+test('#1001 uses decimal GST and HSN slabs', () => {
   const { billed, printed } = figures([rice, ghee]);
   assert.equal(billed.total, 658);
-  assert.deepEqual(printed.rows.map(row => [row.gstPercent, row.lineTax]), [[0, 0.1], [18, 72]]);
-  assert.equal(printed.tax, 72.1);
-  assert.equal(printed.total, 672.1);
-});
-
-test('CURRENT BEHAVIOUR: #1002 SAVE10 discounts tax but leaves GST unchanged', () => {
-  const { billed, printed } = figures([{ ...tea, qty: 5 }], 'SAVE10');
-  assert.equal(billed.discount, 70);
-  assert.equal(billed.tax, 113.4);
-  assert.equal(printed.discount, 82.6);
-  assert.equal(printed.tax, 126);
+  assert.deepEqual(printed.rows.map(row => [row.gstPercent, row.lineTax]), [[5, 10], [12, 48]]);
+  assert.equal(printed.tax, 58);
   assert.equal(printed.total, billed.total);
 });
 
-test('CURRENT BEHAVIOUR: #1004 SAVE10 exceeds the cap on Rs 2240', () => {
+test('#1002 SAVE10 reduces taxable value before GST', () => {
+  const { billed, printed } = figures([{ ...tea, qty: 5 }], 'SAVE10');
+  assert.equal(billed.discount, 70);
+  assert.equal(billed.tax, 113.4);
+  assert.equal(printed.discount, billed.discount);
+  assert.equal(printed.tax, billed.tax);
+  assert.equal(printed.total, billed.total);
+});
+
+test('#1004 SAVE10 respects the cap on Rs 2240', () => {
   const { billed, printed } = figures([{ ...tea, qty: 16 }], 'SAVE10');
   assert.equal(billed.discount, 150);
   assert.equal(printed.subtotal, 2240);
-  assert.equal(printed.discount, 264.32);
-  assert.equal(printed.tax, 403.2);
-  assert.equal(printed.total, 2378.88);
+  assert.equal(printed.discount, billed.discount);
+  assert.equal(printed.tax, 376.2);
+  assert.equal(printed.total, 2466.2);
 });
 
 test('#1008 18% items without a coupon match checkout', () => {
@@ -47,4 +47,16 @@ test('#1008 18% items without a coupon match checkout', () => {
   assert.equal(printed.total, 472);
   assert.equal(printed.total, billed.total);
   assert.deepEqual(printed.rows.map(row => row.lineTax), [50.4, 21.6]);
+});
+
+test('capped SAVE10 matches checkout for mixed HSN slabs and GST split', () => {
+  const { billed, printed } = figures([
+    { ...rice, qty: 16, gstRate: null },
+    { ...ghee, price: 640 }
+  ], 'SAVE10');
+  const { rows, ...totals } = printed;
+  const { lines, taxable, ...expected } = billed;
+  assert.deepEqual(totals, expected);
+  assert.deepEqual(rows.map(row => [row.hsn, row.gstPercent, row.line, row.lineTax]),
+    lines.map(line => [line.hsn, line.gstPercent, line.gross, line.tax]));
 });
