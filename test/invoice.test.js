@@ -18,7 +18,7 @@ function check(items, coupon, billed, printed, rows) {
   assert.deepEqual(figures.rows.map(row => [row.gstPercent, row.lineTax]), rows);
 }
 
-test('#1001 respects mixed HSN slabs', () => {
+test('Mixed items respect 5% and 12% HSN slabs', () => {
   check([item('1006', 100, 2), item('0405', 300, 1)], '',
     [500, 0, 46, 546], [500, 0, 46, 546], [[5, 10], [12, 36]]);
 });
@@ -28,12 +28,17 @@ test('#1002 discounts before GST', () => {
     [1020, 102, 45.9, 963.9], [1020, 102, 45.9, 963.9], [[5, 28.8], [5, 17.1]]);
 });
 
-test('#1004 enforces SAVE10 cap', () => {
+test('#1004 caps SAVE10 at 150 on 5% groundnut oil', () => {
+  check([item('1508', 1120, 2)], 'SAVE10',
+    [2240, 150, 104.5, 2194.5], [2240, 150, 104.5, 2194.5], [[5, 104.5]]);
+});
+
+test('SAVE10 cap also applies to 18% tea', () => {
   check([item('0902', 1120, 2, 18)], 'SAVE10',
     [2240, 150, 376.2, 2466.2], [2240, 150, 376.2, 2466.2], [[18, 376.2]]);
 });
 
-test('CURRENT BEHAVIOUR: #1008 matches at 18% without coupons', () => {
+test('An undiscounted order matches at 18% without coupons', () => {
   check([item('0902', 140, 2), item('0901', 120, 1, 18)], '',
     [400, 0, 72, 472], [400, 0, 72, 472], [[18, 50.4], [18, 21.6]]);
 });

@@ -106,3 +106,24 @@ test('SAVE10 minimum, mixed slabs, stored order, printable invoice and GST audit
   assert.ok(html.includes('3182.50') && html.includes('332.50'));
   assert.equal(reports.getGstReconciliation(db).rows[0].matched, true);
 });
+
+test('a missing second product prevents partial cancellation', () => {
+  var db = fixture();
+  orders.add(db, { items: [{ id: 2, qty: 1 }, { id: 99, qty: 2 }], status: 'pending' });
+  var before = structuredClone(db);
+  assert.equal(orders.cancel(db, 1).ok, false);
+  assert.deepEqual(db, before);
+});
+
+test('legacy string balances remain numeric across a Khata sale and reversal', () => {
+  var db = fixture();
+  var customer = db.customers[0];
+  customer.openingBalance = '450';
+  customer.totalBilled = '1982.01';
+  customer.totalSettled = '1200';
+  assert.equal(ledger.listCustomers(db)[0].balance, 1232.01);
+  assert.equal(ledger.chargeOrderToKhata(db, 1, 100).ok, true);
+  assert.equal(customer.balance, 1332.01);
+  ledger.reverseOrderDebit(db, 1, 100);
+  assert.equal(customer.balance, 1232.01);
+});
