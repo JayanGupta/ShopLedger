@@ -112,3 +112,47 @@ for (const order of orders) {
     assertInvoiceMatchesCheckout(order);
   });
 }
+
+const seedDb = require('../data/db.json');
+
+test('FIXED BEHAVIOUR: all eight seed orders match checkout', () => {
+  assert.equal(seedDb.orders.length, 8);
+  for (const order of seedDb.orders) {
+    assertInvoiceMatchesCheckout(order);
+  }
+});
+
+test('FIXED BEHAVIOUR: zero-item order totals stay zero', () => {
+  const order = { items: [], coupon: 'SAVE10' };
+  const result = invoice.computeInvoiceFigures(order);
+  assertInvoiceMatchesCheckout(order);
+  assert.deepStrictEqual({ subtotal: result.subtotal, discount: result.discount, tax: result.tax, total: result.total, rows: result.rows },
+    { subtotal: 0, discount: 0, tax: 0, total: 0, rows: [] });
+});
+
+test('FIXED BEHAVIOUR: single no-coupon 12% item uses exact cents', () => {
+  const order = { coupon: '', items: [{ hsn: '0405', price: 999.99, qty: 1 }] };
+  const result = invoice.computeInvoiceFigures(order);
+  assertInvoiceMatchesCheckout(order);
+  assert.deepStrictEqual({ subtotal: result.subtotal, discount: result.discount, tax: result.tax, total: result.total,
+    gstPercent: result.rows[0].gstPercent, lineTax: result.rows[0].lineTax },
+    { subtotal: 999.99, discount: 0, tax: 120, total: 1119.99, gstPercent: 12, lineTax: 120 });
+});
+
+test('FIXED BEHAVIOUR: mixed GST slabs and capped SAVE10 match checkout to the paisa', () => {
+  const order = {
+    coupon: 'SAVE10',
+    items: [
+      { hsn: '1006', price: 1001.01, qty: 1 },
+      { hsn: '0405', price: 999.99, qty: 1 },
+      { hsn: '0902', price: 999, qty: 1 }
+    ]
+  };
+  const result = invoice.computeInvoiceFigures(order);
+  assertInvoiceMatchesCheckout(order);
+  assert.deepStrictEqual({ subtotal: result.subtotal, discount: result.discount, tax: result.tax,
+    cgst: result.cgst, sgst: result.sgst, total: result.total,
+    rows: result.rows.map(({ gstPercent, lineTax }) => ({ gstPercent, lineTax })) },
+    { subtotal: 3000, discount: 150, tax: 332.38, cgst: 166.19, sgst: 166.19, total: 3182.38,
+      rows: [{ gstPercent: 5, lineTax: 47.55 }, { gstPercent: 12, lineTax: 114 }, { gstPercent: 18, lineTax: 170.83 }] });
+});
