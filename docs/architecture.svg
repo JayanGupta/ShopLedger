@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#64748b"/></marker>
+  <marker id="flow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8Z" fill="#2563eb"/></marker>
+</defs>
+<rect width="1200" height="800" fill="#f8fafc"/>
+<text x="28" y="39" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#14243a">ShopLedger · Architecture and ticket flows</text>
+<text x="29" y="63" font-family="Arial,sans-serif" font-size="14" fill="#526579">POS · Khata credit ledger · GST invoicing · inventory</text>
+
+<!-- top-level architecture -->
+<rect x="25" y="82" width="235" height="104" rx="10" fill="#eaf2ff" stroke="#8aaddf" stroke-width="2"/>
+<text x="42" y="110" font-family="Arial" font-size="17" font-weight="700" fill="#203f68">Browser UI · public/</text>
+<text x="42" y="135" font-family="Arial" font-size="14" fill="#355373">index.html · css/style.css</text>
+<text x="42" y="159" font-family="Arial" font-size="14" fill="#355373">js/app.js · POS / orders / Khata</text>
+<rect x="292" y="82" width="235" height="104" rx="10" fill="#eaf2ff" stroke="#8aaddf" stroke-width="2"/>
+<text x="310" y="111" font-family="Arial" font-size="19" font-weight="700" fill="#203f68">server.js</text>
+<text x="310" y="137" font-family="Arial" font-size="14" fill="#355373">JSON body parser · static public/</text>
+<text x="310" y="161" font-family="Arial" font-size="14" fill="#355373">mounts all /api routers</text>
+<path d="M260 134H292" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="559" y="82" width="250" height="104" rx="10" fill="#fff5df" stroke="#dfbd70" stroke-width="2"/>
+<text x="577" y="111" font-family="Arial" font-size="19" font-weight="700" fill="#634c17">config.js</text>
+<text x="577" y="137" font-family="Arial" font-size="14" fill="#705a2b">shop · GST HSN slabs · default rate</text>
+<text x="577" y="161" font-family="Arial" font-size="14" fill="#705a2b">coupons · inventory · port · key</text>
+<rect x="842" y="82" width="333" height="104" rx="10" fill="#edf1f5" stroke="#9aa9b8" stroke-width="2"/>
+<text x="860" y="111" font-family="Arial" font-size="19" font-weight="700" fill="#304254">data/db.json</text>
+<text x="860" y="137" font-family="Arial" font-size="14" fill="#4d6073">read and written through lib/store.js</text>
+<text x="860" y="161" font-family="Arial" font-size="14" fill="#4d6073">products · customers · orders · settlements</text>
+
+
+
+<!-- router layer -->
+<g stroke="#64748b" stroke-width="1.5" fill="none">
+  <path d="M410 186 V221 H162 M410 221 H1038"/>
+  <path d="M162 221 V232 M454 221 V232 M746 221 V232 M1038 221 V232" marker-end="url(#arrow)"/>
+</g>
+<text x="27" y="209" font-family="Arial" font-size="17" font-weight="700" fill="#14243a">Express routers · mounted at /api</text>
+<rect x="25" y="232" width="274" height="82" rx="9" fill="#f0f8f3" stroke="#8bb59a"/>
+<text x="41" y="258" font-family="Arial" font-size="16" font-weight="700" fill="#28543a">routes/products.js</text>
+<text x="41" y="282" font-family="Arial" font-size="13" fill="#3e624a">GET /products · GET /coupons</text>
+<text x="41" y="302" font-family="Arial" font-size="13" fill="#3e624a">catalog and coupon list</text>
+<rect x="317" y="232" width="274" height="82" rx="9" fill="#edf4ff" stroke="#8aaddf"/>
+<text x="333" y="258" font-family="Arial" font-size="16" font-weight="700" fill="#244873">routes/orders.js</text>
+<text x="333" y="282" font-family="Arial" font-size="13" fill="#3d5d7e">GET /orders · GET /orders/:id</text>
+<text x="333" y="302" font-family="Arial" font-size="13" fill="#3d5d7e">POST /orders · /orders/:id/cancel</text>
+<rect x="609" y="232" width="274" height="82" rx="9" fill="#def5ef" stroke="#56a896" stroke-width="2"/>
+<text x="625" y="258" font-family="Arial" font-size="16" font-weight="700" fill="#15584d">routes/customers.js · T2</text>
+<text x="625" y="282" font-family="Arial" font-size="13" fill="#28675d">GET /customers</text>
+<text x="625" y="302" font-family="Arial" font-size="13" fill="#28675d">POST /customers/:id/settle</text>
+<rect x="901" y="232" width="274" height="82" rx="9" fill="#f0f8f3" stroke="#8bb59a"/>
+<text x="917" y="258" font-family="Arial" font-size="16" font-weight="700" fill="#28543a">routes/reports.js</text>
+<text x="917" y="282" font-family="Arial" font-size="13" fill="#3e624a">dashboard · GST reconciliation</text>
+<text x="917" y="302" font-family="Arial" font-size="13" fill="#3e624a">pricing preview · admin export</text>
+
+
+<!-- order placement flow -->
+<rect x="25" y="337" width="565" height="430" rx="11" fill="#ffffff" stroke="#a9b7c5" stroke-width="1.5"/>
+<text x="44" y="367" font-family="Arial" font-size="18" font-weight="700" fill="#14243a">Order placement · numbered flow</text>
+<g font-family="Arial" font-size="14" fill="#263d54">
+  <circle cx="58" cy="405" r="13" fill="#2563eb"/><text x="54" y="410" fill="#ffffff" font-weight="700">1</text><text x="82" y="410">public/js/app.js → POST /api/orders</text>
+  <circle cx="58" cy="452" r="13" fill="#2563eb"/><text x="54" y="457" fill="#ffffff" font-weight="700">2</text><text x="82" y="457">routes/orders.js resolves product id; inventory.find()</text><text x="82" y="477" font-size="13">inventory.check(): combined qty ≤ stock − reserved</text>
+  <circle cx="58" cy="514" r="13" fill="#2563eb"/><text x="54" y="519" fill="#ffffff" font-weight="700">3</text><text x="82" y="519">pricing.subtotal() → coupons.validate() → pricing.computeTotals()</text><text x="82" y="539" font-size="13">Per-line HSN GST; coupon discount is capped and applied before tax</text>
+  <circle cx="58" cy="576" r="13" fill="#2563eb"/><text x="54" y="581" fill="#ffffff" font-weight="700">4</text><text x="82" y="581">Khata option: ledger.chargeOrderToKhata()</text>
+  <circle cx="58" cy="615" r="13" fill="#2563eb"/><text x="54" y="620" fill="#ffffff" font-weight="700">5</text><text x="82" y="620">inventory.reserve() deducts product.stock; orders.add()</text><text x="82" y="640" font-size="13">Missing date uses dates.today(); lines save id, sku, name, hsn, price, qty</text>
+  <circle cx="58" cy="681" r="13" fill="#2563eb"/><text x="54" y="686" fill="#ffffff" font-weight="700">6</text><text x="82" y="686">store.appendAudit() → store.write() → data/db.json</text>
+  <text x="82" y="712" font-size="13">201 response returns the created order</text><text x="82" y="741" font-size="12">Rounding note: rounded line discounts can exceed cart discount by ₹0.01.</text>
+</g>
+
+<!-- modules and ticket summaries -->
+<rect x="610" y="337" width="565" height="430" rx="11" fill="#ffffff" stroke="#a9b7c5" stroke-width="1.5"/>
+<text x="630" y="367" font-family="Arial" font-size="18" font-weight="700" fill="#14243a">lib/ modules and ticket areas</text>
+<g font-family="Arial" font-size="13" fill="#30465c">
+  <rect x="628" y="383" width="250" height="31" rx="6" fill="#f2f5f8" stroke="#d0d9e1"/><text x="640" y="403">store.js · read / write / appendAudit</text>
+  <rect x="628" y="420" width="250" height="31" rx="6" fill="#f2f5f8" stroke="#d0d9e1"/><text x="640" y="440">orders.js · add / get / list / cancel</text>
+  <rect x="628" y="457" width="250" height="31" rx="6" fill="#ffebe3" stroke="#e88763" stroke-width="2"/><text x="640" y="477" fill="#7d361f" font-weight="700">inventory.js · check / reserve / release</text>
+  <rect x="628" y="494" width="250" height="31" rx="6" fill="#f0eaff" stroke="#9a81d0" stroke-width="2"/><text x="640" y="514" fill="#4d377f" font-weight="700">pricing.js · computeTotals() · T1</text>
+  <rect x="628" y="531" width="250" height="31" rx="6" fill="#f0eaff" stroke="#9a81d0" stroke-width="2"/><text x="640" y="551" fill="#4d377f" font-weight="700">coupons.js · validate() · T1</text>
+  <rect x="895" y="383" width="260" height="31" rx="6" fill="#f0eaff" stroke="#9a81d0" stroke-width="2"/><text x="907" y="403" fill="#4d377f" font-weight="700">tax.js · getRateForItem() · T1</text>
+  <rect x="895" y="420" width="260" height="31" rx="6" fill="#def5ef" stroke="#56a896" stroke-width="2"/><text x="907" y="440" fill="#15584d" font-weight="700">ledger.js · recordSettlement() · T2</text>
+  <rect x="895" y="457" width="260" height="31" rx="6" fill="#f2f5f8" stroke="#d0d9e1"/><text x="907" y="477">reports.js · dashboard / GST audit</text>
+  <rect x="895" y="494" width="260" height="31" rx="6" fill="#f0eaff" stroke="#9a81d0" stroke-width="2"/><text x="907" y="514" fill="#4d377f" font-weight="700">invoice.js · computeInvoiceFigures()</text>
+  <rect x="895" y="531" width="260" height="31" rx="6" fill="#def5ef" stroke="#56a896" stroke-width="2"/><text x="907" y="551" fill="#15584d" font-weight="700">dates.js · normalizeDateKey() · T2</text>
+</g>
+<line x1="628" y1="576" x2="1155" y2="576" stroke="#d9e1e8"/>
+<rect x="628" y="588" width="527" height="43" rx="7" fill="#f0eaff" stroke="#9a81d0"/><text x="641" y="606" font-family="Arial" font-size="13" font-weight="700" fill="#4d377f">T1 · Invoice / GST</text><text x="760" y="606" font-family="Arial" font-size="13" fill="#4d377f">invoice.computeInvoiceFigures() shares pricing.computeTotals()</text><text x="641" y="623" font-family="Arial" font-size="12" fill="#5d4a86">Printable output uses checkout HSN rates, discount and tax totals</text>
+<rect x="628" y="638" width="527" height="43" rx="7" fill="#def5ef" stroke="#56a896"/><text x="641" y="656" font-family="Arial" font-size="13" font-weight="700" fill="#15584d">T2 · Dates / Khata</text><text x="760" y="656" font-family="Arial" font-size="13" fill="#28675d">orders.list() → normalizeDateKey() → inclusive date filters</text><text x="641" y="673" font-family="Arial" font-size="12" fill="#28675d">recordSettlement() validates numeric input before ledger mutation</text>
+<rect x="628" y="688" width="527" height="43" rx="7" fill="#ffebe3" stroke="#e88763"/><text x="641" y="706" font-family="Arial" font-size="13" font-weight="700" fill="#7d361f">T3 · Stock / cancel</text><text x="775" y="706" font-family="Arial" font-size="13" fill="#7d361f">orders.cancel() → inventory.release() restores stock once</text><text x="641" y="723" font-family="Arial" font-size="12" fill="#7d361f">Duplicate lines share stock budget; reserved stock stays unchanged</text>
+<text x="630" y="753" font-family="Arial" font-size="12" fill="#536579">Legend: purple = T1 · teal = T2 · coral = T3</text>
+</svg>
+
+
+
+
