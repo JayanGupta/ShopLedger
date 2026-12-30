@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="792" viewBox="0 0 1120 792" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger request flow and workshop tickets</title>
+  <desc id="desc">Express serves the browser UI, four API routers and printable invoices. Handlers read the JSON database through store.js and pass objects to library functions. T1 covers invoice pricing, T2 covers order history and Khata, and T3 covers inventory and cancellation.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#61758b"/></marker>
+    <style>
+      text{font-family:DejaVu Sans,sans-serif;fill:#17314a;font-size:16px}
+      .title{font-weight:bold;font-size:30px}.head{font-weight:bold;font-size:19px}
+      .small{fill:#4b6278;font-size:15px}.label{font-weight:bold;font-size:13px;letter-spacing:1.4px;fill:#47617b}
+      .card{fill:white;stroke:#c6d3df;stroke-width:1.5}.flow{stroke:#61758b;stroke-width:2;fill:none;marker-end:url(#arrow)}
+      .t1{fill:#6443ac}.t2{fill:#006e68}.t3{fill:#a7480a}.white{fill:white;font-weight:bold}
+    </style>
+  </defs>
+  <rect width="1120" height="792" fill="#f4f7fb"/>
+  <text x="40" y="52" class="title">ShopLedger</text>
+  <text x="40" y="81" class="small">Request flow and data ownership</text>
+  <g transform="translate(436 36)">
+    <rect width="40" height="28" rx="6" class="t1"/><text x="8" y="20" class="white">T1</text><text x="51" y="20">Invoice &amp; GST</text>
+    <rect x="196" width="40" height="28" rx="6" class="t2"/><text x="204" y="20" class="white">T2</text><text x="247" y="20">History &amp; Khata</text>
+    <rect x="415" width="40" height="28" rx="6" class="t3"/><text x="423" y="20" class="white">T3</text><text x="466" y="20">Stock &amp; cancellation</text>
+  </g>
+  <rect x="40" y="112" width="248" height="88" rx="10" class="card"/>
+  <text x="60" y="147" class="head">Browser · public/</text>
+  <text x="60" y="175" class="small">POS and account views</text>
+  <path class="flow" d="M288 156H372"/>
+  <rect x="376" y="112" width="704" height="88" rx="10" fill="#17314a"/>
+  <text x="400" y="147" class="head white">server.js · Express</text>
+  <text x="400" y="175" style="fill:#dce9f7">Static files, JSON requests, /api routers and GET /orders/:id/invoice</text>
+  <path class="flow" d="M560 200V247"/>
+  <text x="40" y="236" class="label">HTTP HANDLERS</text>
+  <rect x="40" y="251" width="1040" height="107" rx="10" class="card"/>
+  <path d="M283 268V341M544 268V341M798 268V341" stroke="#c6d3df"/>
+  <text x="60" y="288" class="head">products.js</text>
+  <text x="60" y="317" class="small">Catalog and coupons</text>
+  <text x="303" y="288" class="head">orders.js</text>
+  <text x="303" y="317" class="small">List, create and cancel</text>
+  <text x="564" y="288" class="head">customers.js</text>
+  <rect x="719" y="267" width="40" height="28" rx="6" class="t2"/><text x="727" y="287" class="white">T2</text>
+  <text x="564" y="317" class="small">Balances and payments</text>
+  <text x="818" y="288" class="head">reports.js</text>
+  <text x="818" y="317" class="small">Dashboard, GST audit</text><text x="818" y="338" class="small">and cart preview</text>
+  <path class="flow" d="M394 358V419"/>
+  <path class="flow" d="M939 358V419"/>
+  <text x="40" y="400" class="label">BUSINESS RULES · LIB/</text>
+  <text x="409" y="396" class="small">Pass in-memory data</text>
+  <text x="798" y="400" class="label">PERSISTENCE</text>
+  <rect x="40" y="423" width="728" height="329" rx="10" class="card"/>
+  <path d="M60 531H748M60 634H748" stroke="#d5dfe9"/>
+  <rect x="62" y="447" width="40" height="28" rx="6" class="t1"/><text x="70" y="467" class="white">T1</text>
+  <text x="119" y="468" class="head t1">invoice.js</text>
+  <text x="62" y="497">Checkout and invoices share pricing.js, which calls coupons.js and tax.js.</text>
+  <text x="62" y="519" class="small">reports.js compares invoice figures with stored order totals.</text>
+  <rect x="62" y="551" width="40" height="28" rx="6" class="t2"/><text x="70" y="571" class="white">T2</text>
+  <text x="119" y="572" class="head t2">orders.list · dates.js · ledger.js</text>
+  <text x="62" y="604">Compare order dates, record settlements and calculate balances.</text>
+  <rect x="62" y="656" width="40" height="28" rx="6" class="t3"/><text x="70" y="676" class="white">T3</text>
+  <text x="119" y="677" class="head t3">inventory.js · orders.cancel</text>
+  <text x="62" y="707">Check sellable units and deduct physical stock at checkout.</text>
+  <text x="62" y="731" class="small">Cancellation restores stock and reverses a Khata debit through ledger.js.</text>
+  <rect x="798" y="423" width="282" height="118" rx="10" class="card"/>
+  <text x="819" y="460" class="head">lib/store.js</text>
+  <text x="819" y="490" class="small">Read and parse JSON.</text>
+  <text x="819" y="515" class="small">Audit and save changes.</text>
+  <path class="flow" d="M939 541V601"/>
+  <text x="953" y="577" class="small">Read / write</text>
+  <rect x="798" y="605" width="282" height="147" rx="10" fill="#e2ebf5" stroke="#c6d3df"/>
+  <text x="819" y="642" class="head">data/db.json</text>
+  <text x="819" y="675">Products, orders,</text>
+  <text x="819" y="699">customers, settlements,</text>
+  <text x="819" y="723">audit log and next IDs</text>
+</svg>
