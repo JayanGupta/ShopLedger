@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="886" viewBox="0 0 1200 886" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger | Ticket 3 — Stock and cancellation</title>
+  <desc id="desc">Checkout subtracts ordered units from physical stock after checking the whole cart. Cancellation adds those units back once, reverses Khata if applicable, and preserves wholesale reservations. The example traces pending order 1007.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#526982"/></marker>
+    <style>
+      text{font:18px "Segoe UI",Arial,sans-serif;fill:#28445c}
+      .label{font-size:14px;font-weight:700;letter-spacing:1.6px}
+      .heading{font-size:24px;font-weight:700}
+      .code{font:17px Consolas,monospace}
+      .light{fill:white}.blue{fill:#154e94}.green{fill:#006754}
+      .base{fill:white;stroke:#c6d5e0;stroke-width:1.5}
+      .flow{fill:none;stroke:#526982;stroke-width:2.4;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1200" height="886" fill="#f3f7fb"/>
+  <rect width="1200" height="116" fill="#102c45"/>
+  <text x="48" y="38" class="label" style="fill:#82e7ce">SHOPLEDGER  /  TICKET 3</text>
+  <text x="46" y="84" class="light" style="font-weight:700;font-size:35px">Stock and cancellation</text>
+  <text x="1152" y="48" text-anchor="end" class="light code">public/js/app.js → server.js → routes/orders.js</text>
+  <text x="1152" y="82" text-anchor="end" class="light">Both requests start with a fresh read from the store.</text>
+  <rect x="48" y="142" width="1104" height="106" rx="12" class="base"/>
+  <text x="72" y="178" class="label">CATALOG  /  routes/products.js → lib/inventory.js</text>
+  <text x="72" y="219" class="heading">Sellable = max(0, physical − reserved)</text>
+  <text x="642" y="180">Physical units are on hand. Reserved units are held</text>
+  <text x="642" y="211">for wholesale quotes. Neither flow changes that hold.</text>
+  <path class="flow" d="M313 248V282"/><path class="flow" d="M887 248V282"/>
+  <g transform="translate(48 0)">
+    <rect y="286" width="530" height="304" rx="12" fill="#eaf3ff" stroke="#3772b5" stroke-width="2"/>
+    <text x="22" y="322" class="label blue">01   /   PURCHASE</text>
+    <text x="22" y="362" class="heading blue">POST /api/orders</text>
+    <text x="22" y="403" class="code blue">lib/inventory.js · check()</text>
+    <text x="22" y="435">Sum quantities by product. Allow the last unit.</text>
+    <text x="22" y="466">Check pricing, coupons and any Khata charge.</text>
+    <text x="22" y="511" class="code blue">reserve() → lib/orders.js · add()</text>
+    <text x="22" y="542">Deduct physical units and save line IDs and</text>
+    <text x="22" y="569">quantities for pending and completed orders.</text>
+  </g>
+  <g transform="translate(622 0)">
+    <rect y="286" width="530" height="304" rx="12" fill="#e5f8f2" stroke="#278974" stroke-width="2"/>
+    <text x="22" y="322" class="label green">02   /   CANCELLATION</text>
+    <text x="22" y="362" class="heading green">POST /api/orders/:id/cancel</text>
+    <text x="22" y="403" class="code green">lib/orders.js · cancel()</text>
+    <text x="22" y="435">Reject missing or already cancelled orders.</text>
+    <text x="22" y="466">Verify the account and all saved lines first.</text>
+    <text x="22" y="511" class="code green">lib/inventory.js · release() → lib/ledger.js</text>
+    <text x="22" y="542">Add units back to physical stock, mark cancelled</text>
+    <text x="22" y="569">and reverse the debit only for Khata payments.</text>
+  </g>
+  <path class="flow" d="M313 590V624"/><path class="flow" d="M887 590V624"/>
+  <rect x="48" y="628" width="1104" height="74" rx="12" class="base"/>
+  <text x="72" y="672" class="code">lib/store.js → data/db.json</text>
+  <text x="1128" y="672" text-anchor="end">Success saves the order, stock, account and audit entry. Errors skip the write.</text>
+  <rect x="48" y="728" width="1104" height="130" rx="12" fill="#102c45"/>
+  <text x="72" y="765" class="label" style="fill:#82e7ce">ORDER #1007  /  FIRST CANCELLATION</text>
+  <text x="72" y="802" class="light">DRY-001   ·   1 → 3 physical   ·   0 reserved</text>
+  <text x="72" y="833" class="light">OIL-001   ·   22 → 24 physical   ·   4 reserved</text>
+  <text x="642" y="802" class="light">Khata balance   ·   ₹1,607 → ₹200</text>
+  <text x="642" y="833" class="light">Repeat request   ·   no further stock or credit change</text>
+</svg>
