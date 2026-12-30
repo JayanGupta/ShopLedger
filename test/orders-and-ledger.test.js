@@ -1,5 +1,6 @@
 var test = require('node:test');
 var assert = require('node:assert/strict');
+var config = require('../config');
 var store = require('../lib/store');
 var app = require('../server');
 
@@ -24,7 +25,7 @@ var write = store.write;
 test.before(async function () {
   store.read = function () { return structuredClone(db); };
   store.write = function (updated) {
-    db = updated;
+    db = JSON.parse(JSON.stringify(updated));
     writes++;
   };
   await new Promise(function (resolve, reject) {
@@ -60,6 +61,48 @@ function post(path, payload) {
     body: JSON.stringify(payload)
   });
 }
+
+test('#1 reprints the billed GST and discount after configuration changes', async function () {
+  db.products[0].stock = 40;
+  var response = await post('/api/orders', {
+    items: [{ id: 1, qty: 16 }], coupon: 'SAVE10'
+  });
+  assert.equal(response.status, 201);
+  var order = await response.json();
+  assert.equal(order.discount, 150);
+  assert.equal(order.tax, 72.5);
+  assert.equal(order.total, 1522.5);
+
+  var oldRate = config.tax.hsnSlabs['1006'];
+  var oldCap = config.coupons.SAVE10.maxDiscount;
+  config.tax.hsnSlabs['1006'] = 12;
+  config.coupons.SAVE10.maxDiscount = 25;
+  try {
+    response = await fetch(base + '/orders/' + order.id + '/invoice');
+    assert.equal(response.status, 200);
+    var html = await response.text();
+    assert.match(html, /<td class="r">5%<\/td><td class="r">₹72\.50<\/td>/);
+    assert.match(html, /Coupon Discount \(SAVE10\)<\/td><td[^>]+>-₹150\.00<\/td>/);
+    assert.match(html, /Invoice Total<\/td><td class="r">₹1522\.50<\/td>/);
+    assert.doesNotMatch(html, /Accountant Reconciliation Notice/);
+
+    response = await fetch(base + '/api/reports/gst-reconciliation');
+    assert.equal(response.status, 200);
+    var report = await response.json();
+    assert.equal(report.totalChecked, 1);
+    assert.equal(report.mismatchCount, 0);
+
+    response = await post('/api/orders', { items: [{ id: 1, qty: 16 }], coupon: 'SAVE10' });
+    assert.equal(response.status, 201);
+    var newOrder = await response.json();
+    assert.equal(newOrder.discount, 25);
+    assert.equal(newOrder.tax, 189);
+    assert.equal(newOrder.total, 1764);
+  } finally {
+    config.tax.hsnSlabs['1006'] = oldRate;
+    config.coupons.SAVE10.maxDiscount = oldCap;
+  }
+});
 
 test('#2 sells the exact sellable stock and restores it once on cancellation', async function () {
   var response = await post('/api/orders', {
@@ -174,4 +217,3 @@ test('#757 rejects cancelled and unknown initial statuses before any writes', as
   assert.equal(response.status, 201);
   assert.equal((await response.json()).status, 'completed');
 });
-

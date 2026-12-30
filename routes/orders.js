@@ -113,7 +113,10 @@ router.post('/orders', function (req, res) {
     subtotal: totals.subtotal,
     discount: totals.discount,
     tax: totals.tax,
-    total: totals.total
+    total: totals.total,
+    pricingLines: totals.lines.map(function (line) {
+      return { gross: line.gross, gstPercent: line.gstPercent, tax: line.tax };
+    })
   });
 
   store.appendAudit(db, 'ORDER_CREATED', 'Order #' + order.id + ' (' + customerName + ') ₹' + order.total.toFixed(2));
