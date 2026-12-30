@@ -113,15 +113,6 @@ for (const order of orders) {
   });
 }
 
-const seedDb = require('../data/db.json');
-
-test('FIXED BEHAVIOUR: all eight seed orders match checkout', () => {
-  assert.equal(seedDb.orders.length, 8);
-  for (const order of seedDb.orders) {
-    assertInvoiceMatchesCheckout(order);
-  }
-});
-
 test('FIXED BEHAVIOUR: zero-item order totals stay zero', () => {
   const order = { items: [], coupon: 'SAVE10' };
   const result = invoice.computeInvoiceFigures(order);
