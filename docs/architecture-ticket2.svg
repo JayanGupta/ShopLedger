@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger | Ticket 2 — Order History and Khata</title>
+  <desc id="desc">Two flows from the browser through Express. Order history reads stored dates and compares validated year-first keys. Customer settlement validates decimal amounts before updating balances and recording the payment. Only successful settlements write to the JSON store.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#47637d"/></marker>
+    <style>
+      text{font:18px "Segoe UI",Arial,sans-serif;fill:#28445c}
+      .label{font-size:14px;font-weight:700;letter-spacing:1.7px}
+      .heading{font-size:24px;font-weight:700}
+      .code{font:17px Consolas,monospace}
+      .light{fill:white}.blue{fill:#154e94}.green{fill:#006754}
+      .base{fill:white;stroke:#c6d5e0;stroke-width:1.5}
+      .flow{stroke:#47637d;stroke-width:2.5;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1200" height="850" fill="#f3f7fb"/>
+  <rect width="1200" height="117" fill="#102c45"/>
+  <text x="48" y="38" class="label" style="fill:#82e7ce">SHOPLEDGER  /  TICKET 2</text>
+  <text x="46" y="84" class="light" style="font-weight:700;font-size:35px">Order History &amp; Customer Khata</text>
+  <text x="1152" y="48" text-anchor="end" class="light code">public/js/app.js → server.js</text>
+  <text x="1152" y="82" text-anchor="end" class="light">Browser inputs and Express routes</text>
+  <g transform="translate(48 0)">
+    <text y="164" class="heading blue">01   Order History</text>
+    <rect y="187" width="530" height="122" rx="12" class="base"/>
+    <text x="22" y="221" class="code">GET /api/orders?from=…&amp;to=…</text>
+    <text x="22" y="254">Date pickers send YYYY-MM-DD bounds.</text>
+    <text x="22" y="284" class="code">routes/orders.js → store.read() → orders.list()</text>
+    <path d="M265 309V346" class="flow"/>
+    <rect y="350" width="530" height="212" rx="12" fill="#eaf3ff" stroke="#3772b5" stroke-width="2"/>
+    <text x="22" y="386" class="label blue">DATE COMPARISON</text>
+    <text x="22" y="425" class="code blue">lib/orders.js · list()  →  lib/dates.js</text>
+    <text x="22" y="462">Validate stored DD/MM/YYYY and picker dates.</text>
+    <text x="22" y="493">Compare year, month and day in that order.</text>
+    <text x="22" y="524">Include both endpoints. Sort newest first.</text>
+    <path d="M265 562V599" class="flow"/>
+    <rect y="603" width="530" height="125" rx="12" class="base"/>
+    <text x="22" y="637" class="label blue">200  /  ORDER REGISTER</text>
+    <text x="22" y="671">15/03/2022 precedes 30/01/2022 and 28/12/2021.</text>
+    <text x="22" y="702">Only the returned list changes order.</text>
+  </g>
+  <g transform="translate(622 0)">
+    <text y="164" class="heading green">02   Khata settlement</text>
+    <rect y="187" width="530" height="122" rx="12" class="base"/>
+    <text x="22" y="221" class="code">POST /api/customers/:id/settle</text>
+    <text x="22" y="254">The amount field sends a string such as “500”.</text>
+    <text x="22" y="284" class="code">routes/customers.js → store.read()</text>
+    <path d="M265 309V346" class="flow"/>
+    <rect y="350" width="530" height="212" rx="12" fill="#e5f8f2" stroke="#278974" stroke-width="2"/>
+    <text x="22" y="386" class="label green">PAYMENT VALIDATION AND BALANCE</text>
+    <text x="22" y="425" class="code green">lib/ledger.js · recordSettlement()</text>
+    <text x="22" y="462">Check the account and validate a positive amount.</text>
+    <text x="22" y="493">Add integer paise and recalculate the balance.</text>
+    <text x="22" y="524">Invalid payment → 400 without a write.</text>
+    <path d="M265 562V599" class="flow"/>
+    <rect y="603" width="530" height="125" rx="12" class="base"/>
+    <text x="22" y="637" class="label green">201  /  CUSTOMER AND SETTLEMENT</text>
+    <text x="22" y="671">Save the payment, customer totals and audit entry.</text>
+    <text x="22" y="702">₹1,200 + ₹500 = ₹1,700 settled · ₹732.01 due</text>
+  </g>
+  <rect x="48" y="754" width="1104" height="68" rx="12" fill="#102c45"/>
+  <text x="72" y="795" class="light code">lib/store.js  ↔  data/db.json</text>
+  <text x="1128" y="795" text-anchor="end" class="light">Order History reads only. Successful settlements update the store.</text>
+</svg>
