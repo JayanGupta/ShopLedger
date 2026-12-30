@@ -92,6 +92,12 @@ router.post('/orders', function (req, res) {
 
   inventory.reserve(db.products, items);
 
+  // Retain checkout's actual tax breakdown for later invoice reprints.
+  items.forEach(function (item, index) {
+    item.gstPercent = totals.lines[index].gstPercent;
+    item.lineTax = totals.lines[index].tax;
+  });
+
   var order = orders.add(db, {
     customer: customerName,
     customerId: customerId,
