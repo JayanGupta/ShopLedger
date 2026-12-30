@@ -27,21 +27,32 @@ router.get('/orders/:id', function (req, res) {
 });
 
 router.post('/orders', function (req, res) {
-  var db = store.read();
   var body = req.body || {};
   var items = [];
+  var status = body.status === undefined ? 'completed' : body.status;
 
-  if (!body.items || !body.items.length) {
+  if (status !== 'pending' && status !== 'completed') {
+    return res.status(400).json({ error: 'New orders must be pending or completed' });
+  }
+  if (!Array.isArray(body.items) || !body.items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
   }
 
+  var db = store.read();
   for (var i = 0; i < body.items.length; i++) {
-    var p = inventory.find(db.products, body.items[i].id);
-    if (!p) {
-      return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
+    var item = body.items[i];
+    if (!item || typeof item !== 'object') {
+      return res.status(400).json({ error: 'Invalid order item' });
     }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
+    var qty = item.qty;
+    if (typeof qty === 'string' && /^\d+$/.test(qty.trim())) qty = Number(qty);
+    if (!Number.isSafeInteger(qty) || qty < 1) {
+      return res.status(400).json({ error: 'Item quantity must be a positive integer' });
+    }
+    var p = inventory.find(db.products, item.id);
+    if (!p) {
+      return res.status(400).json({ error: 'Unknown product ID ' + item.id });
+    }
 
     // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
     items.push({
@@ -50,7 +61,7 @@ router.post('/orders', function (req, res) {
       name: p.name,
       hsn: p.hsn,
       price: p.price,
-      qty: q
+      qty: qty
     });
   }
 
@@ -96,13 +107,16 @@ router.post('/orders', function (req, res) {
     customer: customerName,
     customerId: customerId,
     paymentMode: paymentMode,
-    status: body.status || 'completed',
+    status: status,
     items: items,
     coupon: rawCoupon,
     subtotal: totals.subtotal,
     discount: totals.discount,
     tax: totals.tax,
-    total: totals.total
+    total: totals.total,
+    pricingLines: totals.lines.map(function (line) {
+      return { gross: line.gross, gstPercent: line.gstPercent, tax: line.tax };
+    })
   });
 
   store.appendAudit(db, 'ORDER_CREATED', 'Order #' + order.id + ' (' + customerName + ') ₹' + order.total.toFixed(2));
