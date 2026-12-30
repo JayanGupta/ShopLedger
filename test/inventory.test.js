@@ -14,6 +14,14 @@ test('selling exactly the sellable quantity is allowed', () => {
   assert.equal(inventory.check(products, [{ id: 11, qty: 2 }]).ok, false);
 });
 
+test('duplicate cart lines are checked against their combined quantity', () => {
+  const products = [{ id: 2, name: 'Toor Dal', stock: 28, reserved: 0 }];
+  const result = inventory.check(products, [{ id: 2, qty: 16 }, { id: 2, qty: 16 }]);
+
+  assert.equal(result.ok, false);
+  assert.match(result.msg, /28 sellable available/);
+});
+
 test('cancelling a pending order restores physical stock once', () => {
   const db = {
     products: [
