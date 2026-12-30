@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger | Checkout and printable invoices</title>
+  <desc id="desc">Eight steps trace the browser order through Express to the JSON store. A separate GET handler loads a saved order and recalculates its invoice. The invoice module is highlighted in amber.</desc>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#157468"/></marker>
+    <style>
+      text{font:15px Arial,sans-serif;fill:#354e64}
+      .title{font-size:29px;font-weight:bold;fill:#122e44}
+      .name{font-size:18px;font-weight:bold;fill:#122e44}
+      .cap{font-size:13px;font-weight:bold;letter-spacing:1.5px;fill:#12695e}
+      .small{font-size:14px}
+      .box{fill:white;stroke:#ccdae3}
+      .flow{stroke:#157468;stroke-width:2;fill:none;marker-end:url(#tip)}
+      .rule{stroke:#dbe5ec}
+      circle{fill:#12695e}
+      .num{fill:white;text-anchor:middle;font-weight:bold}
+      .ticket{fill:#fff2d7;stroke:#cd821f;stroke-width:2}
+      .warm{fill:#874709;font-weight:bold}
+    </style>
+  </defs>
+  <rect width="1200" height="800" fill="#f2f6f9"/>
+  <text x="32" y="47" class="title">ShopLedger / From cart to invoice</text>
+  <circle cx="788" cy="38" r="12"/><text x="788" y="43" class="num">1</text>
+  <text x="809" y="43">Order sequence</text>
+  <rect x="967" y="27" width="22" height="22" rx="5" class="ticket"/>
+  <text x="1001" y="43">Invoice ticket</text>
+
+  <rect x="32" y="78" width="274" height="110" rx="12" class="box"/>
+  <circle cx="58" cy="106" r="14"/><text x="58" y="111" class="num">1</text>
+  <text x="82" y="112" class="name">public/ · Browser</text>
+  <text x="50" y="142">index.html · css/style.css</text>
+  <text x="50" y="166">js/app.js · post()</text>
+  <path d="M306 133H351" class="flow"/>
+  <rect x="353" y="78" width="451" height="110" rx="12" class="box"/>
+  <circle cx="381" cy="106" r="14"/><text x="381" y="111" class="num">2</text>
+  <text x="406" y="112" class="name">server.js · Express</text>
+  <text x="373" y="142">POST /api/orders → routes/orders.js</text>
+  <text x="373" y="166">GET /orders/:id/invoice → direct HTML handler</text>
+  <rect x="846" y="78" width="322" height="110" rx="12" class="box"/>
+  <text x="866" y="112" class="name">config.js</text>
+  <text x="866" y="142">Port, shop details, inventory settings</text>
+  <text x="866" y="166">GST slabs, default rate, coupons</text>
+  <path d="M846 115H806" class="flow"/>
+  <path d="M398 188V206H169V224M578 188V224" class="flow"/>
+  <path d="M769 188V206H1007V224" class="flow" stroke-dasharray="5 4"/>
+
+  <rect x="32" y="226" width="274" height="422" rx="12" class="box"/>
+  <text x="51" y="256" class="cap">ROUTES/ · API ROUTERS</text>
+  <rect x="44" y="273" width="250" height="76" rx="8" fill="#e0f4ef"/>
+  <text x="57" y="303" class="name">orders.js</text>
+  <text x="57" y="328">Create, list, get, cancel</text>
+  <path d="M294 311H351" class="flow"/>
+  <text x="57" y="386" class="name">products.js</text>
+  <text x="57" y="411">Catalog and active coupons</text>
+  <path d="M51 434H287M51 521H287" class="rule"/>
+  <text x="57" y="468" class="name">customers.js</text>
+  <text x="57" y="493">Khata accounts and payments</text>
+  <text x="57" y="556" class="name">reports.js</text>
+  <text x="57" y="581">Dashboard, GST reconciliation,</text>
+  <text x="57" y="604">pricing preview and export</text>
+
+  <rect x="353" y="226" width="451" height="422" rx="12" class="box"/>
+  <text x="375" y="256" class="cap">LIB/ · CHECKOUT CALLS IN ORDER</text>
+  <path d="M384 294V606" stroke="#9acdc4" stroke-width="2"/>
+  <g class="rule"><path d="M412 329H784M412 390H784M412 451H784M412 512H784M412 573H784"/></g>
+  <circle cx="384" cy="297" r="14"/><text x="384" y="302" class="num">3</text>
+  <text x="413" y="292" class="name">store.js · inventory.js</text>
+  <text x="413" y="315">read() → find() → check() sellable stock</text>
+  <circle cx="384" cy="358" r="14"/><text x="384" y="363" class="num">4</text>
+  <text x="413" y="353" class="name">pricing.js · coupons.js</text>
+  <text x="413" y="376">subtotal() → normalizeCode() → validate()</text>
+  <circle cx="384" cy="419" r="14"/><text x="384" y="424" class="num">5</text>
+  <text x="413" y="414" class="name">pricing.js · coupons.js · tax.js</text>
+  <text x="413" y="437">computeTotals() · Discount first, then HSN GST</text>
+  <circle cx="384" cy="480" r="14"/><text x="384" y="485" class="num">6</text>
+  <text x="413" y="475" class="name">ledger.js</text>
+  <text x="413" y="498">chargeOrderToKhata() for credit sales only</text>
+  <circle cx="384" cy="541" r="14"/><text x="384" y="546" class="num">7</text>
+  <text x="413" y="536" class="name">inventory.js · orders.js · dates.js</text>
+  <text x="413" y="559">reserve() deducts stock · add() uses today()</text>
+  <circle cx="384" cy="606" r="14"/><text x="384" y="611" class="num">8</text>
+  <text x="413" y="601" class="name">store.js</text>
+  <text x="413" y="624">appendAudit() → write() → HTTP 201 with order</text>
+  <path d="M578 648V683" class="flow"/>
+
+  <rect x="846" y="226" width="322" height="422" rx="12" class="box"/>
+  <text x="866" y="256" class="cap">LIB/ · SEPARATE PRINT REQUEST</text>
+  <text x="866" y="292" class="name">store.js → orders.js</text>
+  <text x="866" y="316">read() → get() the saved order</text>
+  <path d="M1007 327V349" class="flow"/>
+  <rect x="860" y="351" width="294" height="160" rx="10" class="ticket"/>
+  <text x="877" y="381" class="name warm">lib/invoice.js</text>
+  <text x="877" y="407" class="small">render() → computeInvoiceFigures()</text>
+  <text x="877" y="437">Uses 18% on gross checkout lines.</text>
+  <text x="877" y="461">Percentage coupons include GST</text>
+  <text x="877" y="484">and ignore the discount cap.</text>
+  <path d="M1007 545V513" class="flow"/>
+  <text x="866" y="568" class="name">reports.js</text>
+  <text x="866" y="593">getGstReconciliation() compares</text>
+  <text x="866" y="616">saved and recomputed tax and total.</text>
+
+  <rect x="32" y="685" width="1136" height="86" rx="12" fill="#143349"/>
+  <text x="56" y="721" class="name" style="fill:white">data/db.json</text>
+  <text x="56" y="746" style="fill:#bad9e6">Shared JSON file</text>
+  <path d="M253 701V755" stroke="#567183"/>
+  <text x="279" y="720" style="fill:white">Products · customers · orders · settlements · auditLog · nextOrderId · nextSettlementId</text>
+  <text x="279" y="746" style="fill:#bad9e6">Orders retain basic item details and aggregate totals. Calculated line discounts and GST splits are omitted.</text>
+</svg>
