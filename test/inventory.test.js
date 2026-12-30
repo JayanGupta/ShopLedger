@@ -19,6 +19,26 @@ test('quantity above remaining sellable stock is rejected', () => {
   assert.match(result.msg, /7 sellable available/);
 });
 
+test('sellable stock of one accepts quantity one', () => {
+  assert.deepStrictEqual(inventory.check([product({ stock: 1, reserved: 0 })], [{ id: 1, qty: 1 }]), { ok: true });
+});
+
+test('sellable stock of one rejects quantity two', () => {
+  assert.equal(inventory.check([product({ stock: 1, reserved: 0 })], [{ id: 1, qty: 2 }]).ok, false);
+});
+
+test('sellable stock of one rejects quantity zero', () => {
+  const result = inventory.check([product({ stock: 1, reserved: 0 })], [{ id: 1, qty: 0 }]);
+  assert.equal(result.ok, false);
+  assert.match(result.msg, /Invalid quantity/);
+});
+
+test('stock four with three reserved exposes exactly one sellable unit', () => {
+  const p = product({ stock: 4, reserved: 3 });
+  assert.deepStrictEqual(inventory.check([p], [{ id: 1, qty: 1 }]), { ok: true });
+  assert.equal(inventory.check([p], [{ id: 1, qty: 2 }]).ok, false);
+});
+
 for (const qty of [0, -1, 1.5, NaN, Infinity, '2']) {
   test(`invalid quantity ${String(qty)} is rejected`, () => {
     const result = inventory.check([product()], [{ id: 1, qty }]);
@@ -46,16 +66,29 @@ test('release preserves productId reservation behavior', () => {
   assert.equal(p.reserved, 1);
 });
 
-test('cancelling a pending order with id items restores stock', () => {
+test('reserve then cancel restores a pending order once', () => {
+  const lineItem = { id: 1, sku: 'TEST-001', name: 'Test item', hsn: '1006', price: 10, qty: 1 };
   const db = {
-    products: [product({ stock: 4, reserved: 2 })],
-    orders: [{ id: 77, status: 'pending', items: [{ id: 1, qty: 3 }], paymentMode: 'cash' }]
+    products: [product({ stock: 4, reserved: 3 })],
+    orders: [{ id: 77, status: 'pending', items: [lineItem], paymentMode: 'cash' }]
   };
+  const before = { stock: db.products[0].stock, reserved: db.products[0].reserved };
+  inventory.reserve(db.products, [lineItem]);
+  const afterReserve = { stock: db.products[0].stock, reserved: db.products[0].reserved };
+
   const result = orders.cancel(db, 77, 'test cancellation');
+  const afterCancel = { stock: db.products[0].stock, reserved: db.products[0].reserved };
+  const second = orders.cancel(db, 77, 'repeat cancellation');
+  const afterSecondCancel = { stock: db.products[0].stock, reserved: db.products[0].reserved };
+
+  assert.deepStrictEqual(before, { stock: 4, reserved: 3 });
+  assert.deepStrictEqual(afterReserve, { stock: 3, reserved: 3 });
   assert.equal(result.ok, true);
   assert.equal(result.order.status, 'cancelled');
-  assert.equal(db.products[0].stock, 7);
-  assert.equal(db.products[0].reserved, 2);
+  assert.deepStrictEqual(afterCancel, { stock: 4, reserved: 3 });
+  assert.equal(second.ok, false);
+  assert.match(second.error, /already cancelled/);
+  assert.deepStrictEqual(afterSecondCancel, afterCancel);
 });
 
 test('cancelling a pending order with productId items restores stock and releases reservation', () => {
