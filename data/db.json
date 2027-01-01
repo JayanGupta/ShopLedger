@@ -1,6 +1,6 @@
 {
   "nextOrderId": 1009,
-  "nextSettlementId": 505,
+  "nextSettlementId": 508,
   "products": [
     {
       "id": 1,
@@ -157,8 +157,8 @@
       "creditLimit": 5000,
       "openingBalance": 450,
       "totalBilled": 1982.01,
-      "totalSettled": 1200,
-      "balance": 1232.01
+      "totalSettled": 23999967,
+      "balance": -23997534.99
     },
     {
       "id": 2,
@@ -169,8 +169,8 @@
       "creditLimit": 4000,
       "openingBalance": 320,
       "totalBilled": 0,
-      "totalSettled": 200,
-      "balance": 120
+      "totalSettled": 320,
+      "balance": 0
     },
     {
       "id": 3,
@@ -453,6 +453,33 @@
   ],
   "settlements": [
     {
+      "id": 507,
+      "customerId": 2,
+      "customerName": "Anil Kulkarni",
+      "date": "01/01/2027",
+      "amount": 120,
+      "mode": "upi",
+      "note": "Khata settlement"
+    },
+    {
+      "id": 506,
+      "customerId": 1,
+      "customerName": "Meera Joshi",
+      "date": "01/01/2027",
+      "amount": 11998767,
+      "mode": "upi",
+      "note": "Khata settlement"
+    },
+    {
+      "id": 505,
+      "customerId": 1,
+      "customerName": "Meera Joshi",
+      "date": "01/01/2027",
+      "amount": 1200,
+      "mode": "upi",
+      "note": "Khata settlement"
+    },
+    {
       "id": 501,
       "customerId": 1,
       "customerName": "Meera Joshi",
@@ -490,6 +517,21 @@
     }
   ],
   "auditLog": [
+    {
+      "ts": "2027-01-01T16:18:45.912Z",
+      "action": "KHATA_SETTLEMENT",
+      "details": "Anil Kulkarni settled ₹120 via UPI"
+    },
+    {
+      "ts": "2027-01-01T16:18:24.664Z",
+      "action": "KHATA_SETTLEMENT",
+      "details": "Meera Joshi settled ₹11998767 via UPI"
+    },
+    {
+      "ts": "2027-01-01T16:04:44.983Z",
+      "action": "KHATA_SETTLEMENT",
+      "details": "Meera Joshi settled ₹1200 via UPI"
+    },
     {
       "ts": "2022-03-15T14:22:10.000Z",
       "action": "ORDER_CREATED",
