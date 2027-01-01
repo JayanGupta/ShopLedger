@@ -6,6 +6,7 @@ var config = require('./config');
 var store = require('./lib/store');
 var orders = require('./lib/orders');
 var invoice = require('./lib/invoice');
+var parseId = require('./routes/id');
 
 var productRoutes = require('./routes/products');
 var orderRoutes = require('./routes/orders');
@@ -23,8 +24,10 @@ app.use('/api', reportRoutes);
 
 // Added Nov 2021 (Neha): Printable HTML invoice view for the accountant
 app.get('/orders/:id/invoice', function (req, res) {
+  var id = parseId(req.params.id);
+  if (!id) return res.status(400).send('Invalid order ID');
   var db = store.read();
-  var o = orders.get(db, req.params.id);
+  var o = orders.get(db, id);
   if (!o) return res.status(404).send('Order not found');
   res.send(invoice.render(o));
 });

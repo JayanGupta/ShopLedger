@@ -1,8 +1,16 @@
+var parseId = require('./id');
 var express = require('express');
 var store = require('../lib/store');
 var ledger = require('../lib/ledger');
 
 var router = express.Router();
+
+router.param('id', function (req, res, next, value) {
+  var id = parseId(value);
+  if (!id) return res.status(400).json({ error: 'Invalid ID' });
+  req.params.id = id;
+  next();
+});
 
 router.get('/customers', function (req, res) {
   var db = store.read();
@@ -16,7 +24,9 @@ router.post('/customers/:id/settle', function (req, res) {
   var db = store.read();
   var body = req.body || {};
 
-  // Pass amount directly from request payload
+  if (typeof (body.mode ?? '') !== 'string' || typeof (body.note ?? '') !== 'string') {
+    return res.status(400).json({ error: 'Invalid payment mode or note' });
+  }
   var result = ledger.recordSettlement(
     db,
     req.params.id,

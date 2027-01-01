@@ -1,3 +1,4 @@
+var parseId = require('./id');
 var express = require('express');
 var store = require('../lib/store');
 var inventory = require('../lib/inventory');
@@ -6,7 +7,16 @@ var coupons = require('../lib/coupons');
 var orders = require('../lib/orders');
 var ledger = require('../lib/ledger');
 
+var resolveCart = require('./cart').resolveCart;
+var dates = require('../lib/dates');
 var router = express.Router();
+
+router.param('id', function (req, res, next, value) {
+  var id = parseId(value);
+  if (!id) return res.status(400).json({ error: 'Invalid ID' });
+  req.params.id = id;
+  next();
+});
 
 router.get('/orders', function (req, res) {
   var db = store.read();
@@ -16,6 +26,11 @@ router.get('/orders', function (req, res) {
     from: req.query.from || '',
     to: req.query.to || ''
   };
+  var from = dates.normalizeDateKey(filters.from);
+  var to = dates.normalizeDateKey(filters.to);
+  if ((filters.from && !from) || (filters.to && !to) || (from && to && from > to)) {
+    return res.status(400).json({ error: 'Enter a valid date range with the start on or before the end' });
+  }
   res.json(orders.list(db, filters));
 });
 
@@ -29,29 +44,30 @@ router.get('/orders/:id', function (req, res) {
 router.post('/orders', function (req, res) {
   var db = store.read();
   var body = req.body || {};
-  var items = [];
-
-  if (!body.items || !body.items.length) {
+  var cart = resolveCart(db.products, body.items, body.coupon);
+  if (cart.error) return res.status(400).json({ error: cart.error });
+  var items = cart.items;
+  if (!items.length) {
     return res.status(400).json({ error: 'Pick at least one item to place an order' });
   }
-
-  for (var i = 0; i < body.items.length; i++) {
-    var p = inventory.find(db.products, body.items[i].id);
-    if (!p) {
-      return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
+  if (!['completed', 'pending'].includes(body.status ?? 'completed')) {
+    return res.status(400).json({ error: 'New orders must be completed or pending' });
+  }
+  if (typeof (body.customer ?? '') !== 'string' || typeof (body.paymentMode ?? '') !== 'string') {
+    return res.status(400).json({ error: 'Invalid customer or payment mode' });
+  }
+  var paymentMode = (body.paymentMode || 'cash').trim().toLowerCase();
+  if (!['cash', 'upi', 'khata'].includes(paymentMode)) {
+    return res.status(400).json({ error: 'Choose cash, UPI or Khata' });
+  }
+  var customerId = body.customerId;
+  if (customerId == null || customerId === '') {
+    customerId = null;
+  } else {
+    customerId = parseId(customerId);
+    if (!customerId) {
+      return res.status(400).json({ error: 'Invalid customer ID' });
     }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
-
-    // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
-    items.push({
-      id: p.id,
-      sku: p.sku,
-      name: p.name,
-      hsn: p.hsn,
-      price: p.price,
-      qty: q
-    });
   }
 
   var stock = inventory.check(db.products, items);
@@ -69,15 +85,12 @@ router.post('/orders', function (req, res) {
   }
 
   var totals = pricing.computeTotals(items, rawCoupon);
-  var paymentMode = (body.paymentMode || 'cash').toLowerCase();
   var customerName = (body.customer || '').trim() || 'Walk-in';
-  var customerId = body.customerId ? Number(body.customerId) : null;
 
   if (customerId) {
     var custObj = ledger.findCustomer(db, customerId);
-    if (custObj) {
-      customerName = custObj.name;
-    }
+    if (!custObj) return res.status(409).json({ error: 'Customer account not found' });
+    customerName = custObj.name;
   }
 
   if (paymentMode === 'khata') {
