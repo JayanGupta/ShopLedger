@@ -24,10 +24,20 @@ export function loadOrders(continuing) {
   let back = document.getElementById('previous-orders');
   let forward = document.getElementById('next-orders');
   back.disabled = forward.disabled = true;
-  get('/api/orders' + qs + '&limit=25&cursor=' + pages[pages.length - 1], function (page) {
+  const retry = document.getElementById('retry-orders');
+  retry.hidden = true;
+  retry.onclick = () => loadOrders(true);
+  get('/api/orders' + qs + '&limit=25&cursor=' + pages[pages.length - 1], function (page, code) {
     if (version !== requestNumber) return;
-    if (!page || !page.items) {
-      document.getElementById('order-page').textContent = 'Check your dates and retry';
+    if (!Array.isArray(page?.items)) {
+      const message = code === 400 ? 'Check the date range and apply the filters again.'
+        : code === 0 ? 'Connection lost or timed out. Check your network.'
+        : code === 403 ? 'You do not have access to the order register.'
+        : code >= 500 ? 'The server could not load orders. Try again shortly.'
+        : 'Could not load orders. Please retry.';
+      document.getElementById('order-page').textContent = message;
+      retry.hidden = code === 400 || code === 403;
+      back.disabled = pages.length === 1;
       document.querySelector('#orders tbody').replaceChildren();
       return;
     }

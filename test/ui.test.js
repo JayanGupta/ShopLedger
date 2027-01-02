@@ -69,6 +69,28 @@ test('late preview cannot replace a cleared cart and double clicks send one sale
   assert.equal(button.disabled, false);
 });
 
+test('register distinguishes filters, network and server failures and retries the filtered page',t=>{
+  const {element,requests} = loadUI(t);
+  element('orders-search').value = 'sample & test';
+  loadOrders();
+  requests.at(-1).respond(400,{});
+  assert.match(element('order-page').textContent,/date range/);
+  assert.equal(element('retry-orders').hidden,true);
+  loadOrders();
+  const url = requests.at(-1).url;
+  requests.at(-1).onerror();
+  assert.match(element('order-page').textContent,/network/);
+  assert.equal(element('retry-orders').hidden,false);
+  element('retry-orders').onclick();
+  assert.equal(requests.at(-1).url,url);
+  requests.at(-1).respond(503,{});
+  assert.match(element('order-page').textContent,/server/);
+  element('retry-orders').onclick();
+  requests.at(-1).respond(200,{items:[],next:null});
+  assert.equal(element('retry-orders').hidden,true);
+  assert.equal(element('orders-search').value,'sample & test');
+});
+
 test('order and settlement text renders as literal text', t => {
   const { element, requests } = loadUI(t);
   loadOrders();
