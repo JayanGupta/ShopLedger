@@ -1,5 +1,6 @@
 var express = require('express');
 var store = require('../lib/store');
+var config = require('../config');
 var inventory = require('../lib/inventory');
 var tax = require('../lib/tax');
 var coupons = require('../lib/coupons');
@@ -9,6 +10,10 @@ var router = express.Router();
 router.get('/products', function (req, res) {
   var db = store.read();
   var category = req.query.category;
+  if ((category != null && typeof category !== 'string') ||
+      (req.query.search != null && typeof req.query.search !== 'string')) {
+    return res.status(400).json({ error: 'Invalid product filter' });
+  }
   var search = (req.query.search || '').toLowerCase().trim();
 
   var list = (db.products || []).map(function (p) {
@@ -18,13 +23,13 @@ router.get('/products', function (req, res) {
       name: p.name,
       category: p.category || 'General',
       unit: p.unit || 'unit',
-      hsn: p.hsn || '',
+      hsn: String(p.hsn || ''),
       gstPercent: tax.getSlabPercent(p),
       price: p.price,
       stock: p.stock,
       reserved: p.reserved || 0,
       sellable: inventory.getSellableStock(p),
-      reorderLevel: p.reorderLevel || 10
+      reorderLevel: p.reorderLevel == null ? config.inventory.defaultReorderLevel : p.reorderLevel
     };
   });
 
