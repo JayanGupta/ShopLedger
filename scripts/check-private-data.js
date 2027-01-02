@@ -2,7 +2,8 @@
 const {execFileSync} = require('node:child_process');
 
 function checkFile(file, content) {
-  if (/^(?:runtime|backups?)\/|^data\/(?!demo\.json$)|(?:^|\/)(?:\.env[^/]*|shop\.json|db\.json)$|\.(?:sqlite3?(?:[-.].*)?|db|bak|jsonl|pfx|p12|key)$/i.test(file))
+  if (/(?:^|\/)(?:backups?\/|legacy-[^/]*\.json$)/i.test(file)) return 'private data path';
+  if (/^runtime\/|^data\/(?!demo\.json$)|(?:^|\/)(?:\.env[^/]*|shop\.json|db\.json)$|\.(?:sqlite3?(?:[-.].*)?|db|bak|jsonl|pfx|p12|key)$/i.test(file))
     return 'private data path';
   if (/-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/.test(content)) return 'private key material';
   if (!/^(?:test|browser)\//.test(file) &&

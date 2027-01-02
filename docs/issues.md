@@ -12,6 +12,7 @@ Baseline d7751fe • six tests passed directly with Node 22.22.0. The four recen
 | SL-31 | Remove payloads and raw identifiers from browser retry storage. Test migration of older pending keys, retry and session cleanup. | Implemented |
 | SL-32 | Require production operation keys for financial commands. Verify rejection, replay, conflict and preview compatibility. | Implemented |
 | SL-33 | Ignore private runtime artifacts and check indexed files in the test suite. Prior revisions contain customer contact fields and an export credential. | Owner action required |
+| SL-33A | Git and the index checker exclude `backup/` and `backups/` at any depth and `legacy-*.json` even after relocation. Regression tests cover custom shop directories and unrelated filenames. Keep production data outside the checkout. | Implemented |
 
 SL-33 remains a release blocker. The owner must establish whether historic records are synthetic, rotate any reused credentials, assess who received copies and coordinate history cleanup across upstream and forks where appropriate. The index check covers selected paths, demo records and credential patterns. It cannot remove prior disclosures or guarantee secret detection.
 

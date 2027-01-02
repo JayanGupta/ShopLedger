@@ -13,7 +13,9 @@ data/*.tmp.json
 
 /data/*
 !/data/demo.json
-/backups/
+backup/
+backups/
+legacy-*.json
 shop.json
 db.json
 *.db
