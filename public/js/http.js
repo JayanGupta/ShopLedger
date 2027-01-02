@@ -77,13 +77,18 @@ export async function post(url, data, cb) {
       const [scope, fingerprint] = await Promise.all([retryKey(url), digest(body)]);
       if (started !== generation) return cb(0,{error:unknown});
       key = scope;
-      const previous = JSON.parse(sessionStorage.getItem(key) || 'null');
+      const original = sessionStorage.getItem(key);
+      const previous = JSON.parse(original || 'null');
+      if (previous?.saved)
+        return cb(0,{error:'Acknowledge the saved receipt before starting another transaction.'});
       if (previous && previous.fingerprint !== fingerprint &&
           !window.confirm('A previous save is unconfirmed. Have you checked saved records and want to start a new operation?'))
         return cb(0,{error:unknown});
       const token = previous?.fingerprint === fingerprint ? previous.token : window.crypto.randomUUID();
       const owner = await digest(JSON.stringify([operatorName,token]));
       if (started !== generation) return cb(0,{error:unknown});
+      if (sessionStorage.getItem(key) !== original)
+        return cb(0,{error:unknown});
       sessionStorage.setItem(key, JSON.stringify({fingerprint,token,owner}));
       x.setRequestHeader('Idempotency-Key', token);
     } catch {
@@ -115,13 +120,23 @@ export async function recoverReceipts(show) {
     for (let i=0;i<sessionStorage.length;i++) {
       const key = sessionStorage.key(i);
       if (!key.startsWith('sl-retry:')) continue;
-      const {token,owner} = JSON.parse(sessionStorage.getItem(key));
+      const raw = sessionStorage.getItem(key);
+      const {token,owner,fingerprint} = JSON.parse(raw);
       if (!token || owner !== await digest(JSON.stringify([operatorName,token]))) continue;
       get('/api/operation-receipt', data => {
         if (started !== generation) return;
         if (!data?.saved) return show('Unconfirmed save. Check records before retrying unchanged.');
         const record = data.settlementId ? 'Settlement #'+data.settlementId : 'Order #'+data.orderId;
-        show(record+' was saved. Check the register before starting a new transaction.');
+        const saved = JSON.stringify({fingerprint,token,owner,saved:true});
+        try {
+          if (sessionStorage.getItem(key) !== raw) return;
+          sessionStorage.setItem(key,saved);
+        } catch { return show('Check saved records. Browser storage unavailable.'); }
+        show(record+' was saved. Check the register before starting a new transaction.',()=>{
+          if (started !== generation || sessionStorage.getItem(key) !== saved) return false;
+          sessionStorage.removeItem(key);
+          return true;
+        });
       },token);
     }
   } catch { show('Check saved records before retrying. Recovery unavailable.'); }

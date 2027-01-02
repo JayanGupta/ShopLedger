@@ -1,5 +1,7 @@
 # ShopLedger engineering backlog
 
+- **SL-41 · Implemented** Retire recovered payment and sale keys only after acknowledgement. Preserve uncertain retries and protect newer attempts from stale acknowledgements.
+
 ## SL-34 through SL-40 · verification
 
 The register now stacks dispatch controls on desktop and wraps them in compact layouts. Chrome exercised completion after checking nine widths, including 1280px where CI caught overflow. Desktop, tablet and mobile with simulated OIDC passed locally.

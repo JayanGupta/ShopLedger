@@ -6,7 +6,8 @@ export function startSession(ready) {
   get('/api/me', async function (user) {
     if (!user) return;
     await setOperator(user);
-    await recoverReceipts(message => {
+    await recoverReceipts((message,acknowledge) => {
+      if (acknowledge && window.confirm(message+' Acknowledge this receipt?') && acknowledge()) return;
       const notice = document.createElement('p');
       notice.textContent = message;
       document.getElementById('recovery').append(notice);
