@@ -1,8 +1,7 @@
 module.exports = {
   port: process.env.PORT || 3000,
 
-  // used by /api/admin/export and /api/admin/reset
-  adminKey: 'shopledger-admin-2021',
+  adminKey: process.env.SHOPLEDGER_ADMIN_KEY,
 
   shop: {
     name: 'Corner Shop Kirana & Wholesale',
@@ -46,7 +45,7 @@ module.exports = {
       minOrder: 500,
       maxDiscount: 150,
       active: true,
-      description: '10% off on orders above ₹500 (max ₹150)'
+      description: '10% off on orders of at least ₹500 (max ₹150)'
     },
     FLAT50: {
       type: 'flat',
@@ -54,7 +53,7 @@ module.exports = {
       minOrder: 300,
       maxDiscount: 50,
       active: true,
-      description: 'Flat ₹50 off on orders above ₹300'
+      description: 'Flat ₹50 off on orders of at least ₹300'
     },
     WELCOME: {
       type: 'percent',
@@ -70,7 +69,7 @@ module.exports = {
       minOrder: 2000,
       maxDiscount: 400,
       active: true,
-      description: '15% off bulk orders above ₹2,000 (max ₹400)'
+      description: '15% off bulk orders of at least ₹2,000 (max ₹400)'
     },
     DIWALI20: {
       type: 'percent',
