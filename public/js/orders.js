@@ -58,8 +58,8 @@ function orderRow(o) {
   items.style.cssText = 'max-width:260px;font-size:12px;color:#475569';
   const discount = right(o.discount ? '-' + fmtMoney(o.discount) : '₹0.00');
   discount.style.color = '#15803d';
-  const actions = right(invoice(o.id, 'Invoice'));
-  actions.style.whiteSpace = 'nowrap';
+  const controls = element('div','order-controls',invoice(o.id, 'Invoice'));
+  const actions = right(controls);
   if (canCancel && status !== 'cancelled') {
     const cancel = element('button', 'btn btn-danger-outline', 'Cancel');
     cancel.type = 'button';
@@ -68,9 +68,9 @@ function orderRow(o) {
       const complete = element('button','btn btn-primary','Complete');
       complete.type = 'button';
       complete.dataset.completeId = o.id;
-      actions.append(' ',complete);
+      controls.append(complete);
     }
-    actions.append(' ', cancel);
+    controls.append(cancel);
   }
   return row(cell(strong('#' + o.id)), cell(o.date), cell(strong(o.customer || 'Walk-in')), items,
     cell(span('sku-code', (o.paymentMode || 'cash').toUpperCase())),

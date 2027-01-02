@@ -1,5 +1,11 @@
 # ShopLedger engineering backlog
 
+## SL-34 through SL-40 · verification
+
+The register now stacks dispatch controls on desktop and wraps them in compact layouts. Chrome exercised completion after checking nine widths, including 1280px where CI caught overflow. Desktop, tablet and mobile with simulated OIDC passed locally.
+
+A single in-memory SQLite run with synthetic one-line orders took 143 ms at 10,000 orders, 862 ms at 50,000 and 1,213 ms at 100,000 for an uncached dashboard read. All three reported zero discrepancies. Results depend on hardware and load. Reconciliation still scans the selected period. Large stores should measure write-to-dashboard refresh latency before deployment.
+
 - **SL-40 · Implemented** Distinguish register filter, connectivity, permission and server failures. Retry retains the selected page and filters.
 
 - **SL-39 · Implemented** Recover pending receipts after session expiry in the same tab. Scope lookup to the authenticated operator and retain opaque retry keys until confirmation, sign-out or revocation.

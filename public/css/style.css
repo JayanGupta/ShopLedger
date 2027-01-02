@@ -119,7 +119,11 @@ tr:hover {background:#f9fcfb}
 .qty-btn {border-radius:8px; color:var(--accent); height:36px; width:34px; font-size:19px; background:#eff9f5}
 .qty-stepper input {width:42px; height:36px; padding:0; font-weight:650; text-align:center; border:0; appearance:textfield; -moz-appearance:textfield}
 .qty-stepper input::-webkit-inner-spin-button,.qty-stepper input::-webkit-outer-spin-button {-webkit-appearance:none}
-#orders td:last-child {white-space:nowrap}
+.order-controls {display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:6px}
+.order-controls > * {white-space:nowrap}
+@media (min-width:1101px) {
+  .order-controls {flex-direction:column; align-items:flex-end}
+}
 @container (max-width: 740px) {
   .search-box {max-width:none; flex-basis:100%}
   .cat-pill {padding:7px 10px}

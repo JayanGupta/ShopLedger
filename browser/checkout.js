@@ -150,6 +150,11 @@ async function run() {
     await page.locator('#recon-table tbody tr').first().waitFor();
     await page.locator('#inventory-audit-table tbody tr').first().waitFor();
     await require('./responsive').workspace(page);
+    await page.click('#tab-orders');
+    await page.click('#orders [data-complete-id]');
+    await page.locator('#orders-action-msg').filter({hasText:'completed.'}).waitFor();
+    await page.locator('#orders .status-pill.pending').waitFor({state:'detached'});
+    assert.equal(require('../lib/store').read().orders.some(o=>o.status==='pending'),false);
     if (authenticated) {
       await page.click('#logout');
       await page.waitForURL('**/auth/signed-out');
