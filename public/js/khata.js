@@ -1,4 +1,4 @@
-import { abandonRetry, get, post } from './http.js';
+import { abandonRetry, get, post, recoverPayments } from './http.js';
 import { element, span, strong, cell, right, row, fmtMoney, renderRows } from './dom.js';
 import { renderCustomers } from './customers.js';
 
@@ -7,6 +7,7 @@ export function loadCustomersDropdown() {
   const version = ++latest;
   get('/api/customers', data => {
     if (version !== latest || !data?.customers) return;
+    recoverPayments(data.customers);
     renderCustomers(data.customers);
     renderKhataTable(data.customers, data.settlements || []);
   });

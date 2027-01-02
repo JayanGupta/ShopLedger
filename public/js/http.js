@@ -31,6 +31,7 @@ export function get(url, cb, receiptToken) {
 
 let generation = 0;
 const checking = new Set();
+let notifyRecovery = () => {};
 async function digest(value) {
   const bytes = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2,'0')).join('');
@@ -82,6 +83,11 @@ export async function post(url, data, cb) {
       if (checking.has(key)) return cb(0,{error:'Checking your previous receipt. Please wait.'});
       const original = sessionStorage.getItem(key);
       const previous = JSON.parse(original || 'null');
+      if (previous && !previous.owner) {
+        // The scope already matches this operator and URL. Verify before any replay.
+        await recoverReceipts(notifyRecovery,[url],true);
+        return cb(0,{error:'Checking an earlier transaction. Verify its receipt before retrying.'});
+      }
       if (previous?.saved)
         return cb(0,{error:'Acknowledge the saved receipt before starting another transaction.'});
       if (previous && previous.fingerprint !== fingerprint &&
@@ -117,15 +123,27 @@ export async function post(url, data, cb) {
 }
 
 // Resolve only keys tagged for this operator. Never store a customer, route or request body.
-export async function recoverReceipts(show) {
+export async function recoverReceipts(show,urls=['/api/orders'],legacyOnly=false) {
   const started = generation;
+  if (!legacyOnly) notifyRecovery = show;
+  let scopes;
   try {
     for (let i=0;i<sessionStorage.length;i++) {
       const key = sessionStorage.key(i);
       if (!key.startsWith('sl-retry:')) continue;
-      const raw = sessionStorage.getItem(key);
-      const {token,owner,fingerprint} = JSON.parse(raw);
-      if (!token || owner !== await digest(JSON.stringify([operatorName,token]))) continue;
+      let raw = sessionStorage.getItem(key);
+      const entry = JSON.parse(raw);
+      if (!entry?.token || !entry.fingerprint || (legacyOnly && entry.owner)) continue;
+      const {token,fingerprint} = entry;
+      const owner = await digest(JSON.stringify([operatorName,token]));
+      if (!entry.owner) {
+        // Older fingerprints already include the operator and route in the storage key.
+        scopes ??= new Set(await Promise.all(urls.map(retryKey)));
+        if (!scopes.has(key) || started !== generation || sessionStorage.getItem(key) !== raw) continue;
+        raw = JSON.stringify({...entry,owner});
+        sessionStorage.setItem(key,raw);
+      } else if (entry.owner !== owner) continue;
+      if (started !== generation || checking.has(key)) continue;
       checking.add(key);
       get('/api/operation-receipt', data => {
         checking.delete(key);
@@ -149,7 +167,13 @@ export async function recoverReceipts(show) {
   } catch { show('Check saved records before retrying. Recovery unavailable.'); }
 }
 
+export function recoverPayments(customers) {
+  return recoverReceipts(notifyRecovery,customers.map(c=>'/api/customers/'+c.id+'/settle'),true);
+}
+
 export async function setOperator(user) {
+  generation++;
+  checking.clear();
   sessionToken = user.csrfToken || '';
   operatorName = user.name;
   // Upgrade pending requests from older tabs without retaining their raw payload.
@@ -166,8 +190,11 @@ export async function setOperator(user) {
         const {body,token} = JSON.parse(sessionStorage.getItem(key));
         const scope = await retryKey(key.slice(prefix.length));
         const fingerprint = await digest(body);
-        if (!sessionStorage.getItem(scope)) sessionStorage.setItem(scope, JSON.stringify({fingerprint,token}));
+        const owner = await digest(JSON.stringify([operatorName,token]));
+        if (!sessionStorage.getItem(scope)) sessionStorage.setItem(scope, JSON.stringify({fingerprint,token,owner}));
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
       } finally { sessionStorage.removeItem(key); }
     }
-  } catch { clearRetries(); }
+  } catch { /* Keep other pending operations intact if storage is unavailable. */ }
 }

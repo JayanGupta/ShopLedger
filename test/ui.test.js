@@ -119,6 +119,41 @@ test('order and settlement text renders as literal text', t => {
   assert.match(element('settlements-list').textContent, /<note>/);
 });
 
+test('raw and ownerless retries recover only under matching operator and route',async t=>{
+  const {storage,requests} = loadUI(t);
+  const {setOperator,recoverReceipts,recoverPayments,post} = require('../public/js/http.js');
+  const user = {name:'staff',csrfToken:'test'};
+  const url = '/api/customers/23/settle';
+  for (const path of ['/api/orders',url])
+    storage.set('retry:staff:'+path,JSON.stringify({body:'{}',token:path===url?'payment':'sale'}));
+  await setOperator(user);
+  const acks = [];
+  const show = (text,ack)=>acks.push(ack);
+  await recoverReceipts(show);
+  assert.deepEqual(requests.slice(-2).map(r=>r['Idempotency-Key']),['sale','payment']);
+  for (const r of requests.slice(-2)) r.respond(200,{saved:false});
+  for (const [key,value] of storage) {
+    const {token,fingerprint} = JSON.parse(value);
+    storage.set(key,JSON.stringify({token,fingerprint}));
+  }
+  const count = requests.length;
+  await setOperator({name:'other',csrfToken:'test'});
+  await recoverReceipts(assert.fail);
+  await recoverPayments([{id:23}]);
+  assert.equal(requests.length,count);
+  await setOperator(user);
+  await recoverReceipts(show);
+  await recoverPayments([{id:23}]);
+  assert.equal(requests.length,count+2);
+  requests.at(-2).respond(200,{saved:true,orderId:1});
+  requests.at(-1).respond(200,{saved:true,settlementId:2});
+  assert.doesNotMatch(JSON.stringify([...storage]),/staff|customers|settle|orders/);
+  for (const ack of acks.slice(-2)) assert.equal(ack(),true);
+  assert.equal(storage.size,0);
+  await post(url,{},()=>{});
+  assert.notEqual(requests.at(-1)['Idempotency-Key'],'payment');
+});
+
 test('ambiguous payment responses retain the key until confirmation', async t => {
   const {requests} = loadUI(t);
   const {post} = require('../public/js/http.js');
