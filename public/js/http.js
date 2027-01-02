@@ -4,14 +4,16 @@ let operatorName = '';
 function sessionExpired(x) {
   if (!x.getResponseHeader || x.getResponseHeader('X-ShopLedger-Auth') !== 'oidc') return false;
   if (x.status !== 401 && x.getResponseHeader('X-ShopLedger-Revoked') !== '1') return false;
-  clearRetries();
+  if (x.getResponseHeader('X-ShopLedger-Revoked') === '1') clearRetries();
+  else generation++; // Keep opaque keys through ordinary expiry for same-tab recovery.
   window.location.replace('/auth/signed-out');
   return true;
 }
 
-export function get(url, cb) {
+export function get(url, cb, receiptToken) {
   let x = new XMLHttpRequest();
   x.open('GET', url);
+  if (receiptToken) x.setRequestHeader('Idempotency-Key',receiptToken);
   x.onload = function () {
     if (sessionExpired(x)) return;
     let data = null;
@@ -80,7 +82,9 @@ export async function post(url, data, cb) {
           !window.confirm('A previous save is unconfirmed. Have you checked saved records and want to start a new operation?'))
         return cb(0,{error:unknown});
       const token = previous?.fingerprint === fingerprint ? previous.token : window.crypto.randomUUID();
-      sessionStorage.setItem(key, JSON.stringify({fingerprint,token}));
+      const owner = await digest(JSON.stringify([operatorName,token]));
+      if (started !== generation) return cb(0,{error:unknown});
+      sessionStorage.setItem(key, JSON.stringify({fingerprint,token,owner}));
       x.setRequestHeader('Idempotency-Key', token);
     } catch {
       return cb(0, {error:'Cannot store retry information. Check browser storage before saving.'});
@@ -102,6 +106,25 @@ export async function post(url, data, cb) {
   x.timeout = 30000;
   x.onerror = x.ontimeout = () => cb(0, {error:command ? unknown : 'Connection lost. Retry.'});
   x.send(body);
+}
+
+// Resolve only keys tagged for this operator. Never store a customer, route or request body.
+export async function recoverReceipts(show) {
+  const started = generation;
+  try {
+    for (let i=0;i<sessionStorage.length;i++) {
+      const key = sessionStorage.key(i);
+      if (!key.startsWith('sl-retry:')) continue;
+      const {token,owner} = JSON.parse(sessionStorage.getItem(key));
+      if (!token || owner !== await digest(JSON.stringify([operatorName,token]))) continue;
+      get('/api/operation-receipt', data => {
+        if (started !== generation) return;
+        if (!data?.saved) return show('Unconfirmed save. Check records before retrying unchanged.');
+        const record = data.settlementId ? 'Settlement #'+data.settlementId : 'Order #'+data.orderId;
+        show(record+' was saved. Check the register before starting a new transaction.');
+      },token);
+    }
+  } catch { show('Check saved records before retrying. Recovery unavailable.'); }
 }
 
 export async function setOperator(user) {

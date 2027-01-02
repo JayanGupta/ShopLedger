@@ -1,4 +1,4 @@
-import { get, post, setOperator, clearRetries } from './http.js';
+import { get, post, setOperator, clearRetries, recoverReceipts } from './http.js';
 
 export let canCancel = false;
 
@@ -6,6 +6,11 @@ export function startSession(ready) {
   get('/api/me', async function (user) {
     if (!user) return;
     await setOperator(user);
+    await recoverReceipts(message => {
+      const notice = document.createElement('p');
+      notice.textContent = message;
+      document.getElementById('recovery').append(notice);
+    });
     canCancel = user.role === 'manager';
     let label = document.getElementById('operator');
     label.textContent = (user.csrfToken ? user.name : 'Local') + ' · ' + user.role;

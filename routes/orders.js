@@ -5,6 +5,9 @@ const { command } = require('./http');
 const service = require('../services/orders');
 const dateKey = require('../lib/dates').toComparableDateKey;
 
+router.get('/operation-receipt', (req,res) => require('./http').json(res, () =>
+  require('../services/operation').receipt(require('../lib/access').current(),req.get('Idempotency-Key'))));
+
 router.get('/orders', function (req, res) {
   const { status, search, from, to, cursor, limit = '25' } = req.query;
   if ([status, search, from, to, cursor, limit].some(v => v != null && typeof v !== 'string') ||

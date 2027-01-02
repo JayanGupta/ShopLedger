@@ -26,6 +26,13 @@ exports.execute = function ({ identity, requestId, token, path, body, success },
   });
 };
 
+exports.receipt = function(identity,token) {
+  if (!token || !/^[a-zA-Z0-9_-]{1,128}$/.test(token))
+    throw new ServiceError('invalid','Invalid operation key');
+  const row = operations.receipt(identity.name,token);
+  return row ? {saved:true,orderId:row.order_id,settlementId:row.settlement_id} : {saved:false};
+};
+
 exports.persist = function (tx, data, action, details) {
   data.auditLog.unshift({ actor: tx.identity.name, ts: new Date().toISOString(), action, details });
   shop.write(data, tx);

@@ -18,6 +18,12 @@ exports.transaction = function (identity, requestId, work) {
   }
 };
 
+exports.receipt = function(subject,token) {
+  return open().prepare(`SELECT order_id,settlement_id FROM operations
+    JOIN users ON users.id=operations.actor_id
+    WHERE users.subject=? AND users.active=1 AND operation_id=?`).get(subject,token);
+};
+
 exports.find = function ({db, actorId}, token) {
   return db.prepare('SELECT request_digest, response_status, response FROM operations WHERE actor_id=? AND operation_id=?')
     .get(actorId, token);

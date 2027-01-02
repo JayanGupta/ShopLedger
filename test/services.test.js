@@ -47,6 +47,9 @@ test('failed audit rolls back inventory, invoice, ledger, IDs and operation key 
   assert.deepEqual(orders.placeOrder(sale),result);
   const payment = command('/api/customers/1/settle', {amount:'10.25'}, 'payment');
   assert.equal(customers.recordSettlement(1,payment).value.customer.balance,199.75);
+  const {receipt} = require('../services/operation');
+  assert.deepEqual(receipt(payment.identity,'payment'),{saved:true,settlementId:501,orderId:null});
+  assert.deepEqual(receipt({name:'different'},'payment'),{saved:false});
   const cancel = command('/api/orders/1001/cancel', {}, 'cancel', 200);
   assert.equal(orders.cancelOrder(1001,cancel).value.status,'cancelled');
   assert.equal(shop.read().products[0].stock,20);

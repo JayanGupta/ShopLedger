@@ -100,7 +100,7 @@ test('ambiguous payment responses retain the key until confirmation', async t =>
   assert.notEqual((await pay())['Idempotency-Key'],key);
 });
 
-test('retry storage omits body, customer, URL and operator and clears on session expiry',async t=>{
+test('opaque retries survive expiry for the same operator and clear on revocation',async t=>{
   const {storage,requests} = loadUI(t);
   const {setOperator,post} = require('../public/js/http.js');
   const data = {amount:'14.50',note:'Private receipt'};
@@ -114,6 +114,26 @@ test('retry storage omits body, customer, URL and operator and clears on session
   assert.doesNotMatch(JSON.stringify([...storage]),/staff|customers|14\.50|Private|receipt|csrf/);
   request.getResponseHeader = key=>key==='X-ShopLedger-Auth'?'oidc':null;
   window.location = {replace:()=>{}};
-  request.respond(401,{});
+  request.ontimeout();
+  const {get,recoverReceipts} = require('../public/js/http.js');
+  get('/api/me',()=>{});
+  const expired = requests.at(-1);
+  expired.getResponseHeader = request.getResponseHeader;
+  expired.respond(401,{});
+  await setOperator({name:'other',csrfToken:'other'});
+  await recoverReceipts(assert.fail);
+  assert.equal(requests.at(-1),expired);
+  await setOperator({name:'staff',csrfToken:'fresh'});
+  let notice;
+  await recoverReceipts(text=>{notice=text;});
+  assert.equal(requests.at(-1).url,'/api/operation-receipt');
+  requests.at(-1).respond(200,{saved:true,settlementId:501});
+  assert.match(notice,/Settlement #501/);
+  await post(url,data,()=>{});
+  const retry = requests.at(-1);
+  assert.equal(retry['Idempotency-Key'],'original');
+  assert.equal(retry['X-CSRF-Token'],'fresh');
+  retry.getResponseHeader = key=>key==='X-ShopLedger-Auth'?'oidc':'1';
+  retry.respond(403,{});
   assert.deepEqual([...storage],[['unrelated','keep']]);
 });

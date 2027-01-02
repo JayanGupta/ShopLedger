@@ -1,5 +1,7 @@
 # ShopLedger engineering backlog
 
+- **SL-39 · Implemented** Recover pending receipts after session expiry in the same tab. Scope lookup to the authenticated operator and retain opaque retry keys until confirmation, sign-out or revocation.
+
 - **SL-38 · Implemented** Page GST details with inclusive date ranges and independent period totals. Use April to March or monthly dates. Unfiltered legacy API calls still return the full report.
 
 - **SL-37 · Implemented** Aggregate dashboard financials in SQLite and fetch only twelve audit events. Verify reconciliation parity and synthetic order totals.
