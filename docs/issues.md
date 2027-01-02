@@ -1,5 +1,7 @@
 # ShopLedger engineering backlog
 
+- **SL-47 · Implemented** Benchmark checkout with concurrent reports using `node scripts/benchmark-reports.js 10000` on a disposable database. A local run measured service checkout p95 of 6.66 ms alone and 8.48 ms with four report jobs and an open stream (50 sales per phase). Verified snapshot consistency, worker capacity, replay, stock and final totals. Hardware dependent, excludes network and rendering.
+
 - **SL-46 · Implemented** Retry receipt verification without reloading. Preserve confirmed state across network failures and require acknowledgement before a new transaction.
 
 - **SL-45 · Implemented** Recover legacy sale and settlement keys with operator ownership. Upgrade older opaque entries only when their operator and route match, before replay.
