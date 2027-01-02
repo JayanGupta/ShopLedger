@@ -2,18 +2,19 @@ import { get, post, setOperator, clearRetries, recoverReceipts } from './http.js
 
 export let canCancel = false;
 
-export function showRecovery(message,acknowledge) {
+export function showRecovery(message,acknowledge,retry) {
   const notice = document.createElement('p');
   const action = document.createElement('button');
   action.type = 'button';
   action.className = 'btn btn-secondary btn-sm';
-  action.textContent = acknowledge ? 'Acknowledge saved receipt' : 'Dismiss notice';
+  action.textContent = retry ? 'Retry verification' : acknowledge ? 'Acknowledge saved receipt' : 'Dismiss notice';
   action.onclick = () => {
     try {
+      if (retry && !retry()) return;
       if (acknowledge) acknowledge();
       notice.remove();
     } catch {
-      action.textContent = 'Storage unavailable. Retry acknowledgement';
+      action.textContent = 'Storage unavailable. Retry';
     }
   };
   notice.append(message,' ',action);

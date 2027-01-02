@@ -110,6 +110,43 @@ test('recovery notices acknowledge only confirmed records and can be dismissed s
   assert.equal(removed.length,2);
 });
 
+test('failed rechecks preserve confirmed receipts until verification and acknowledgement',async t=>{
+  const {element,requests,storage} = loadUI(t);
+  const {setOperator,post,recoverReceipts,abandonRetry} = require('../public/js/http.js');
+  const {showRecovery} = require('../public/js/session.js');
+  const user = {name:'staff',csrfToken:'test'};
+  const url = '/api/orders';
+  await setOperator(user);
+  await post(url,{},()=>{});
+  const key = requests.at(-1)['Idempotency-Key'];
+  requests.at(-1).ontimeout();
+  await recoverReceipts(()=>{});
+  requests.at(-1).respond(200,{saved:true,orderId:12});
+  await setOperator(user);
+  await recoverReceipts(showRecovery);
+  requests.at(-1).onerror();
+  for (const response of [{saved:false},null,{saved:true,orderId:12}]) {
+    const notice = element('recovery').children.at(-1);
+    notice.remove = ()=>{};
+    assert.match(notice.textContent,/Previously saved.*Retry verification/);
+    assert.equal(await abandonRetry(url),false);
+    const count = requests.length;
+    await post(url,{},code=>assert.equal(code,0));
+    assert.equal(requests.length,count);
+    notice.children.at(-1).onclick();
+    assert.equal(requests.at(-1)['Idempotency-Key'],key);
+    requests.at(-1).respond(response ? 200 : 503,response);
+  }
+  const saved = element('recovery').children.at(-1);
+  saved.remove = ()=>{};
+  assert.match(saved.textContent,/Order #12.*Acknowledge/);
+  assert.equal(await abandonRetry(url),false);
+  saved.children.at(-1).onclick();
+  assert.equal(storage.size,0);
+  await post(url,{},()=>{});
+  assert.notEqual(requests.at(-1)['Idempotency-Key'],key);
+});
+
 test('order and settlement text renders as literal text', t => {
   const { element, requests } = loadUI(t);
   loadOrders();

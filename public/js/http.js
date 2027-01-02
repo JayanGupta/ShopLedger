@@ -43,6 +43,7 @@ async function retryKey(url) {
 
 export function clearRetries() {
   generation++;
+  checking.clear();
   try {
     for (let i = sessionStorage.length - 1; i >= 0; i--) {
       const key = sessionStorage.key(i);
@@ -55,7 +56,7 @@ const unknown = 'Save outcome unknown. Check saved records before retrying uncha
 export async function abandonRetry(url) {
   try {
     const key = await retryKey(url);
-    if (checking.has(key)) return false;
+    if (checking.has(key) || JSON.parse(sessionStorage.getItem(key) || 'null')?.saved) return false;
     if (sessionStorage.getItem(key)) {
       if (!window.confirm('A previous save is unconfirmed. Have you checked saved records and want to start a new operation?')) return false;
       sessionStorage.removeItem(key);
@@ -80,7 +81,7 @@ export async function post(url, data, cb) {
       const [scope, fingerprint] = await Promise.all([retryKey(url), digest(body)]);
       if (started !== generation) return cb(0,{error:unknown});
       key = scope;
-      if (checking.has(key)) return cb(0,{error:'Checking your previous receipt. Please wait.'});
+      if (checking.has(key)) return cb(0,{error:'Verify your previous receipt before submitting again.'});
       const original = sessionStorage.getItem(key);
       const previous = JSON.parse(original || 'null');
       if (previous && !previous.owner) {
@@ -145,24 +146,40 @@ export async function recoverReceipts(show,urls=['/api/orders'],legacyOnly=false
       } else if (entry.owner !== owner) continue;
       if (started !== generation || checking.has(key)) continue;
       checking.add(key);
-      get('/api/operation-receipt', data => {
-        checking.delete(key);
+      let pending = false;
+      function verify() {
+        if (pending || started !== generation || sessionStorage.getItem(key) !== raw) return false;
+        pending = true;
+        get('/api/operation-receipt', result,token);
+        return true;
+      }
+      function result(data) {
         if (started !== generation) return;
-        if (!data?.saved) return show('Unconfirmed save. Check records before retrying unchanged. Reload to check again.');
-        const record = data.settlementId ? 'Settlement #'+data.settlementId : 'Order #'+data.orderId;
-        const saved = JSON.stringify({fingerprint,token,owner,saved:true});
+        pending = false;
+        const unavailable = () => show(entry.saved
+          ? 'Previously saved receipt. Verify again to acknowledge it.'
+          : 'Receipt lookup failed. Verify before submitting again.',undefined,verify);
         try {
-          if (sessionStorage.getItem(key) !== raw) return;
+          if (sessionStorage.getItem(key) !== raw) return checking.delete(key);
+          if (data?.saved === false && !entry.saved) {
+            checking.delete(key);
+            return show('Unconfirmed save. Check records before retrying unchanged.');
+          }
+          if (data?.saved !== true || !(data.orderId || data.settlementId)) return unavailable();
+          const saved = JSON.stringify({fingerprint,token,owner,saved:true});
           sessionStorage.setItem(key,saved);
-        } catch { return show('Check saved records. Browser storage unavailable.'); }
-        const action = ['created','completed','cancelled'].includes(data.operation) ? data.operation : 'saved';
-        const destination = data.settlementId ? 'Khata' : 'the register';
-        show(record+' was '+action+'. Check '+destination+' before starting a new transaction.',()=>{
-          if (started !== generation || sessionStorage.getItem(key) !== saved) return false;
-          sessionStorage.removeItem(key);
-          return true;
-        });
-      },token);
+          checking.delete(key);
+          const record = data.settlementId ? 'Settlement #'+data.settlementId : 'Order #'+data.orderId;
+          const action = ['created','completed','cancelled'].includes(data.operation) ? data.operation : 'saved';
+          const destination = data.settlementId ? 'Khata' : 'the register';
+          show(record+' was '+action+'. Check '+destination+' before starting a new transaction.',()=>{
+            if (started !== generation || sessionStorage.getItem(key) !== saved) return false;
+            sessionStorage.removeItem(key);
+            return true;
+          });
+        } catch { unavailable(); }
+      }
+      verify();
     }
   } catch { show('Check saved records before retrying. Recovery unavailable.'); }
 }

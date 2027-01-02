@@ -1,5 +1,7 @@
 # ShopLedger engineering backlog
 
+- **SL-46 · Implemented** Retry receipt verification without reloading. Preserve confirmed state across network failures and require acknowledgement before a new transaction.
+
 - **SL-45 · Implemented** Recover legacy sale and settlement keys with operator ownership. Upgrade older opaque entries only when their operator and route match, before replay.
 
 - **SL-44 · Implemented** Move cold HTTP dashboard and paginated GST reads to read-only workers. Reuse up to 16 period summaries until writes invalidate them. Stream legacy reports in 100-order batches. Excess demand beyond four cold jobs or two full streams returns HTTP 503 for retry.
