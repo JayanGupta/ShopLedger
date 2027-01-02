@@ -30,7 +30,16 @@ exports.receipt = function(identity,token) {
   if (!token || !/^[a-zA-Z0-9_-]{1,128}$/.test(token))
     throw new ServiceError('invalid','Invalid operation key');
   const row = operations.receipt(identity.name,token);
-  return row ? {saved:true,orderId:row.order_id,settlementId:row.settlement_id} : {saved:false};
+  if (!row) return {saved:false};
+  // Use the immutable replay result, even if the order has since been cancelled.
+  let operation = 'unknown';
+  if (row.settlement_id != null) operation = 'settlement';
+  else if (row.order_id != null) {
+    if (row.response_status === 201) operation = 'created';
+    else if (row.response_status === 200 && ['completed','cancelled'].includes(row.original_status))
+      operation = row.original_status;
+  }
+  return {saved:true,operation,orderId:row.order_id,settlementId:row.settlement_id};
 };
 
 exports.persist = function (tx, data, action, details) {

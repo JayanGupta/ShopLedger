@@ -48,10 +48,12 @@ test('failed audit rolls back inventory, invoice, ledger, IDs and operation key 
   const payment = command('/api/customers/1/settle', {amount:'10.25'}, 'payment');
   assert.equal(customers.recordSettlement(1,payment).value.customer.balance,199.75);
   const {receipt} = require('../services/operation');
-  assert.deepEqual(receipt(payment.identity,'payment'),{saved:true,settlementId:501,orderId:null});
+  assert.deepEqual(receipt(payment.identity,'payment'),{saved:true,operation:'settlement',settlementId:501,orderId:null});
   assert.deepEqual(receipt({name:'different'},'payment'),{saved:false});
   const cancel = command('/api/orders/1001/cancel', {}, 'cancel', 200);
   assert.equal(orders.cancelOrder(1001,cancel).value.status,'cancelled');
+  assert.equal(receipt(sale.identity,'retry-sale').operation,'created');
+  assert.equal(receipt(sale.identity,'cancel').operation,'cancelled');
   assert.equal(shop.read().products[0].stock,20);
   assert.equal(customers.list().customers[0].balance,-10.25);
   const events = db.prepare(`SELECT request_id,subject FROM audit_events
@@ -59,6 +61,17 @@ test('failed audit rolls back inventory, invoice, ledger, IDs and operation key 
   assert.deepEqual(events.map(e => e.request_id),['retry-sale','payment','cancel']);
   assert.ok(events.every(e => e.subject==='operator-test'));
   assert.equal(reports.dashboard().summary.cancelledCount,1);
+});
+
+test('dispatch receipt survives a later cancellation and stays actor scoped',t=>{
+  setup(t);
+  const sale = command('/api/orders',{items:[{id:1,qty:1}],status:'pending'},'create');
+  const id = orders.placeOrder(sale).value.id;
+  orders.completeOrder(id,command('/api/orders/'+id+'/complete',{},'dispatch',200));
+  orders.cancelOrder(id,command('/api/orders/'+id+'/cancel',{},'void',200));
+  const {receipt} = require('../services/operation');
+  assert.deepEqual(receipt(sale.identity,'dispatch'),{saved:true,operation:'completed',orderId:id,settlementId:null});
+  assert.deepEqual(receipt({name:'other'},'dispatch'),{saved:false});
 });
 
 test('catalog preview tolerates invalid coupons, checkout rejects them and reads stay side-effect free', t => {

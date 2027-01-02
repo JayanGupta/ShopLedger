@@ -137,7 +137,9 @@ export async function recoverReceipts(show) {
           if (sessionStorage.getItem(key) !== raw) return;
           sessionStorage.setItem(key,saved);
         } catch { return show('Check saved records. Browser storage unavailable.'); }
-        show(record+' was saved. Check the register before starting a new transaction.',()=>{
+        const action = ['created','completed','cancelled'].includes(data.operation) ? data.operation : 'saved';
+        const destination = data.settlementId ? 'Khata' : 'the register';
+        show(record+' was '+action+'. Check '+destination+' before starting a new transaction.',()=>{
           if (started !== generation || sessionStorage.getItem(key) !== saved) return false;
           sessionStorage.removeItem(key);
           return true;

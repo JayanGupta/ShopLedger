@@ -19,7 +19,8 @@ exports.transaction = function (identity, requestId, work) {
 };
 
 exports.receipt = function(subject,token) {
-  return open().prepare(`SELECT order_id,settlement_id FROM operations
+  return open().prepare(`SELECT order_id,settlement_id,response_status,
+    json_extract(response,'$.status') AS original_status FROM operations
     JOIN users ON users.id=operations.actor_id
     WHERE users.subject=? AND users.active=1 AND operation_id=?`).get(subject,token);
 };

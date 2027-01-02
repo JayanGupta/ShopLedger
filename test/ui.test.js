@@ -195,8 +195,11 @@ test('an unresolved sale keeps its key, an acknowledged sale permits an identica
   await sell();
   assert.equal(requests.at(-1)['Idempotency-Key'],key);
   requests.at(-1).ontimeout();
-  await recoverReceipts((text,ack)=>assert.equal(ack(),true));
-  requests.at(-1).respond(200,{saved:true,orderId:1001});
+  await recoverReceipts((text,ack)=>{
+    assert.match(text,/Order #1001 was created/);
+    assert.equal(ack(),true);
+  });
+  requests.at(-1).respond(200,{saved:true,orderId:1001,operation:'created'});
   await sell();
   assert.notEqual(requests.at(-1)['Idempotency-Key'],key);
 });
