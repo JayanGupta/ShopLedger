@@ -130,10 +130,19 @@ async function run() {
     for (const [mode, status] of [['cash','completed'], ['upi','pending']]) {
       await page.click('#clear-cart');
       await page.click('[data-step="1"]');
+      await page.fill('#customer','Sample buyer');
+      await page.fill('#coupon','SAVE10');
+      await page.click('#place');
+      await page.locator('#msg.err').waitFor();
+      assert.equal(await page.inputValue('#customer'),'Sample buyer');
+      assert.equal(await page.inputValue('#coupon'),'SAVE10');
+      await page.fill('#coupon','WELCOME');
       await page.selectOption('#payment-mode', mode);
       await page.selectOption('#order-status', status);
       await page.click('#place');
       await page.locator('#msg.ok').waitFor();
+      for (const [field,value] of Object.entries({customer:'',coupon:'','payment-mode':'cash','order-status':'completed'}))
+        assert.equal(await page.inputValue('#'+field),value);
       const orders = require('../lib/store').read().orders;
       assert.ok(orders.some(o => o.paymentMode === mode && o.status === status));
     }

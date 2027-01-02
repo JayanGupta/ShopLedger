@@ -6,6 +6,16 @@ import { renderCatalogTable } from './catalog.js';
 import { updateCartPreview } from './preview.js';
 
 
+function resetSale() {
+  cart.clear();
+  document.getElementById('coupon').value = '';
+  document.getElementById('customer').value = '';
+  document.getElementById('customer-select').value = '';
+  document.getElementById('walkin-name-group').style.display = '';
+  document.getElementById('payment-mode').value = 'cash';
+  document.getElementById('order-status').value = 'completed';
+}
+
 export function bindCheckout(refreshShop) {
   document.getElementById('promo-chips').onclick = ({ target }) => {
     const chip = target.closest('.promo-chip');
@@ -30,11 +40,7 @@ export function bindCheckout(refreshShop) {
 
   document.getElementById('clear-cart').onclick = async function () {
     if (document.getElementById('catalog').inert || !await abandonRetry('/api/orders')) return;
-    cart.clear();
-    document.getElementById('coupon').value = '';
-    document.getElementById('customer').value = '';
-    document.getElementById('customer-select').value = '';
-    document.getElementById('walkin-name-group').style.display = '';
+    resetSale();
     document.getElementById('msg').className = '';
     document.getElementById('msg').textContent = '';
     renderCatalogTable();
@@ -68,9 +74,7 @@ export function bindCheckout(refreshShop) {
       document.getElementById('catalog').inert = false;
       place.disabled = false;
       if (status === 201) {
-        cart.clear();
-        document.getElementById('customer-select').value = '';
-        document.getElementById('walkin-name-group').style.display = '';
+        resetSale();
         msg.className = 'ok';
         msg.replaceChildren(strong('Order #' + res.id + ' placed!'),
           ' Ledger Total: ' + fmtMoney(res.total) + ' · ', invoice(res.id, 'Open GST Invoice', ''));
