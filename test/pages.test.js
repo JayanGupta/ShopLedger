@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 
-test('indexed register and warm dashboard on 5000 synthetic orders', t => {
+test('indexed register and warm dashboard on 5000 synthetic orders', async t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'shop-pages-'));
   process.env.NODE_ENV = 'test';
   process.env.SHOPLEDGER_DIR = dir;
@@ -41,6 +41,21 @@ test('indexed register and warm dashboard on 5000 synthetic orders', t => {
   assert.equal(page.totalChecked,2500);
   assert.equal(page.hasMore,true);
   assert.equal(reports.reconcile({...period,page:100}).hasMore,false);
+  const repository = require('../repositories/reports');
+  const work = t.mock.method(repository,'background');
+  const firstRead = reports.readReport(period);
+  assert.equal(reports.readReport(period),firstRead);
+  assert.deepEqual(await firstRead,page);
+  assert.equal((await reports.readReport({...period,page:3})).rows[0].orderId,2450);
+  assert.equal(work.mock.callCount(),1);
+  const streams = [reports.fullReport(),reports.fullReport()];
+  for (const stream of streams) await stream.next();
+  assert.throws(()=>reports.fullReport(),{code:'REPORT_BUSY'});
+  for (const stream of streams) await stream.return();
+  let json = '', chunks = 0;
+  for await (const chunk of reports.fullReport()) { json += chunk; chunks++; }
+  assert.ok(chunks >= 52);
+  assert.deepEqual(JSON.parse(json),reports.reconcile());
   const cold = performance.now();
   const dashboard = db.dashboard();
   const warm = performance.now();

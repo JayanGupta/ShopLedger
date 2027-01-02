@@ -1,9 +1,17 @@
 import { get } from './http.js';
 import { fmtMoney } from './dom.js';
 
+let latest = 0;
 export function loadDashboardSummary() {
+  const version = ++latest;
   get('/api/reports/dashboard', function (data) {
-    if (!data || !data.summary) return;
+    if (version !== latest) return;
+    if (!data?.summary) {
+      document.getElementById('recon-alert-btn').className = 'alert-chip';
+      document.getElementById('recon-alert-text').textContent = 'Dashboard refresh failed. Reload to retry.';
+      document.getElementById('badge-audit').textContent = '—';
+      return;
+    }
     let s = data.summary;
 
     document.getElementById('kpi-revenue').textContent = fmtMoney(s.grossRevenue);

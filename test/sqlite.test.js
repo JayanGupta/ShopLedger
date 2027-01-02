@@ -63,10 +63,21 @@ test('SQLite imports once, serializes last-stock sales and replays operations', 
   const summary = db.dashboard();
   assert.equal(summary.summary.totalOrders,1);
   assert.equal(db.dashboard(),summary);
+  const readReport = async path=>{
+    const response = await fetch(base+'/api/reports/'+path);
+    assert.equal(response.status,200);
+    return response.json();
+  };
+  assert.deepEqual((await readReport('dashboard')).summary,summary.summary);
+  assert.equal((await readReport('gst-reconciliation?limit=1')).totalChecked,1);
+  assert.equal((await readReport('gst-reconciliation')).rows.length,1);
   const cancel = await post('cancel',{},'/orders/1001/cancel');
   assert.equal(cancel[0],200);
   assert.equal(db.read().products[0].stock,20);
   assert.equal(db.dashboard().summary.cancelledCount,1);
+  assert.equal((await readReport('dashboard')).summary.cancelledCount,1);
+  assert.equal((await readReport('gst-reconciliation?limit=1')).totalChecked,0);
+  assert.deepEqual(await readReport('gst-reconciliation'),{totalChecked:0,mismatchCount:0,totalDelta:0,rows:[]});
   const response = await fetch(base + '/api/orders?limit=1&status=cancelled');
   assert.equal((await response.json()).items[0].id,1001);
   assert.equal((await fetch(base + '/api/orders?limit=101')).status,400);

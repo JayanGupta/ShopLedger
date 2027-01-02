@@ -54,6 +54,7 @@ app.get('/orders/:id/invoice', function (req, res) {
 
 app.use(function (err, req, res, next) {
   if (res.headersSent) return next(err);
+  if (err.code === 'REPORT_BUSY') return res.status(503).json({error:'Reports busy. Retry shortly.'});
   const status = err.status >= 400 && err.status < 500 ? err.status : 500;
   if (err.code === 'ERR_SQLITE_ERROR' && [5,6].includes(err.errcode)) {
     res.locals.outcome = 'database_busy';

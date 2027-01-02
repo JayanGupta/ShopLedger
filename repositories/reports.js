@@ -33,13 +33,46 @@ exports.summary = function(db, from='00000000', to='99999999') {
   };
 };
 
-exports.page = function({from,to,limit,page}) {
-  const db = require('./connection').open();
-  const totals = exports.summary(db,from,to);
+exports.page = function({from,to,limit,page},db=require('./connection').open(),cachedTotals) {
+  const totals = cachedTotals || exports.summary(db,from,to);
   const ids = db.prepare(`SELECT id FROM orders WHERE status!='cancelled'
     AND business_date BETWEEN ? AND ? ORDER BY business_date DESC,id DESC LIMIT ? OFFSET ?`)
     .all(from,to,limit,(page-1)*limit).map(row=>row.id);
   return {totals,orders:records.orders(db,ids,true)};
+};
+
+function filename(db) {
+  return db.prepare('PRAGMA database_list').all().find(row=>row.name==='main').file;
+}
+
+exports.background = function(db,filters) {
+  const {Worker} = require('node:worker_threads');
+  return new Promise((resolve,reject)=>{
+    const worker = new Worker(require.resolve('./report-worker'),{
+      workerData:{file:filename(db),filters},env:{}
+    });
+    worker.once('message',resolve);
+    worker.once('error',reject);
+    worker.once('exit',()=>reject(Error('Report worker exited before returning results')));
+  });
+};
+
+// Preserve ascending order and keep one consistent snapshot across streamed chunks.
+exports.batches = function*() {
+  const {DatabaseSync} = require('node:sqlite');
+  const file = filename(require('./connection').open());
+  const reader = new DatabaseSync(file,{readOnly:true});
+  try {
+    reader.exec('PRAGMA busy_timeout=5000; BEGIN');
+    const select = reader.prepare("SELECT id FROM orders WHERE id>? AND status!='cancelled' ORDER BY id LIMIT 100");
+    let cursor = 0;
+    for (;;) {
+      const ids = select.all(cursor).map(row=>row.id);
+      if (!ids.length) break;
+      yield records.orders(reader,ids,true);
+      cursor = ids.at(-1);
+    }
+  } finally { reader.close(); }
 };
 
 exports.dashboard = function(db) {

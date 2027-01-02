@@ -1,5 +1,7 @@
 # ShopLedger engineering backlog
 
+- **SL-44 · Implemented** Move cold HTTP dashboard and paginated GST reads to read-only workers. Reuse up to 16 period summaries until writes invalidate them. Stream legacy reports in 100-order batches. Excess demand beyond four cold jobs or two full streams returns HTTP 503 for retry.
+
 - **SL-43 · Implemented** Distinguish creation, completion, cancellation and settlement receipts using the original saved result. No historical records are rewritten.
 
 - **SL-42 · Implemented** Show individual receipt acknowledgements and dismissible unresolved notices. Block conflicting submissions during receipt checks.
