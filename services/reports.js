@@ -6,11 +6,7 @@ let cached;
 exports.dashboard = function () {
   const stamp = shop.version();
   if (!cached || cached.db !== stamp.db || cached.local !== stamp.local || cached.remote !== stamp.remote) {
-    const data = shop.read();
-    cached = { ...stamp, value: {
-      summary: reports.getDashboardSummary(data),
-      recentAudit: data.auditLog.slice(0,12)
-    }};
+    cached = { ...stamp, value: require('../repositories/reports').dashboard(stamp.db) };
   }
   return cached.value;
 };

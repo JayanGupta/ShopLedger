@@ -37,6 +37,8 @@ test('indexed register and warm dashboard on 5000 synthetic orders', t => {
   const dashboard = db.dashboard();
   const warm = performance.now();
   assert.equal(dashboard.summary.totalOrders,5000);
+  assert.equal(dashboard.summary.grossRevenue,525000);
+  assert.equal(dashboard.summary.reconciliationMismatchCount,0);
   for(let i=0;i<100;i++) assert.equal(db.dashboard(),dashboard);
   t.diagnostic(JSON.stringify({twoPagesMs:read-start,coldMs:warm-cold,warmMeanMs:(performance.now()-warm)/100}));
 });

@@ -95,9 +95,9 @@ function settlements(db,limit=-1) {
     amount:rupees(s.amount_paise),mode:s.mode,note:s.note
   }));
 }
-function events(db) {
+function events(db,limit=-1) {
   return db.prepare(`SELECT a.*, u.subject FROM audit_events a LEFT JOIN users u ON a.actor_id=u.id
-    ORDER BY a.id DESC`).all().map(e => ({
+    ORDER BY a.id DESC LIMIT ?`).all(limit).map(e => ({
     ts:e.created_at,action:e.action,details:e.details,...(e.subject ? {actor:e.subject} : {})
   }));
 }

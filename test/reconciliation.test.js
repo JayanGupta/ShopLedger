@@ -34,5 +34,7 @@ test('dashboard, audit and maintenance flag line drift, bad splits and absent in
   assert.equal(report.rows[2].missingInvoice,true);
   assert.deepEqual(report.rows.map(r=>r.matched),[false,false,false,true]);
   assert.equal(reports.dashboard().summary.reconciliationMismatchCount,3);
+  assert.deepEqual(reports.dashboard().summary,
+    require('../lib/reports').getDashboardSummary(require('../repositories/shop').read()));
   assert.throws(()=>require('../scripts/maintenance').inspect(path.join(dir,'shop.sqlite')), /"invoice":3/);
 });
