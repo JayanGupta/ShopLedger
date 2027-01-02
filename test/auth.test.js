@@ -63,6 +63,8 @@ test('production HTTP sign-in, CSRF, actor attribution, revocation and logout', 
     return raw.split(';')[0];
   }
   assert.equal((await send('/api/me','',null,{'X-Forwarded-Proto':'http'})).status,400);
+  assert.equal((await send('/api/me','',null,{Host:'unconfigured.example.test'})).status,400);
+  assert.equal((await send('/api/me','',null,{'X-Forwarded-Proto':'https,http'})).status,400);
   assert.equal((await send('/api/me','',null,{Authorization:'Basic aaaa'})).status,401);
   assert.equal((await send('/orders/1001/invoice')).status,303);
   assert.equal((await send('/auth/callback?code=test')).status,400);

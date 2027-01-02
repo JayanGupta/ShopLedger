@@ -10,6 +10,9 @@
     "start": "node server.js",
     "dev": "node scripts/dev.js",
     "test": "node --test",
+    "monitor": "node scripts/monitor.js",
+    "preflight": "node scripts/preflight.js",
+    "maintenance": "node scripts/maintenance.js",
     "test:browser": "node browser/checkout.js",
     "test:oidc": "node browser/checkout.js --oidc"
   },

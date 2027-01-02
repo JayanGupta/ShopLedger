@@ -2,6 +2,10 @@
 
 ## Before taking traffic
 
+Run `npm run preflight` with the intended production environment. Exit code 1 means a local prerequisite failed. The check validates mode, port, OIDC configuration, absence of legacy Basic accounts, the data location, reconciliation, recent snapshot recovery and availability of at least one mapped operator. An operator missing from the users table is eligible for first login. No operators are created by this check. A temporary restore directory is created and removed under SHOPLEDGER_DIR. A workstation using development defaults is expected to fail.
+
+Use an absolute SHOPLEDGER_DIR outside public. Production checks the resolved locations of the directory, database and backup directory. Verify account permissions separately. The schema probe checks object names and the version marker. It does not compare every SQL definition. A successful offline check does not verify TLS, credentials, provider access, MFA, alert delivery or the backup's shop identity.
+
 Keep the application and SQLite WAL on one host. Use a dedicated OS account and private local storage. Confirm the live directory, checkout concurrency, acceptable data loss and recovery time with the owner. Block release if the existing Git history containing shop data has not been addressed. Keep real records out of CI.
 
 Production requires SHOPLEDGER_DIR containing a prepared v2 shop.sqlite, even if shop.json is present. Follow [the authentication guide](authentication.md) and verify TLS, proxy headers, provider MFA, role restrictions and session revocation in staging. The proxy must enforce request limits, protect login endpoints and exclude sensitive query strings, headers and bodies from logs.
@@ -29,6 +33,10 @@ Example single-host cron schedule, pending owner approval. Use absolute deployme
 Default maximum age is 26 hours. Set SHOPLEDGER_BACKUP_MAX_HOURS to match the approved recovery objective. Monitor job failures, missed runs, disk capacity and restoreMs. Copy verified snapshots to encrypted off-host storage and rehearse recovery there. No files are automatically rotated. Investigate partial files before removal. If reconciliation fails, pause writes, preserve the affected database and logs, and investigate with the accountant. Do not overwrite discrepancies.
 
 ## Monitoring
+
+For a finite log window in PowerShell, run `Get-Content -LiteralPath .\window.jsonl | node scripts/monitor.js`. On Unix use `node scripts/monitor.js < window.jsonl`. Capture both stdout and stderr of maintenance jobs. The summary excludes actor names and raw lines. It exits 1 for no usable events, failed maintenance, database contention or server errors. Rejections from stock and credit rules are counted separately. Check missing scheduled runs independently. Use bounded windows because latency samples are sorted in memory.
+
+For Windows Task Scheduler use the full path to node.exe, the application directory as the working directory and the service account's production environment. Use arguments `scripts/maintenance.js --backup` for the daily job and `scripts/maintenance.js` for the hourly check. Capture the process exit code before processing logs. The local rehearsal does not register these jobs.
 
 Production emits JSON request events on stdout. Set SHOPLEDGER_LOG=1 for local measurements. Group by method, route and outcome. Track p95 durationMs for checkout and dashboard, SQLite writer acquisition lockMs, database_busy, failed writes, stock_conflict and credit_rejected. Correlate X-Request-Id with audit_events.request_id. A replay has a new HTTP request ID and keeps the original audit event. Restrict log access and retention because events identify operators. Never log raw URLs or request bodies.
 

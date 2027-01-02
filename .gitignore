@@ -5,4 +5,8 @@ data/*.tmp.json
 
 /data/db.json
 /runtime/
+*.sqlite
+*.sqlite-*
+*.sqlite.partial
+*.jsonl
 .env*

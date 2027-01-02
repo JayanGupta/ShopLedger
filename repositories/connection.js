@@ -12,13 +12,12 @@ function open() {
   if (process.env.NODE_TEST_CONTEXT && path.resolve(dir) === path.resolve(__dirname,'../runtime'))
     throw Error('Cannot use the shop database in tests');
   if (process.env.NODE_ENV === 'production') {
-    if (!process.env.SHOPLEDGER_DIR) throw Error('Production requires SHOPLEDGER_DIR');
+    if (!require('./location').privateDirectory(process.env.SHOPLEDGER_DIR))
+      throw Error('Production requires a private absolute SHOPLEDGER_DIR outside public');
     // Read-only probe prevents accidental creation or migration during a normal boot.
     const probe = new DatabaseSync(path.join(dir,'shop.sqlite'), {readOnly:true});
     try {
-      if (probe.prepare('PRAGMA user_version').get().user_version !== 2 ||
-          !probe.prepare('SELECT 1 FROM counters WHERE id=1').get())
-        throw Error('Expected a prepared ShopLedger v2 database');
+      require('./schema').assertPrepared(probe);
     } finally { probe.close(); }
   } else {
     fs.mkdirSync(dir, { recursive:true, mode:0o700 });

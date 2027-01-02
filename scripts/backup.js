@@ -5,8 +5,8 @@ const { DatabaseSync, backup } = require('node:sqlite');
 const { randomUUID } = require('node:crypto');
 
 function directory() {
-  if (process.env.NODE_ENV === 'production' && !process.env.SHOPLEDGER_DIR)
-    throw Error('Production requires SHOPLEDGER_DIR');
+  if (process.env.NODE_ENV === 'production' && !require('../repositories/location').privateDirectory(process.env.SHOPLEDGER_DIR))
+    throw Error('Production requires a private absolute SHOPLEDGER_DIR outside public');
   return process.env.SHOPLEDGER_DIR || path.join(__dirname,'../runtime');
 }
 

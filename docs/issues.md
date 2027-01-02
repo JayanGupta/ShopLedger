@@ -12,7 +12,19 @@ Baseline d7751fe • six tests passed directly with Node 22.22.0. The four recen
 | SL-24 | P1 | Missing request correlation, latency and lock visibility | Tested locally |
 | SL-25 | P1 | No recurring reconciliation, backup freshness or restore drill | Tested locally |
 | SL-26 | P1 | Clean-install CI and browser regression gate missing | Tested locally |
-| SL-27 | Release | Real tenant, infrastructure and operational sign-off | External |
+| SL-27 | Release | Real tenant, infrastructure and operational sign-off | Local rehearsal passed, release blocked |
+
+### SL-27 · Local release rehearsal after eff423f
+
+The [hosted CI run](https://github.com/shivendra-somr/ShopLedger/actions/runs/52092523319/job/161074417080) passed for eff423f. The following changes have been tested locally since that commit.
+
+- [x] Run offline preflight against simulated configuration and negative fixtures. Verify wrong proxy host and forwarded protocol are rejected. The development workstation correctly fails the production check.
+- [x] Require the expected SQLite tables, balance view, counter record and named financial triggers at production startup and during recovery. Test a missing stock movement trigger.
+- [x] Restore a disposable checkout and payment into a separate directory. Replay both commands without duplicates, compare the invoice, cancel twice, reconcile stock and credit, and verify the source was unchanged.
+- [x] Test local monitoring summaries, p95 timings and failure exit codes. Document scheduler commands in the [operations guide](operations.md).
+- [x] Pass 37 Node tests, desktop and simulated OIDC mobile Chrome flows, and all four views at nine widths. Verify the same data checksum across 13 live tables and zero reconciliation discrepancies.
+- [ ] Validate TLS, MFA, actual operator mappings and secret rotation on the target host. Resolve historical data exposure and credential handling with the repository owner.
+- [ ] Obtain approval for retention, recovery targets, expected load and the 250-line limit. Enable scheduled jobs and alert delivery, rehearse encrypted off-host recovery, and verify devices and printers before release.
 
 ### Verification for dev_1.0 at d1db92a
 

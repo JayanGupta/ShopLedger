@@ -28,4 +28,12 @@ test('production never creates a shop from stale import data', t => {
   assert.equal(probe.prepare('PRAGMA user_version').get().user_version,0);
   probe.close();
 
+  seed.customers[0].balance = 0;
+  fs.writeFileSync(path.join(dir,'shop.json'),JSON.stringify(seed));
+  connection.open().exec('DROP TRIGGER apply_movement');
+  connection.close();
+  process.env.NODE_ENV = 'production';
+  assert.throws(connection.open,/prepared/);
+  assert.throws(() => require('../scripts/maintenance').inspect(path.join(dir,'shop.sqlite')),/prepared/);
+
 });

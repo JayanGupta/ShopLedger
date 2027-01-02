@@ -32,8 +32,8 @@ function inspect(file) {
   const db = new DatabaseSync(file, {readOnly:true});
   try {
     db.exec('BEGIN');
-    if (db.prepare('PRAGMA user_version').get().user_version !== 2 ||
-        db.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok' ||
+    require('../repositories/schema').assertPrepared(db);
+    if (db.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok' ||
         db.prepare('PRAGMA foreign_key_check').get()) throw Error('Integrity check failed');
     const counts = {};
     for (const [name,query] of Object.entries(checks))
@@ -54,10 +54,10 @@ function restoreDrill(source,dir) {
   } finally { fs.rmSync(scratch,{recursive:true}); }
 }
 
-async function run(dir, create = false) {
+async function run(dir, create = false, hours = process.env.SHOPLEDGER_BACKUP_MAX_HOURS) {
   const live = inspect(path.join(dir,'shop.sqlite'));
   const folder = path.join(dir,'backups');
-  const maxHours = Number(process.env.SHOPLEDGER_BACKUP_MAX_HOURS || 26);
+  const maxHours = Number(hours || 26);
   if (!Number.isFinite(maxHours) || maxHours <= 0) throw Error('Invalid backup age threshold');
   const latest = create ? await snapshot(dir) : fs.readdirSync(folder)
     .filter(name=>/^\d{13}-[a-f0-9-]{36}\.sqlite$/.test(name)).sort().at(-1);
