@@ -5,6 +5,16 @@ const path = require('node:path');
 const connection = require('../repositories/connection');
 const reports = require('../services/reports');
 
+test('frozen rate checks catch consistent wrong totals and round after discounts',()=>{
+  const check = (gross,discount,tax,cgst,sgst) => require('../lib/reports').getGstReconciliation({orders:[{
+    items:[{}],subtotal:gross,discount,tax,total:gross-discount+tax,
+    invoiceTotals:{cgst,sgst,lines:[{gross,discount,tax,gstPercent:5}]}
+  }]}).rows[0];
+  assert.equal(check(100,0,4,2,2).rateMismatch,true);
+  assert.equal(check(100,0,4,2,2).matched,false);
+  assert.equal(check(100,20,4,2,2).matched,true);
+});
+
 test('dashboard, audit and maintenance flag line drift, bad splits and absent invoices', t => {
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'sl-recon-'));
   process.env.SHOPLEDGER_DIR = dir;

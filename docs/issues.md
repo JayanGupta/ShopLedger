@@ -1,5 +1,7 @@
 # ShopLedger engineering backlog
 
+- **SL-34 · Implemented** Verify frozen GST rates against discounted lines using checkout rounding. Report rate discrepancies separately without rewriting invoices.
+
 Baseline d7751fe • six tests passed directly with Node 22.22.0. The four recent commits cover invoice parity, date and settlement handling, stock restoration and negative quantities. Keep those behaviors under test. Track work here locally.
 
 ## PR #773 review fixes
