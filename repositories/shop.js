@@ -37,6 +37,10 @@ exports.write = function (data, {requestId, actorId, db}) {
   let orderId = null, paymentId = null;
   for (const order of data.orders) {
     if (!before.orders.has(order.id)) rows.sale(db,order,time);
+    else if (order.status === 'completed' && before.orders.get(order.id) === 'pending') {
+      const result = db.prepare("UPDATE orders SET status='completed' WHERE id=? AND status='pending'").run(order.id);
+      if (result.changes !== 1) throw Error('Pending order changed');
+    }
     else if (order.status === 'cancelled' && before.orders.get(order.id) !== 'cancelled') rows.cancel(db,order,time,actorId);
     else continue;
     orderId = order.id;

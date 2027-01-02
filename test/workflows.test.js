@@ -41,9 +41,30 @@ test('individual role permissions cover sale, cancellation, settlement, export a
     assert.equal(invoke('GET', '/orders/1/invoice'), 200);
     assert.equal(invoke('GET', '/API/admin/export/'), role === 'cashier' ? 403 : 200);
     assert.equal(invoke('POST', '/api/orders/1/cancel'), role === 'manager' ? 200 : 403);
+    assert.equal(invoke('POST', '/api/orders/1/complete'), role === 'manager' ? 200 : 403);
     for (const url of ['/api/orders', '/api/customers/1/settle'])
       assert.equal(invoke('POST', url), role === 'accountant' ? 403 : 200);
   }
+});
+
+test('pending dispatch is audited once and does not rebill or deduct stock',()=>{
+  const before = store.read();
+  const order = submit({items:[{id:1,qty:1}],paymentMode:'khata',customerId:1,status:'pending'});
+  assert.equal(order.code,201);
+  const id = String(order.data.id);
+  const charged = store.read();
+  const complete = key => request(orderRouter,'/orders/:id/complete',{}, {'Idempotency-Key':key},id);
+  assert.equal(complete('dispatch').code,200);
+  assert.equal(complete('dispatch').code,200);
+  assert.equal(complete('new').code,409);
+  const done = store.read();
+  assert.equal(done.orders[0].status,'completed');
+  assert.deepEqual(done.products,charged.products);
+  assert.deepEqual(done.customers,charged.customers);
+  assert.equal(done.auditLog.filter(e=>e.action==='ORDER_COMPLETED').length,1);
+  assert.equal(request(orderRouter,'/orders/:id/cancel',{},{},id).code,200);
+  assert.equal(complete('after').code,409);
+  assert.deepEqual(store.read().products,before.products);
 });
 
 function fixture(t) {
@@ -57,7 +78,7 @@ function fixture(t) {
   return db;
 }
 
-function request(router, url, body, headers = {}) {
+function request(router, url, body, headers = {}, id = '1') {
   const handler = router.stack.find(layer => layer.route.path === url &&
     layer.route.methods[body ? 'post' : 'get']).route.stack[0].handle;
   const res = {
@@ -66,7 +87,7 @@ function request(router, url, body, headers = {}) {
     sendStatus(n) { this.code = n; },
     json(data) { this.data = data; }
   };
-  handler({ body, params: { id: '1' }, query: {}, get: key => headers[key] }, res);
+  handler({ body, params: { id }, originalUrl:url, query: {}, get: key => headers[key] }, res);
   return res;
 }
 

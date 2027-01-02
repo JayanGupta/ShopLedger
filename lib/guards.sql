@@ -1,5 +1,8 @@
-CREATE TRIGGER IF NOT EXISTS frozen_sale BEFORE UPDATE ON orders
-WHEN OLD.status='cancelled' OR NEW.status!='cancelled' OR NEW.id!=OLD.id
+-- Installed inside the existing upgrade transaction, including on v2 databases.
+DROP TRIGGER IF EXISTS frozen_sale;
+CREATE TRIGGER frozen_sale BEFORE UPDATE ON orders
+WHEN OLD.status='cancelled' OR (NEW.status!='cancelled' AND NOT
+ (OLD.status='pending' AND NEW.status='completed')) OR NEW.id!=OLD.id
  OR NEW.customer_id IS NOT OLD.customer_id OR NEW.customer_name!=OLD.customer_name
  OR NEW.payment_mode!=OLD.payment_mode OR NEW.business_date!=OLD.business_date
  OR NEW.created_at IS NOT OLD.created_at OR NEW.subtotal_paise!=OLD.subtotal_paise

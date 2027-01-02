@@ -29,5 +29,6 @@ router.get('/orders/:id', function (req, res) {
 
 router.post('/orders', command(201, service.placeOrder));
 router.post('/orders/:id/cancel', command(200, (context, params) => service.cancelOrder(params.id, context)));
+router.post('/orders/:id/complete', command(200, (context, params) => service.completeOrder(params.id, context)));
 
 module.exports = router;

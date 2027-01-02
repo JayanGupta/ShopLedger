@@ -54,6 +54,12 @@ function orderRow(o) {
     const cancel = element('button', 'btn btn-danger-outline', 'Cancel');
     cancel.type = 'button';
     cancel.dataset.actionId = o.id;
+    if (status === 'pending') {
+      const complete = element('button','btn btn-primary','Complete');
+      complete.type = 'button';
+      complete.dataset.completeId = o.id;
+      actions.append(' ',complete);
+    }
     actions.append(' ', cancel);
   }
   return row(cell(strong('#' + o.id)), cell(o.date), cell(strong(o.customer || 'Walk-in')), items,
@@ -98,6 +104,18 @@ export function bindOrders(refreshShop) {
   };
 
   document.getElementById('orders').onclick = function (event) {
+    const button = event.target;
+    if (button.dataset.completeId) {
+      const id = button.dataset.completeId;
+      button.disabled = true;
+      return post('/api/orders/'+id+'/complete',{},(status,result)=>{
+        button.disabled = false;
+        const msg = document.getElementById('orders-action-msg');
+        msg.className = status === 200 ? 'ok' : 'err';
+        msg.textContent = status === 200 ? 'Order #'+id+' completed.' : result.error;
+        if (status === 200) { loadOrders(); refreshShop(); }
+      });
+    }
     let id = event.target.dataset.actionId;
     if (id) cancelOrder(Number(id));
   };

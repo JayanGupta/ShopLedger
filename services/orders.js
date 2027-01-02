@@ -52,6 +52,18 @@ exports.placeOrder = function (context) {
   });
 };
 
+exports.completeOrder = function (id, context) {
+  return operation.execute(context, tx => {
+    const data = shop.read('invoice', id, tx.db);
+    const order = orders.get(data,id);
+    if (!order || order.status !== 'pending')
+      throw new ServiceError('conflict','Only pending orders can be completed');
+    order.status = 'completed';
+    operation.persist(tx,data,'ORDER_COMPLETED','Order #' + order.id + ' dispatched');
+    return order;
+  });
+};
+
 exports.cancelOrder = function (id, context) {
   return operation.execute(context, tx => {
     const reason = context.body?.reason || 'Cancelled from order desk';

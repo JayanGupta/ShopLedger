@@ -1,5 +1,7 @@
 # ShopLedger engineering backlog
 
+- **SL-36 · Implemented** Allow managers to complete pending orders once. Existing v2 databases refresh the transition guard transactionally. Completion records an audit event without repeating stock or Khata entries.
+
 - **SL-35 · Implemented** Reset customer, coupon, payment and fulfillment after checkout or explicit clearing. Failed requests retain the draft.
 
 - **SL-34 · Implemented** Verify frozen GST rates against discounted lines using checkout rounding. Report rate discrepancies separately without rewriting invoices.

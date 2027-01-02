@@ -92,7 +92,7 @@ export async function post(url, data, cb) {
     try { parsed = JSON.parse(x.responseText); } catch { parsed = null; }
     if (command) {
       const confirmed = url.endsWith('/settle') ? x.status === 201 && parsed?.settlement?.id
-        : x.status === (url.endsWith('/cancel') ? 200 : 201) && parsed?.id;
+        : x.status === (/\/(cancel|complete)$/.test(url) ? 200 : 201) && parsed?.id;
       const rejected = [400,409,413,415].includes(x.status) && parsed?.error;
       if (!confirmed && !rejected) return cb(0,{error:unknown});
       try { sessionStorage.removeItem(key); } catch { /* Saved result remains replayable. */ }
