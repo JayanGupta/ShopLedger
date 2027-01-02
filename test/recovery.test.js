@@ -43,6 +43,7 @@ test('isolated restore retains retry history, invoices and safe cancellation', a
   assert.deepEqual(shop.read(),before);
   assert.equal(orders.printInvoice(order.value.id),html);
   const cancel = {identity,path:'/api/orders/1001/cancel',token:'cancel',success:200,body:{}};
+  assert.throws(()=>orders.cancelOrder(order.value.id,{...cancel,token:undefined}),/Idempotency-Key/);
   const cancelled = orders.cancelOrder(order.value.id,cancel);
   assert.deepEqual(orders.cancelOrder(order.value.id,cancel),cancelled);
   assert.equal(shop.read().products[0].stock,20);

@@ -2,9 +2,11 @@ import { abandonRetry, get, post } from './http.js';
 import { element, span, strong, cell, right, row, fmtMoney, renderRows } from './dom.js';
 import { renderCustomers } from './customers.js';
 
+let latest = 0;
 export function loadCustomersDropdown() {
+  const version = ++latest;
   get('/api/customers', data => {
-    if (!data?.customers) return;
+    if (version !== latest || !data?.customers) return;
     renderCustomers(data.customers);
     renderKhataTable(data.customers, data.settlements || []);
   });
@@ -36,9 +38,19 @@ export function renderKhataTable(customers, settlements) {
 }
 
 export function bindKhata(refreshLedger) {
+  const account = document.getElementById('settle-customer');
+  account.onchange = () => {
+    document.getElementById('settle-amount').value = '';
+    document.getElementById('settle-note').value = '';
+    document.getElementById('khata-msg').textContent = '';
+    document.getElementById('new-settlement').hidden = true;
+  };
   document.getElementById('customers-table').onclick = ({ target }) => {
     if (!target.dataset.actionId) return;
-    document.getElementById('settle-customer').value = target.dataset.actionId;
+    if (account.value !== target.dataset.actionId) {
+      account.value = target.dataset.actionId;
+      account.onchange();
+    }
     document.getElementById('settle-amount').focus();
   };
   document.getElementById('btn-record-settlement').onclick = function () {
@@ -50,6 +62,13 @@ export function bindKhata(refreshLedger) {
 
     let record = document.getElementById('btn-record-settlement');
     if (record.disabled) return;
+    if (!custId) {
+      khataMsg.className = 'err';
+      khataMsg.textContent = 'Select a customer account before recording payment.';
+      account.focus();
+      return;
+    }
+    document.getElementById('view-khata').inert = true;
     const reset = document.getElementById('new-settlement');
     reset.hidden = true;
     record.disabled = true;
@@ -58,6 +77,7 @@ export function bindKhata(refreshLedger) {
       mode: mode,
       note: note
     }, function (status, res) {
+      document.getElementById('view-khata').inert = false;
       record.disabled = false;
       if (status === 201) {
         khataMsg.className = 'ok';
@@ -68,8 +88,8 @@ export function bindKhata(refreshLedger) {
       } else {
         if (status === 0) {
           reset.hidden = false;
-          reset.onclick = () => {
-            if (!abandonRetry('/api/customers/' + custId + '/settle')) return;
+          reset.onclick = async () => {
+            if (!await abandonRetry('/api/customers/' + custId + '/settle')) return;
             reset.hidden = true;
             khataMsg.textContent = '';
             document.getElementById('settle-amount').value = '';

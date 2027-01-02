@@ -6,6 +6,7 @@ const os = require('node:os');
 
 test('indexed register and warm dashboard on 5000 synthetic orders', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'shop-pages-'));
+  process.env.NODE_ENV = 'test';
   process.env.SHOPLEDGER_DIR = dir;
   const db = require('../lib/database');
   t.after(() => { db.close(); fs.rmSync(dir,{recursive:true}); });

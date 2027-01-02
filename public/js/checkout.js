@@ -28,8 +28,8 @@ export function bindCheckout(refreshShop) {
     }
   };
 
-  document.getElementById('clear-cart').onclick = function () {
-    if (document.getElementById('catalog').inert || !abandonRetry('/api/orders')) return;
+  document.getElementById('clear-cart').onclick = async function () {
+    if (document.getElementById('catalog').inert || !await abandonRetry('/api/orders')) return;
     cart.clear();
     document.getElementById('coupon').value = '';
     document.getElementById('customer').value = '';
@@ -64,7 +64,7 @@ export function bindCheckout(refreshShop) {
     if (place.disabled) return;
     place.disabled = true;
     document.getElementById('catalog').inert = true;
-    post('/api/orders', payload, function (status, res) {
+    return post('/api/orders', payload, function (status, res) {
       document.getElementById('catalog').inert = false;
       place.disabled = false;
       if (status === 201) {

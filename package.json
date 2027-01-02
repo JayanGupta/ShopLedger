@@ -8,6 +8,8 @@
   },
   "scripts": {
     "start": "node server.js",
+    "import:json": "node scripts/import-json.js",
+    "demo": "node scripts/dev.js --demo",
     "dev": "node scripts/dev.js",
     "test": "node --test",
     "monitor": "node scripts/monitor.js",

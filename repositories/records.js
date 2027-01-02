@@ -103,18 +103,18 @@ function events(db) {
 }
 
 // Fetch all lines in one query, restricted to the register page when supplied.
-function orders(db,ids) {
+function orders(db,ids, includeMissing = false) {
   if (ids && !ids.length) return [];
   const filter = ids ? ' WHERE o.id IN (' + ids.map(() => '?').join(',') + ')' : '';
   const rows = db.prepare(`SELECT o.*,i.*,c.reason,c.business_date AS cancelled_day
-    FROM orders o JOIN invoices i ON i.order_id=o.id LEFT JOIN cancellations c ON c.order_id=o.id`
+    FROM orders o ${includeMissing ? "LEFT JOIN" : "JOIN"} invoices i ON i.order_id=o.id LEFT JOIN cancellations c ON c.order_id=o.id`
     + filter + ' ORDER BY o.id').all(...(ids || []));
   const grouped = new Map();
   for (const r of rows) {
     const taxable = r.subtotal_paise-r.discount_paise;
     const totals = {
       subtotal:rupees(r.subtotal_paise),discount:rupees(r.discount_paise),taxable:rupees(taxable),
-      tax:rupees(r.tax_paise),cgst:rupees(r.cgst_paise),sgst:rupees(r.sgst_paise),total:rupees(r.total_paise),lines:[]
+      tax:rupees(r.tax_paise),cgst:r.order_id == null ? null : rupees(r.cgst_paise),sgst:r.order_id == null ? null : rupees(r.sgst_paise),total:rupees(r.total_paise),lines:[]
     };
     const order = {
       id:r.id,date:display(r.business_date),customer:r.customer_name,customerId:r.customer_id,
@@ -125,6 +125,7 @@ function orders(db,ids) {
       phone:r.phone,gstin:r.gstin,stateCode:r.state_code,tagline:r.tagline}});
     if (r.cancelled_day) order.cancelledAt = display(r.cancelled_day);
     if (r.reason != null) order.cancelReason = r.reason;
+    if (r.order_id == null) order.missingInvoice = true;
     grouped.set(r.id,order);
   }
   const lines = db.prepare('SELECT * FROM order_lines o' + filter.replace('o.id','o.order_id')

@@ -2,6 +2,19 @@
 
 Baseline d7751fe • six tests passed directly with Node 22.22.0. The four recent commits cover invoice parity, date and settlement handling, stock restoration and negative quantities. Keep those behaviors under test. Track work here locally.
 
+## PR #773 review fixes
+
+| Issue | Change and regression coverage | State |
+|---|---|---|
+| SL-28 | Retain the settlement account on refresh, reject empty selection and clear drafts on intentional changes. Chrome checks a payment after tab navigation. | Implemented |
+| SL-29 | Compare frozen invoice lines and GST splits with ledger amounts. Include missing invoices. Dashboard, report and maintenance share checks. | Implemented |
+| SL-30 | Explicit JSON import with verified source backup, isolated validation and overwrite refusal. Demo startup uses separate storage. | Implemented |
+| SL-31 | Remove payloads and raw identifiers from browser retry storage. Test migration of older pending keys, retry and session cleanup. | Implemented |
+| SL-32 | Require production operation keys for financial commands. Verify rejection, replay, conflict and preview compatibility. | Implemented |
+| SL-33 | Ignore private runtime artifacts and check indexed files in the test suite. Prior revisions contain customer contact fields and an export credential. | Owner action required |
+
+SL-33 remains a release blocker. The owner must establish whether historic records are synthetic, rotate any reused credentials, assess who received copies and coordinate history cleanup across upstream and forks where appropriate. The index check covers selected paths, demo records and credential patterns. It cannot remove prior disclosures or guarantee secret detection.
+
 ## Production review · single-host deployment
 
 | Issue | Priority | Finding | State |
@@ -131,7 +144,7 @@ Update this file in each change with an owner, test evidence and remaining risk.
 
 ## Storage and client changes
 
-Back up every existing install before pulling the staged Git removal of data/db.json. This checkout preserves the original disk file. For a new migration, copy the verified legacy JSON into runtime/shop.json before first launch. SHOPLEDGER_DIR can point to a different private directory. With no import file a fresh development database uses data/demo.json. After import, shop.sqlite is authoritative. Do not copy a live WAL database with a file copy. Use node scripts/backup.js and verify the resulting snapshot separately. Keep an access-controlled copy off this machine.
+For upgrades from data/db.json follow the [explicit migration procedure](operations.md#upgrading-from-the-original-json-app) before pulling the release. Demo data requires npm run demo. Keep private backups outside Git.
 
 For a restore rehearsal, place the snapshot as shop.sqlite in a fresh empty directory, set SHOPLEDGER_DIR to that directory and compare balances, IDs, stock and invoice totals. Never overwrite a running database. The original JSON excludes new sales, so reconcile all changes before rollback.
 

@@ -8,11 +8,6 @@ const { snapshot, directory } = require('./backup');
 const checks = {
   stock: `SELECT p.id FROM products p LEFT JOIN stock_movements m ON p.id=m.product_id
     GROUP BY p.id HAVING sum(signed_qty) IS NOT p.stock OR sum(kind='cutover')!=1`,
-  invoice: `SELECT o.id FROM orders o LEFT JOIN invoices i ON i.order_id=o.id
-    LEFT JOIN order_lines l ON l.order_id=o.id GROUP BY o.id
-    HAVING i.order_id IS NULL OR sum(l.qty*l.price_paise) IS NOT o.subtotal_paise
-      OR sum(l.discount_paise) IS NOT o.discount_paise OR sum(l.tax_paise) IS NOT o.tax_paise
-      OR i.cgst_paise+i.sgst_paise!=o.tax_paise`,
   orders: `SELECT o.id FROM orders o LEFT JOIN cancellations c ON c.order_id=o.id
     LEFT JOIN ledger_entries d ON d.order_id=o.id AND d.kind='charge'
     LEFT JOIN ledger_entries r ON r.order_id=o.id AND r.kind='reversal'
@@ -35,7 +30,8 @@ function inspect(file) {
     require('../repositories/schema').assertPrepared(db);
     if (db.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok' ||
         db.prepare('PRAGMA foreign_key_check').get()) throw Error('Integrity check failed');
-    const counts = {};
+    const orders = require('../repositories/records').orders(db, undefined, true);
+    const counts = {invoice:require('../lib/reports').getGstReconciliation({orders},true).mismatchCount};
     for (const [name,query] of Object.entries(checks))
       counts[name] = db.prepare('SELECT count(*) n FROM (' + query + ')').get().n;
     if (Object.values(counts).some(Boolean)) throw Error('Reconciliation failed ' + JSON.stringify(counts));

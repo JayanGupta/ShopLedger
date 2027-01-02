@@ -10,12 +10,12 @@ Keep the application and SQLite WAL on one host. Use a dedicated OS account and 
 
 Production requires SHOPLEDGER_DIR containing a prepared v2 shop.sqlite, even if shop.json is present. Follow [the authentication guide](authentication.md) and verify TLS, proxy headers, provider MFA, role restrictions and session revocation in staging. The proxy must enforce request limits, protect login endpoints and exclude sensitive query strings, headers and bodies from logs.
 
-For an initial import or version 0 upgrade, work in a private staging directory with a verified source snapshot, never an empty folder. Use the [SL-16 migration procedure](issues.md) with the prior writers stopped. Run the following from the project root with SHOPLEDGER_DIR pointing at the staging copy. The first command refuses a missing source. Do not start the development HTTP listener on production data.
+### Upgrading from the original JSON app
 
-```sh
-node -e "const d=process.env.SHOPLEDGER_DIR;if(!d||!['shop.sqlite','shop.json'].some(f=>require('fs').existsSync(require('path').join(d,f))))throw Error('Missing source');process.env.NODE_ENV='test';const c=require('./repositories/connection');c.open();c.close()"
-node scripts/maintenance.js --backup
-```
+1. Before pulling the update, stop writers and copy data/db.json to a private location outside Git. The original tracked path is removed by this upgrade. Keep an independent verified backup. Never restore an old Git revision as a substitute for the latest shop data.
+2. Point SHOPLEDGER_DIR at a new private staging directory outside public. Run `npm run import:json -- "/private/path/db.json"` with the preserved file. Existing runtime/shop.json exports can be supplied the same way. The importer verifies a byte-for-byte backup, prepares SQLite in isolation, reconciles it and refuses to replace existing SQLite files. Keep writers stopped until verification is complete.
+3. Run `node scripts/maintenance.js --backup` and verify the results. Existing v2 installations do not need another import. For a legacy SQLite v0 installation, rehearse the upgrade on a verified SQLite copy using the [SL-16 migration procedure](issues.md).
+4. Use `npm run dev` for a prepared development database. Fresh checkouts can explicitly start a separate sample database with `npm run demo` in runtime/demo. Normal startup refuses to create a demo shop.
 
 Compare the staged counts, balances, stock, reservations, next IDs and invoices to the authoritative source before cutover. Run verify-migration.js for a legacy SQLite source. Retain the verified old snapshot. Never replace a database under a running process or mix WAL files. After any new writes, freeze traffic and reconcile every transaction before reverting.
 

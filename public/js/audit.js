@@ -29,10 +29,10 @@ export function loadGstReconciliation() {
     }
 
     const rows = data.rows.map(r => {
-      const badge = r.matched ? span('status-pill completed', 'Matched') : span('status-pill cancelled', 'Mismatch');
+      const badge = r.matched ? span('status-pill completed', 'Matched') : span('status-pill cancelled', r.missingInvoice ? 'Missing invoice' : 'Mismatch');
       const delta = right((r.delta > 0 ? '+' : '') + fmtMoney(r.delta));
       delta.style.cssText = r.matched ? 'color:#15803d' : 'color:#b91c1c;font-weight:700';
-      return row(cell(invoice(r.orderId, '#' + r.orderId)), cell(r.date), cell(r.customer),
+      return row(cell(r.missingInvoice ? '#' + r.orderId : invoice(r.orderId, '#' + r.orderId)), cell(r.date), cell(r.customer),
         cell(r.coupon ? span('gst-badge', r.coupon) : '-'), right(fmtMoney(r.ledgerSubtotal)),
         right('-' + fmtMoney(r.ledgerDiscount)), right(fmtMoney(r.ledgerTax)), right(strong(fmtMoney(r.ledgerTotal))),
         right('-' + fmtMoney(r.invoiceDiscount)), right(fmtMoney(r.invoiceTax)),

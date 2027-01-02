@@ -7,6 +7,7 @@ const path = require('node:path');
 const os = require('node:os');
 const testDir = fs.mkdtempSync(path.join(os.tmpdir(),'shop-workflows-'));
 process.env.SHOPLEDGER_DIR = testDir;
+process.env.NODE_ENV = 'test';
 test.after(() => {
   require('../lib/database').close();
   fs.rmSync(testDir,{recursive:true});

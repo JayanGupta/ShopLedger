@@ -36,7 +36,7 @@ function loadUI(t) {
   }
   global.window = {crypto:require('node:crypto')};
   const storage = new Map();
-  global.sessionStorage = {getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+  global.sessionStorage = {get length(){return storage.size;}, key:i=>[...storage.keys()][i],getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
   t.after(() => { delete global.sessionStorage; });
   global.XMLHttpRequest = FakeRequest;
   global.document = { getElementById: element, querySelector: element, createElement: node };
@@ -50,10 +50,10 @@ function loadUI(t) {
   loadProducts(() => {});
   requests.at(-1).respond(200, [{ id: 1, name: 'Rice', price: 100 }]);
   cart.set(1, 1);
-  return { requests, element };
+  return { requests, element, storage };
 }
 
-test('late preview cannot replace a cleared cart and double clicks send one sale', t => {
+test('late preview cannot replace a cleared cart and double clicks send one sale', async t => {
   const { element, requests } = loadUI(t);
   updateCartPreview();
   const preview = requests.at(-1);
@@ -63,8 +63,7 @@ test('late preview cannot replace a cleared cart and double clicks send one sale
   assert.equal(element('preview-total').textContent, '₹0.00');
   cart.set(1, 1);
   const button = element('place');
-  button.onclick();
-  button.onclick();
+  await Promise.all([button.onclick(),button.onclick()]);
   assert.equal(requests.filter(req => req.url === '/api/orders').length, 1);
   requests.at(-1).onerror();
   assert.equal(button.disabled, false);
@@ -79,24 +78,42 @@ test('order and settlement text renders as literal text', t => {
   assert.match(element('settlements-list').textContent, /<note>/);
 });
 
-test('ambiguous payment responses retain the key until confirmation', t => {
+test('ambiguous payment responses retain the key until confirmation', async t => {
   const {requests} = loadUI(t);
   const {post} = require('../public/js/http.js');
-  const pay = () => {
-    post('/api/customers/1/settle',{amount:12},()=>{});
+  const pay = async () => {
+    await post('/api/customers/1/settle',{amount:12},()=>{});
     return requests.at(-1);
   };
-  const first = pay();
+  const first = await pay();
   const key = first['Idempotency-Key'];
   assert.ok(key);
   first.ontimeout();
   for (const status of [502, 201, 429]) {
-    const retry = pay();
+    const retry = await pay();
     assert.equal(retry['Idempotency-Key'], key);
     retry.respond(status, {});
   }
-  const final = pay();
+  const final = await pay();
   assert.equal(final['Idempotency-Key'],key);
   final.respond(201,{settlement:{id:5}});
-  assert.notEqual(pay()['Idempotency-Key'],key);
+  assert.notEqual((await pay())['Idempotency-Key'],key);
+});
+
+test('retry storage omits body, customer, URL and operator and clears on session expiry',async t=>{
+  const {storage,requests} = loadUI(t);
+  const {setOperator,post} = require('../public/js/http.js');
+  const data = {amount:'14.50',note:'Private receipt'};
+  const url = '/api/customers/23/settle';
+  storage.set('retry:staff:'+url,JSON.stringify({body:JSON.stringify(data),token:'original'}));
+  storage.set('unrelated','keep');
+  await setOperator({name:'staff',csrfToken:'csrf'});
+  await post(url,data,()=>{});
+  const request = requests.at(-1);
+  assert.equal(request['Idempotency-Key'],'original');
+  assert.doesNotMatch(JSON.stringify([...storage]),/staff|customers|14\.50|Private|receipt|csrf/);
+  request.getResponseHeader = key=>key==='X-ShopLedger-Auth'?'oidc':null;
+  window.location = {replace:()=>{}};
+  request.respond(401,{});
+  assert.deepEqual([...storage],[['unrelated','keep']]);
 });

@@ -16,6 +16,7 @@ async function run() {
   if (!authenticated) {
     const fixture = require('../data/demo.json');
     fixture.customers[0].creditLimit = 250;
+    fixture.customers.push({...fixture.customers[0],id:2,name:'Second account'});
     fs.writeFileSync(path.join(dir, 'shop.json'), JSON.stringify(fixture));
   }
   const app = authenticated ? require('./identity-fixture')(dir) : require('../server');
@@ -92,7 +93,25 @@ async function run() {
     assert.ok((await invoice.pdf()).length > 1000);
     await invoice.close();
     await page.click('#tab-khata');
+    if (!authenticated) {
+      await page.selectOption('#settle-customer','2');
+      await page.fill('#settle-amount','25');
+      await page.fill('#settle-note','second payment');
+      await page.click('#tab-orders');
+      const refreshed = page.waitForResponse('**/api/customers');
+      await page.click('#tab-khata');
+      await (await refreshed).finished();
+      assert.equal(await page.inputValue('#settle-customer'),'2');
+      assert.equal(await page.inputValue('#settle-amount'),'25');
+      await page.click('#btn-record-settlement');
+      await page.locator('#khata-msg.ok').waitFor();
+      assert.equal(require('../lib/store').read().settlements[0].customerId,2);
+      await page.fill('#settle-amount','1');
+      await page.fill('#settle-note','old draft');
+    }
     await page.selectOption('#settle-customer','1');
+    assert.equal(await page.inputValue('#settle-amount'),'');
+    assert.equal(await page.inputValue('#settle-note'),'');
     await page.fill('#settle-amount','10.25');
     await page.click('#btn-record-settlement');
     await page.locator('#khata-msg.ok').waitFor();

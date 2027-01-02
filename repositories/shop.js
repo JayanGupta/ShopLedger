@@ -17,7 +17,7 @@ exports.read = function (scope='all', id, db = open()) {
     ...db.prepare('SELECT next_order_id AS nextOrderId,next_settlement_id AS nextSettlementId FROM counters').get(),
     products: all || billing || scope === 'products' ? rows.products(db) : [],
     customers: all || billing || scope === 'customers' ? rows.customers(db) : [],
-    orders: all || scope === 'orders' ? rows.orders(db) :
+    orders: all || scope === 'orders' ? rows.orders(db,undefined,true) :
       ['invoice','cancel'].includes(scope) ? rows.orders(db,[id]) : [],
     settlements: all || scope === 'settlements' ? rows.settlements(db) :
       scope === 'customers' ? rows.settlements(db,25) : [],

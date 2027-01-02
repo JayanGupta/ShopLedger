@@ -20,6 +20,8 @@ function open() {
       require('./schema').assertPrepared(probe);
     } finally { probe.close(); }
   } else {
+    if (process.env.NODE_ENV !== 'test' && !fs.existsSync(path.join(dir,'shop.sqlite')))
+      throw Error('No shop database. Use npm run import:json -- <source> or npm run demo for isolated sample data.');
     fs.mkdirSync(dir, { recursive:true, mode:0o700 });
   }
   const db = new DatabaseSync(path.join(dir, 'shop.sqlite'));

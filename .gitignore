@@ -10,3 +10,14 @@ data/*.tmp.json
 *.sqlite.partial
 *.jsonl
 .env*
+
+/data/*
+!/data/demo.json
+/backups/
+shop.json
+db.json
+*.db
+*.sqlite3
+*.pfx
+*.p12
+*.key

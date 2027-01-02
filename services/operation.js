@@ -5,6 +5,9 @@ const shop = require('../repositories/shop');
 const { ServiceError } = require('./errors');
 
 exports.execute = function ({ identity, requestId, token, path, body, success }, work) {
+  if (!token && process.env.NODE_ENV === 'production') {
+    throw new ServiceError('invalid', 'Idempotency-Key is required for financial writes');
+  }
   if (token && !/^[a-zA-Z0-9_-]{1,128}$/.test(token)) {
     throw new ServiceError('invalid', 'Invalid operation key');
   }

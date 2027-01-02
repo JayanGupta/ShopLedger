@@ -54,7 +54,9 @@ A five-minute, browser-bound, one-use transaction stores state, nonce, destinati
 
 Sessions expire after 30 minutes idle, eight hours absolute or ID token expiry, whichever comes first. The process holds a maximum of 1,024 pending sign-ins and 4,096 sessions. Restarting clears them. Multiple workers need a shared session store supporting atomic flow consumption before scaling out.
 
-Browser writes must include the exact public Origin, application/json and X-CSRF-Token from the authenticated /api/me response. The browser sends this automatically. Keep each Idempotency-Key for safe retries. Signed-out API clients receive 401. A signed-out browser opening an invoice returns to that invoice after login.
+Browser writes must include the exact public Origin, application/json and X-CSRF-Token from the authenticated /api/me response. The browser sends this automatically. Production requires an Idempotency-Key on checkout, settlement and cancellation. Generate one unique key per operation (1–128 letters, digits, underscores or hyphens). Missing or invalid keys return 400. Repeat the same URL and JSON payload with the original key after an uncertain response. A changed payload returns 409. Preview and logout are exempt. Update API clients before enabling production. Local development still accepts older clients without keys.
+
+Browsers keep only an operator-scoped fingerprint and random retry token in session storage. Explicit sign-out, detected expiry or revocation clears retry state. Check saved orders and receipts before re-entering an uncertain sale or payment after signing in again. Signed-out API clients receive 401. A signed-out browser opening an invoice returns to that invoice after login.
 
 POST /auth/logout ends the current ShopLedger session. The provider session can remain active, so sign out at the provider too on shared workstations. Removing an operator at the provider alone does not immediately revoke existing ShopLedger sessions. Disable users.active in the local database for immediate denial on the next request. Remove their mapping and restart to invalidate all sessions. Rotate the client secret if compromised.
 

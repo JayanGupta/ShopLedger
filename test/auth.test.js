@@ -77,7 +77,17 @@ test('production HTTP sign-in, CSRF, actor attribution, revocation and logout', 
   assert.equal((await send('/api/orders',token,body)).status,403);
   assert.equal((await send('/api/orders',token,body,{...verified,Origin:'https://other.example.test'})).status,403);
   assert.equal((await send('/api/orders',token,body,{...verified,'X-CSRF-Token':'invalid'})).status,403);
-  assert.equal((await send('/api/orders',token,body,verified)).status,201);
+  const missing = await send('/api/orders',token,body,verified);
+  assert.equal(missing.status,400);
+  assert.match(missing.text,/Idempotency-Key/);
+  assert.equal((await send('/api/orders',token,body,{...verified,'Idempotency-Key':'bad key'})).status,400);
+  assert.equal((await send('/api/customers/1/settle',token,{amount:1},verified)).status,400);
+  assert.equal((await send('/api/pricing/preview',token,body,verified)).status,200);
+  const headers = {...verified,'Idempotency-Key':'checkout-1'};
+  const placed = await send('/api/orders',token,body,headers);
+  assert.equal(placed.status,201);
+  assert.equal((await send('/api/orders',token,body,headers)).text,placed.text);
+  assert.equal((await send('/api/orders',token,{...body,customer:'Different'},headers)).status,409);
   assert.equal((await send('/orders/1001/invoice',token)).status,200);
   assert.equal((await send('/api/orders/1001/cancel',token,{},verified)).status,403);
   assert.equal((await send('/api/admin/export',token)).status,403);

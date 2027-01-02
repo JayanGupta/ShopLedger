@@ -1,11 +1,11 @@
-import { get, post, setOperator } from './http.js';
+import { get, post, setOperator, clearRetries } from './http.js';
 
 export let canCancel = false;
 
 export function startSession(ready) {
-  get('/api/me', function (user) {
+  get('/api/me', async function (user) {
     if (!user) return;
-    setOperator(user);
+    await setOperator(user);
     canCancel = user.role === 'manager';
     let label = document.getElementById('operator');
     label.textContent = (user.csrfToken ? user.name : 'Local') + ' · ' + user.role;
@@ -17,7 +17,7 @@ export function startSession(ready) {
         logout.disabled = true;
         post('/auth/logout', {}, function (status) {
           if (status === 200) {
-            sessionStorage.clear();
+            clearRetries();
             window.location.replace('/auth/signed-out');
           } else {
             logout.disabled = false;
