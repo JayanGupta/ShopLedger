@@ -33,6 +33,14 @@ test('indexed register and warm dashboard on 5000 synthetic orders', t => {
   assert.equal(second.items[0].id,4975);
   assert.equal(db.page({limit:25,to:'20260331',status:'completed'}).items[0].id,2500);
   assert.equal(db.page({limit:25,search:'demo',from:'20260401'}).items[0].id,5000);
+  const reports = require('../services/reports');
+  const period = {from:'20250401',to:'20260331',page:2,limit:25};
+  const page = reports.reconcile(period);
+  assert.equal(page.rows.length,25);
+  assert.equal(page.rows[0].orderId,2475);
+  assert.equal(page.totalChecked,2500);
+  assert.equal(page.hasMore,true);
+  assert.equal(reports.reconcile({...period,page:100}).hasMore,false);
   const cold = performance.now();
   const dashboard = db.dashboard();
   const warm = performance.now();

@@ -16,10 +16,31 @@ export function renderInventoryAuditTable() {
   renderRows('#inventory-audit-table tbody', rows);
 }
 
-export function loadGstReconciliation() {
-  get('/api/reports/gst-reconciliation', function (data) {
-    if (!data || !data.rows) return;
-    let pill = document.getElementById('recon-summary-pill');
+let latest = 0;
+export function loadGstReconciliation(page=1,range) {
+  const version = ++latest;
+  const field = id => document.getElementById('gst-'+id);
+  const prev = field('prev'), next = field('next');
+  prev.disabled = next.disabled = true;
+  field('filter').onclick = () => loadGstReconciliation();
+  range ??= {from:field('from').value,to:field('to').value};
+  const pill = document.getElementById('recon-summary-pill');
+  pill.textContent = 'Checking…';
+  field('page').textContent = '';
+  renderRows('#recon-table tbody',[]);
+  const query = new URLSearchParams({...range,page,limit:25});
+  get('/api/reports/gst-reconciliation?'+query, function (data,status) {
+    if (version !== latest) return;
+    if (!data?.rows) {
+      pill.className = 'status-pill cancelled';
+      pill.textContent = status === 400 ? 'Check date range' : 'Report unavailable. Retry.';
+      return;
+    }
+    field('page').textContent = 'Page '+page;
+    prev.disabled = page === 1;
+    next.disabled = !data.hasMore;
+    prev.onclick = () => loadGstReconciliation(page-1,range);
+    next.onclick = () => loadGstReconciliation(page+1,range);
     if (data.mismatchCount > 0) {
       pill.className = 'status-pill cancelled';
       pill.textContent = data.mismatchCount + ' of ' + data.totalChecked + ' Orders Mismatched (Δ ' + fmtMoney(data.totalDelta) + ')';
@@ -29,7 +50,8 @@ export function loadGstReconciliation() {
     }
 
     const rows = data.rows.map(r => {
-      const badge = r.matched ? span('status-pill completed', 'Matched') : span('status-pill cancelled', r.missingInvoice ? 'Missing invoice' : 'Mismatch');
+      const badge = r.matched ? span('status-pill completed', 'Matched') : span('status-pill cancelled',
+        r.missingInvoice ? 'Missing invoice' : r.rateMismatch ? 'Tax rate mismatch' : 'Mismatch');
       const delta = right((r.delta > 0 ? '+' : '') + fmtMoney(r.delta));
       delta.style.cssText = r.matched ? 'color:#15803d' : 'color:#b91c1c;font-weight:700';
       return row(cell(r.missingInvoice ? '#' + r.orderId : invoice(r.orderId, '#' + r.orderId)), cell(r.date), cell(r.customer),

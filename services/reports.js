@@ -11,5 +11,11 @@ exports.dashboard = function () {
   return cached.value;
 };
 
-exports.reconcile = () => reports.getGstReconciliation(shop.read('orders'));
+exports.reconcile = function(filters) {
+  if (!filters) return reports.getGstReconciliation(shop.read('orders'));
+  const {totals,orders} = require('../repositories/reports').page(filters);
+  return {totalChecked:totals.activeOrdersCount,mismatchCount:totals.reconciliationMismatchCount,
+    totalDelta:totals.reconciliationTotalDelta,rows:reports.getGstReconciliation({orders}).rows,
+    page:filters.page,hasMore:filters.page*filters.limit < totals.activeOrdersCount};
+};
 exports.exportData = () => shop.read();

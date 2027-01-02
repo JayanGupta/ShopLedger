@@ -364,6 +364,14 @@
         </div>
 
         <div class="table-wrap">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px">
+            <label>From <input type="date" id="gst-from"></label>
+            <label>To <input type="date" id="gst-to"></label>
+            <button class="btn btn-primary" id="gst-filter">Apply dates</button>
+            <button class="btn" id="gst-prev">Previous</button>
+            <span id="gst-page" aria-live="polite"></span>
+            <button class="btn" id="gst-next">Next</button>
+          </div>
           <table id="recon-table" class="data-table">
             <thead>
               <tr>

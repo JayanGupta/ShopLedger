@@ -33,6 +33,15 @@ exports.summary = function(db, from='00000000', to='99999999') {
   };
 };
 
+exports.page = function({from,to,limit,page}) {
+  const db = require('./connection').open();
+  const totals = exports.summary(db,from,to);
+  const ids = db.prepare(`SELECT id FROM orders WHERE status!='cancelled'
+    AND business_date BETWEEN ? AND ? ORDER BY business_date DESC,id DESC LIMIT ? OFFSET ?`)
+    .all(from,to,limit,(page-1)*limit).map(row=>row.id);
+  return {totals,orders:records.orders(db,ids,true)};
+};
+
 exports.dashboard = function(db) {
   const totals = exports.summary(db);
   const cancelledCount = db.prepare("SELECT count(*) n FROM orders WHERE status='cancelled'").get().n;
