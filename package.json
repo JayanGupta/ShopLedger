@@ -3,14 +3,30 @@
   "version": "0.8.4",
   "description": "Internal wholesale & retail billing, inventory, and khata ledger for Corner Shop",
   "main": "server.js",
+  "engines": {
+    "node": ">=22.22.0"
+  },
   "scripts": {
     "start": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "import:json": "node scripts/import-json.js",
+    "demo": "node scripts/dev.js --demo",
+    "dev": "node scripts/dev.js",
+    "test": "node --test",
+    "monitor": "node scripts/monitor.js",
+    "preflight": "node scripts/preflight.js",
+    "maintenance": "node scripts/maintenance.js",
+    "test:browser": "node browser/checkout.js",
+    "test:oidc": "node browser/checkout.js --oidc"
   },
   "author": "Rohit <rohit@shopledger.invalid>",
   "license": "ISC",
   "dependencies": {
     "body-parser": "^1.19.0",
-    "express": "^4.17.1"
+    "cookie": "^1.1.1",
+    "express": "^4.17.1",
+    "openid-client": "^6.9.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
   }
 }

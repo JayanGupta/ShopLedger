@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+<title id="title">ShopLedger architecture and order flow</title>
+<desc id="desc">The browser sends an order through Express to the orders router. Eight numbered steps trace checkout. Orange marks inventory and the cancel function only.</desc>
+<style>
+text{font:16px Arial,sans-serif;fill:#19354a}
+.heading{font-size:29px;font-weight:bold}.label{font-size:13px;letter-spacing:1.5px;font-weight:bold;fill:#41657a}
+.name{font-weight:bold;font-size:18px}.small{font-size:14px}.panel{fill:white;stroke:#c7d7df}
+.ticket{fill:#fff0dc;stroke:#ba510b}.hot{fill:#9b3b00;font-weight:bold}
+.step{fill:#106b70}.num{fill:white;text-anchor:middle;font-weight:bold}
+.edge{stroke:#42657b;stroke-width:2;fill:none;marker-end:url(#arrow)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path fill="#42657b" d="M0 0L10 5L0 10Z"/></marker></defs>
+<rect width="1200" height="800" fill="#f1f6f8"/>
+<text x="32" y="46" class="heading">ShopLedger / From cart to saved order</text>
+<circle cx="817" cy="37" r="12" class="step"/><text x="817" y="42" class="num">1</text>
+<text x="838" y="42" class="small">Checkout sequence</text>
+<rect x="1000" y="26" width="22" height="22" rx="5" class="ticket"/><text x="1032" y="42" class="small">Ticket scope</text>
+<rect x="32" y="76" width="290" height="102" rx="12" class="panel"/>
+<text x="52" y="106" class="name">public/ · Browser UI</text>
+<text x="52" y="132">index.html · js/app.js</text><text x="52" y="156" class="small">Cart, Khata and order register</text>
+<path class="edge" d="M322 129H535"/>
+<circle cx="355" cy="105" r="13" class="step"/><text x="355" y="110" class="num">1</text>
+<text x="378" y="110">POST /api/orders</text>
+<rect x="536" y="76" width="316" height="102" rx="12" class="panel"/>
+<text x="556" y="106" class="name">server.js · Express</text>
+<text x="556" y="132">Static files, JSON and /api routers</text>
+<text x="556" y="156" class="small">GET /orders/:id/invoice → invoice.render()</text>
+<rect x="884" y="76" width="284" height="102" rx="12" class="panel"/>
+<text x="904" y="106" class="name">config.js</text><text x="904" y="132">Port, shop and admin key</text>
+<text x="904" y="156" class="small">GST, coupons and inventory defaults</text>
+<path class="edge" d="M884 110H852"/>
+<path class="edge" d="M694 178V199H180V221"/>
+<rect x="32" y="222" width="294" height="446" rx="12" class="panel"/>
+<text x="52" y="253" class="label">routes/  ·  /api</text>
+<rect x="44" y="269" width="270" height="77" rx="7" fill="#d8efef"/>
+<text x="60" y="298" class="name">orders.js</text><text x="60" y="326">POST /orders · list, get, cancel</text>
+<text x="60" y="390" class="name">products.js</text><text x="60" y="416">Products and active coupons</text>
+<text x="60" y="477" class="name">customers.js</text><text x="60" y="503">Accounts and settlements</text>
+<text x="60" y="563" class="name">reports.js</text><text x="60" y="589">Dashboard, GST reconciliation,</text><text x="60" y="614">pricing preview and export</text>
+<path class="edge" d="M314 306H355"/>
+<rect x="356" y="222" width="812" height="446" rx="12" class="panel"/>
+<text x="380" y="253" class="label">lib/  ·  CALLS DURING POST /api/orders</text>
+<path d="M396 289V559" stroke="#94c6c7" stroke-width="3"/>
+<rect x="420" y="312" width="726" height="42" rx="7" class="ticket"/>
+<rect x="420" y="447" width="726" height="42" rx="7" class="ticket"/>
+<g class="step">
+<circle cx="396" cy="288" r="15"/><circle cx="396" cy="333" r="15"/><circle cx="396" cy="378" r="15"/>
+<circle cx="396" cy="423" r="15"/><circle cx="396" cy="468" r="15"/><circle cx="396" cy="513" r="15"/><circle cx="396" cy="558" r="15"/>
+</g>
+<g><text x="396" y="293" class="num">2</text><text x="396" y="338" class="num">3</text>
+<text x="396" y="383" class="num">4</text><text x="396" y="428" class="num">5</text>
+<text x="396" y="473" class="num">6</text><text x="396" y="518" class="num">7</text><text x="396" y="563" class="num">8</text></g>
+<text x="434" y="293">store.js   ·   read() loads data/db.json. The route checks each qty.</text>
+<text x="434" y="338" class="hot">inventory.js   ·   find() → check() → getSellableStock()   ·   max(0, stock − reserved)</text>
+<text x="434" y="383">pricing.js   ·   subtotal() → coupons.js validation → computeTotals() with tax.js</text>
+<text x="434" y="428">ledger.js   ·   findCustomer() when selected → chargeOrderToKhata() for credit sales</text>
+<text x="434" y="473" class="hot">inventory.js   ·   reserve() subtracts qty from stock for each id. reserved stays fixed.</text>
+<text x="434" y="518">orders.js   ·   add() uses dates.js → today(), increments nextOrderId and appends the order</text>
+<text x="434" y="563">store.js   ·   appendAudit() records ORDER_CREATED → write() saves the file → HTTP 201</text>
+<path d="M380 584H1144" stroke="#c7d7df"/>
+<text x="380" y="611" class="label">OTHER lib/ MODULES</text>
+<text x="380" y="641">invoice.js   ·   render() for server.js</text>
+<text x="753" y="641">reports.js   ·   Dashboard and GST reconciliation</text>
+<path class="edge" d="M1148 558H1182V733H1168"/>
+<rect x="32" y="692" width="732" height="86" rx="12" class="panel"/>
+<rect x="46" y="703" width="195" height="32" rx="6" class="ticket"/>
+<text x="56" y="724" class="hot">lib/orders.js · cancel()</text>
+<text x="251" y="724">→</text><rect x="279" y="703" width="211" height="32" rx="6" class="ticket"/>
+<text x="290" y="724" class="hot">lib/inventory.js · release()</text>
+<text x="504" y="724">→ stock increases by qty</text>
+<text x="52" y="759" class="small">Already cancelled? Stop. Otherwise reverse any linked Khata debit, audit and save via store.js.</text>
+<rect x="788" y="692" width="380" height="86" rx="12" fill="#d8efef"/>
+<text x="806" y="718" class="name">data/db.json</text>
+<text x="806" y="741" class="small">Products, orders, customers, settlements,</text>
+<text x="806" y="761" class="small">auditLog and ID counters · read at 2, written at 8</text>
+</svg>

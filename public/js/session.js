@@ -1,0 +1,40 @@
+import { get, post, setOperator, clearRetries, recoverReceipts } from './http.js';
+
+export let canCancel = false;
+
+export function startSession(ready) {
+  get('/api/me', async function (user) {
+    if (!user) return;
+    await setOperator(user);
+    await recoverReceipts(message => {
+      const notice = document.createElement('p');
+      notice.textContent = message;
+      document.getElementById('recovery').append(notice);
+    });
+    canCancel = user.role === 'manager';
+    let label = document.getElementById('operator');
+    label.textContent = (user.csrfToken ? user.name : 'Local') + ' · ' + user.role;
+    label.hidden = false;
+    if (user.csrfToken) {
+      let logout = document.getElementById('logout');
+      logout.hidden = false;
+      logout.onclick = function () {
+        logout.disabled = true;
+        post('/auth/logout', {}, function (status) {
+          if (status === 200) {
+            clearRetries();
+            window.location.replace('/auth/signed-out');
+          } else {
+            logout.disabled = false;
+            label.textContent = 'Sign out failed. Retry.';
+          }
+        });
+      };
+    }
+    if (user.role === 'accountant') {
+      document.getElementById('place').disabled = true;
+      document.getElementById('btn-record-settlement').disabled = true;
+    }
+    ready();
+  });
+}

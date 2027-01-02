@@ -1,0 +1,32 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Demo Rice",
+      "sku": "DEMO-1",
+      "price": 100,
+      "stock": 20,
+      "reserved": 0,
+      "hsn": "1006",
+      "category": "Staples",
+      "unit": "bag",
+      "reorderLevel": 3
+    }
+  ],
+  "customers": [
+    {
+      "id": 1,
+      "name": "Demo Customer",
+      "creditLimit": 5000,
+      "openingBalance": 0,
+      "totalBilled": 0,
+      "totalSettled": 0,
+      "balance": 0
+    }
+  ],
+  "orders": [],
+  "auditLog": [],
+  "settlements": [],
+  "nextOrderId": 1001,
+  "nextSettlementId": 501
+}

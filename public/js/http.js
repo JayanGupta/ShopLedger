@@ -1,0 +1,151 @@
+let sessionToken = '';
+let operatorName = '';
+
+function sessionExpired(x) {
+  if (!x.getResponseHeader || x.getResponseHeader('X-ShopLedger-Auth') !== 'oidc') return false;
+  if (x.status !== 401 && x.getResponseHeader('X-ShopLedger-Revoked') !== '1') return false;
+  if (x.getResponseHeader('X-ShopLedger-Revoked') === '1') clearRetries();
+  else generation++; // Keep opaque keys through ordinary expiry for same-tab recovery.
+  window.location.replace('/auth/signed-out');
+  return true;
+}
+
+export function get(url, cb, receiptToken) {
+  let x = new XMLHttpRequest();
+  x.open('GET', url);
+  if (receiptToken) x.setRequestHeader('Idempotency-Key',receiptToken);
+  x.onload = function () {
+    if (sessionExpired(x)) return;
+    let data = null;
+    try {
+      if (x.status === 200) data = JSON.parse(x.responseText);
+    } catch (e) {
+      data = null;
+    }
+    cb(data, x.status);
+  };
+  x.timeout = 30000;
+  x.onerror = x.ontimeout = () => cb(null, 0);
+  x.send();
+}
+
+let generation = 0;
+async function digest(value) {
+  const bytes = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2,'0')).join('');
+}
+
+async function retryKey(url) {
+  return 'sl-retry:' + await digest(JSON.stringify([operatorName,url]));
+}
+
+export function clearRetries() {
+  generation++;
+  try {
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const key = sessionStorage.key(i);
+      if (key.startsWith('sl-retry:') || key.startsWith('retry:')) sessionStorage.removeItem(key);
+    }
+  } catch { /* A blocked storage API must never prevent sign-out. */ }
+}
+const unknown = 'Save outcome unknown. Check saved records before retrying unchanged.';
+
+export async function abandonRetry(url) {
+  try {
+    const key = await retryKey(url);
+    if (sessionStorage.getItem(key)) {
+      if (!window.confirm('A previous save is unconfirmed. Have you checked saved records and want to start a new operation?')) return false;
+      sessionStorage.removeItem(key);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function post(url, data, cb) {
+  let x = new XMLHttpRequest();
+  x.open('POST', url);
+  x.setRequestHeader('Content-Type', 'application/json');
+  if (sessionToken) x.setRequestHeader('X-CSRF-Token', sessionToken);
+  let key = null;
+  const body = JSON.stringify(data);
+  const command = url !== '/auth/logout' && url !== '/api/pricing/preview';
+  if (command) {
+    const started = generation;
+    try {
+      const [scope, fingerprint] = await Promise.all([retryKey(url), digest(body)]);
+      if (started !== generation) return cb(0,{error:unknown});
+      key = scope;
+      const previous = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (previous && previous.fingerprint !== fingerprint &&
+          !window.confirm('A previous save is unconfirmed. Have you checked saved records and want to start a new operation?'))
+        return cb(0,{error:unknown});
+      const token = previous?.fingerprint === fingerprint ? previous.token : window.crypto.randomUUID();
+      const owner = await digest(JSON.stringify([operatorName,token]));
+      if (started !== generation) return cb(0,{error:unknown});
+      sessionStorage.setItem(key, JSON.stringify({fingerprint,token,owner}));
+      x.setRequestHeader('Idempotency-Key', token);
+    } catch {
+      return cb(0, {error:'Cannot store retry information. Check browser storage before saving.'});
+    }
+  }
+  x.onload = function () {
+    if (sessionExpired(x)) return;
+    let parsed;
+    try { parsed = JSON.parse(x.responseText); } catch { parsed = null; }
+    if (command) {
+      const confirmed = url.endsWith('/settle') ? x.status === 201 && parsed?.settlement?.id
+        : x.status === (/\/(cancel|complete)$/.test(url) ? 200 : 201) && parsed?.id;
+      const rejected = [400,409,413,415].includes(x.status) && parsed?.error;
+      if (!confirmed && !rejected) return cb(0,{error:unknown});
+      try { sessionStorage.removeItem(key); } catch { /* Saved result remains replayable. */ }
+    }
+    cb(x.status, parsed || {error:'Request failed'});
+  };
+  x.timeout = 30000;
+  x.onerror = x.ontimeout = () => cb(0, {error:command ? unknown : 'Connection lost. Retry.'});
+  x.send(body);
+}
+
+// Resolve only keys tagged for this operator. Never store a customer, route or request body.
+export async function recoverReceipts(show) {
+  const started = generation;
+  try {
+    for (let i=0;i<sessionStorage.length;i++) {
+      const key = sessionStorage.key(i);
+      if (!key.startsWith('sl-retry:')) continue;
+      const {token,owner} = JSON.parse(sessionStorage.getItem(key));
+      if (!token || owner !== await digest(JSON.stringify([operatorName,token]))) continue;
+      get('/api/operation-receipt', data => {
+        if (started !== generation) return;
+        if (!data?.saved) return show('Unconfirmed save. Check records before retrying unchanged.');
+        const record = data.settlementId ? 'Settlement #'+data.settlementId : 'Order #'+data.orderId;
+        show(record+' was saved. Check the register before starting a new transaction.');
+      },token);
+    }
+  } catch { show('Check saved records before retrying. Recovery unavailable.'); }
+}
+
+export async function setOperator(user) {
+  sessionToken = user.csrfToken || '';
+  operatorName = user.name;
+  // Upgrade pending requests from older tabs without retaining their raw payload.
+  const prefix = 'retry:' + (sessionToken ? operatorName + ':' : '');
+  try {
+    const legacy = [];
+    for (let i=0; i<sessionStorage.length; i++) {
+      const key = sessionStorage.key(i);
+      if (key.startsWith('retry:')) legacy.push(key);
+    }
+    for (const key of legacy) {
+      try {
+        if (!key.startsWith(prefix + '/api/')) continue;
+        const {body,token} = JSON.parse(sessionStorage.getItem(key));
+        const scope = await retryKey(key.slice(prefix.length));
+        const fingerprint = await digest(body);
+        if (!sessionStorage.getItem(scope)) sessionStorage.setItem(scope, JSON.stringify({fingerprint,token}));
+      } finally { sessionStorage.removeItem(key); }
+    }
+  } catch { clearRetries(); }
+}
