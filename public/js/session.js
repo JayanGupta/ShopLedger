@@ -2,16 +2,29 @@ import { get, post, setOperator, clearRetries, recoverReceipts } from './http.js
 
 export let canCancel = false;
 
+export function showRecovery(message,acknowledge) {
+  const notice = document.createElement('p');
+  const action = document.createElement('button');
+  action.type = 'button';
+  action.className = 'btn btn-secondary btn-sm';
+  action.textContent = acknowledge ? 'Acknowledge saved receipt' : 'Dismiss notice';
+  action.onclick = () => {
+    try {
+      if (acknowledge) acknowledge();
+      notice.remove();
+    } catch {
+      action.textContent = 'Storage unavailable. Retry acknowledgement';
+    }
+  };
+  notice.append(message,' ',action);
+  document.getElementById('recovery').append(notice);
+}
+
 export function startSession(ready) {
   get('/api/me', async function (user) {
     if (!user) return;
     await setOperator(user);
-    await recoverReceipts((message,acknowledge) => {
-      if (acknowledge && window.confirm(message+' Acknowledge this receipt?') && acknowledge()) return;
-      const notice = document.createElement('p');
-      notice.textContent = message;
-      document.getElementById('recovery').append(notice);
-    });
+    await recoverReceipts(showRecovery);
     canCancel = user.role === 'manager';
     let label = document.getElementById('operator');
     label.textContent = (user.csrfToken ? user.name : 'Local') + ' · ' + user.role;

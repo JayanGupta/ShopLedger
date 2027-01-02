@@ -91,6 +91,25 @@ test('register distinguishes filters, network and server failures and retries th
   assert.equal(element('orders-search').value,'sample & test');
 });
 
+test('recovery notices acknowledge only confirmed records and can be dismissed separately',t=>{
+  const {element} = loadUI(t);
+  const {showRecovery} = require('../public/js/session.js');
+  let count = 0;
+  showRecovery('Saved',()=>++count);
+  showRecovery('Unknown');
+  const [saved,unknown] = element('recovery').children;
+  const removed = [];
+  for (const entry of [saved,unknown]) entry.remove = ()=>removed.push(entry);
+  assert.match(unknown.textContent,/Dismiss/);
+  unknown.children.at(-1).onclick();
+  assert.equal(count,0);
+  assert.deepEqual(removed,[unknown]);
+  assert.match(saved.textContent,/Acknowledge/);
+  saved.children.at(-1).onclick();
+  assert.equal(count,1);
+  assert.equal(removed.length,2);
+});
+
 test('order and settlement text renders as literal text', t => {
   const { element, requests } = loadUI(t);
   loadOrders();

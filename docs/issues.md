@@ -1,5 +1,7 @@
 # ShopLedger engineering backlog
 
+- **SL-42 · Implemented** Show individual receipt acknowledgements and dismissible unresolved notices. Block conflicting submissions during receipt checks.
+
 - **SL-41 · Implemented** Retire recovered payment and sale keys only after acknowledgement. Preserve uncertain retries and protect newer attempts from stale acknowledgements.
 
 ## SL-34 through SL-40 · verification
